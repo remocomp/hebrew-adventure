@@ -1,0 +1,311 @@
+// Adaptive engine: deterministic, explainable, configurable. No AI decides progression.
+// Pure functions over plain data, so the rules can be unit tested in Node.
+
+export const CONFIG = {
+  recentWindow: 10,          // attempts considered for accuracy
+  provisionalAccuracy: 0.8,  // pilot hypothesis, not a validated cutoff
+  provisionalMinAttempts: 4,
+  provisionalMinSessions: 2,
+  advanceWindow: 5,          // move the objective on when 4 of the last 5 were independent and correct
+  advanceMinCorrect: 4,
+  retentionHours: 20,        // confirmed needs an independent correct this long after provisional
+  reviewDays: [1, 3, 7, 14, 30],
+  sessionLength: 10,
+  split: { review: 0.2, objective: 0.6, application: 0.2 },
+  maxRepeatsPerItem: 2,
+  maxRepeatsLetter: 3,     // a letter has one item, so it repeats with different distractors
+  maxNewSkills: 2,         // a second new skill only when the first has few items
+};
+
+const DAY = 24 * 3600 * 1000;
+const MASTERED = new Set(['provisional', 'confirmed', 'review_due']);
+
+export function emptySkill() {
+  return { introduced: false, parentEstimated: false, attempts: [], provisionalAt: null,
+    confirmedAt: null, reviewStep: 0, nextReview: null };
+}
+
+export function newLearner() {
+  return { skills: {}, seenItems: {}, sessions: 0 };
+}
+
+function sk(learner, id) {
+  if (!learner.skills[id]) learner.skills[id] = emptySkill();
+  return learner.skills[id];
+}
+
+// Parent marks skills the child already has. Noted as parent-estimated, never as digital evidence.
+export function applyKnownSkills(learner, skillIds, now) {
+  for (const id of skillIds) {
+    const s = sk(learner, id);
+    s.introduced = true;
+    s.parentEstimated = true;
+    if (!s.provisionalAt) s.provisionalAt = now;
+    if (!s.nextReview) s.nextReview = now + CONFIG.reviewDays[0] * DAY;
+  }
+}
+
+export function markIntroduced(learner, skillId, now) {
+  const s = sk(learner, skillId);
+  if (!s.introduced) { s.introduced = true; s.introducedAt = now; }
+}
+
+const isIndependentCorrect = (a) => a.correctFirst && a.hintMax === 0 && !a.revealed;
+
+export function metrics(skill) {
+  const recent = skill.attempts.slice(-CONFIG.recentWindow);
+  const indep = recent.filter(isIndependentCorrect);
+  return {
+    n: recent.length,
+    accuracy: recent.length ? indep.length / recent.length : 0,
+    sessions: new Set(indep.map((a) => a.sessionId)).size,
+    items: new Set(indep.map((a) => a.itemId)).size,
+    assisted: recent.filter((a) => a.hintMax > 0 || a.revealed).length,
+    revealed: recent.filter((a) => a.revealed).length,
+    novelCorrect: indep.filter((a) => a.novel).length,
+  };
+}
+
+// State of one skill now. itemCount = how many distinct items can measure it.
+export function skillState(skill, now, itemCount = 2) {
+  if (!skill) return 'unassessed';
+  const m = metrics(skill);
+  if (skill.parentEstimated && m.n < CONFIG.provisionalMinAttempts) {
+    return skill.nextReview && now >= skill.nextReview ? 'review_due' : 'provisional';
+  }
+  if (m.n === 0) return 'unassessed';
+  const needItems = Math.min(2, Math.max(1, itemCount));
+  const meets = m.n >= CONFIG.provisionalMinAttempts && m.accuracy >= CONFIG.provisionalAccuracy
+    && m.sessions >= CONFIG.provisionalMinSessions && m.items >= needItems;
+  if (meets || (skill.provisionalAt && m.accuracy >= CONFIG.provisionalAccuracy)) {
+    if (skill.nextReview && now >= skill.nextReview) return 'review_due';
+    return skill.confirmedAt ? 'confirmed' : 'provisional';
+  }
+  return m.accuracy >= 0.5 ? 'practicing' : 'emerging';
+}
+
+export function readyToAdvance(skill) {
+  const last = skill.attempts.slice(-CONFIG.advanceWindow);
+  return last.length >= CONFIG.advanceWindow && last.filter(isIndependentCorrect).length >= CONFIG.advanceMinCorrect;
+}
+
+// attempt: { t, sessionId, itemId, skillIds, template, correctFirst, correctFinal, hintMax, revealed, retries }
+export function recordAttempt(learner, attempt, itemCounts = {}) {
+  const novel = !learner.seenItems[attempt.itemId];
+  learner.seenItems[attempt.itemId] = (learner.seenItems[attempt.itemId] || 0) + 1;
+  const rec = { ...attempt, novel };
+  for (const id of attempt.skillIds) {
+    const s = sk(learner, id);
+    s.introduced = true;
+    const before = skillState(s, attempt.t, itemCounts[id]);
+    s.attempts.push(rec);
+    if (s.attempts.length > 40) s.attempts.splice(0, s.attempts.length - 40);
+    const after = skillState(s, attempt.t, itemCounts[id]);
+
+    if (MASTERED.has(before)) {
+      if (isIndependentCorrect(rec)) {
+        if (s.provisionalAt && !s.confirmedAt && attempt.t - s.provisionalAt >= CONFIG.retentionHours * 3600 * 1000) {
+          s.confirmedAt = attempt.t;
+        }
+        // counts as the review when it is due, or within half a day of being due
+        if (before === 'review_due' || !s.nextReview || attempt.t >= s.nextReview - DAY / 2) {
+          s.reviewStep = Math.min(s.reviewStep + 1, CONFIG.reviewDays.length - 1);
+          s.nextReview = attempt.t + CONFIG.reviewDays[s.reviewStep] * DAY;
+        }
+      } else if (!rec.correctFinal || rec.revealed) {
+        s.reviewStep = 0;
+        s.nextReview = attempt.t + CONFIG.reviewDays[0] * DAY;
+      }
+    } else if (MASTERED.has(after) && !s.provisionalAt) {
+      s.provisionalAt = attempt.t;
+      s.reviewStep = 0;
+      s.nextReview = attempt.t + CONFIG.reviewDays[0] * DAY;
+    }
+  }
+  return rec;
+}
+
+// ---------- content eligibility ----------
+
+export function itemAudioIds(item, template) {
+  return [item.audioAssetId];
+}
+
+export function eligibleItems(learner, items, skillId, audioOk, opts = {}) {
+  const ready = (id) => learner.skills[id] && learner.skills[id].introduced;
+  return items.filter((it) =>
+    it.reviewStatus === 'approved'
+    && it.targetSkillIds.includes(skillId)
+    && it.prerequisiteSkillIds.every(ready)
+    && audioOk(it.audioAssetId)
+    && (!opts.ageBand || !it.ageBands || it.ageBands.includes(opts.ageBand)));
+}
+
+const TEMPLATE_FITS = {
+  findLetter: (id) => id.startsWith('L_'),
+  syllable: (id) => id.startsWith('D_CV_'),
+  readMatch: (id) => id === 'D_SIMPLE_WORD',
+  builder: (id) => id === 'W_BUILD_WORD',
+  sentencePick: (id) => id === 'R_SENTENCE',
+  arrange: (id) => id === 'W_ARRANGE_SENTENCE',
+};
+
+export function templateFor(item, skillId, templateOk = () => true) {
+  return item.templates.find((t) => TEMPLATE_FITS[t] && TEMPLATE_FITS[t](skillId) && templateOk(t));
+}
+
+export function itemCountsBySkill(items) {
+  const c = {};
+  for (const it of items) for (const s of it.targetSkillIds) c[s] = (c[s] || 0) + 1;
+  return c;
+}
+
+// ---------- session planning ----------
+
+// Rotates through a list deterministically (no randomness a child could read as luck).
+function rotate(list, seed) {
+  if (!list.length) return list;
+  const k = seed % list.length;
+  return list.slice(k).concat(list.slice(0, k));
+}
+
+export function planSession(learner, curriculum, items, audioOk, now, opts = {}) {
+  const len = opts.length || CONFIG.sessionLength;
+  const counts = itemCountsBySkill(items);
+  const state = (id) => skillState(learner.skills[id], now, counts[id]);
+  const skillById = Object.fromEntries(curriculum.skills.map((s) => [s.id, s]));
+  const introduced = (id) => !!(learner.skills[id] && learner.skills[id].introduced);
+  const prereqsMet = (s) => s.prereqs.every(introduced);
+  const gaps = [];
+  const seed = learner.sessions || 0;
+
+  // 1. reviews due
+  const due = curriculum.sequence.filter((id) => state(id) === 'review_due')
+    .sort((a, b) => (learner.skills[a].nextReview || 0) - (learner.skills[b].nextReview || 0));
+
+  // 2. objectives: first skill(s) in order that are not mastered and not ready to advance
+  const objectives = [];
+  const intros = [];
+  let firstCount = 0;
+  for (const id of curriculum.sequence) {
+    if (objectives.length >= CONFIG.maxNewSkills) break;
+    const s = skillById[id];
+    if (MASTERED.has(state(id))) continue;
+    if (learner.skills[id] && readyToAdvance(learner.skills[id])) continue;
+    if (!prereqsMet(s)) continue;
+    // to introduce, the items that model it must have audio; after that, items must be eligible
+    const candidates = items.filter((it) => it.reviewStatus === 'approved' && it.targetSkillIds.includes(id)
+      && it.prerequisiteSkillIds.every((p) => p === id || introduced(p))
+      && templateFor(it, id, opts.templateOk));
+    const withAudio = candidates.filter((it) => audioOk(it.audioAssetId));
+    if (!withAudio.length) { gaps.push({ skillId: id, reason: candidates.length ? 'audio' : 'content' }); continue; }
+    // a second new skill: from another domain (a different kind of game), or when the first has little material
+    if (objectives.length && skillById[objectives[0]].domain === s.domain && firstCount >= 3) continue;
+    if (!introduced(id)) {
+      if (s.intro && !opts.noIntro) intros.push(id);
+      else markIntroduced(learner, id, now);
+    }
+    if (!objectives.length) firstCount = withAudio.length;
+    objectives.push(id);
+  }
+  const objective = objectives[0] || null;
+
+  // Items are filtered as if the objective were already introduced (the intro runs first).
+  const ghost = JSON.parse(JSON.stringify(learner));
+  for (const id of objectives) markIntroduced(ghost, id, now);
+  const pool = (id) => eligibleItems(ghost, items, id, audioOk, opts);
+
+  const steps = [];
+  const used = {};
+  const take = (skillId, n, role) => {
+    const list = rotate(pool(skillId), seed + steps.length);
+    let added = 0;
+    const maxRep = skillId.startsWith('L_') ? CONFIG.maxRepeatsLetter : CONFIG.maxRepeatsPerItem;
+    for (let pass = 0; pass < maxRep && added < n; pass++) {
+      for (const it of list) {
+        if (added >= n) break;
+        if ((used[it.id] || 0) > pass) continue;
+        const template = templateFor(it, skillId, opts.templateOk);
+        if (!template) continue;
+        used[it.id] = (used[it.id] || 0) + 1;
+        steps.push({ type: 'exercise', role, skillId, itemId: it.id, template });
+        added++;
+      }
+    }
+    return added;
+  };
+
+  const nReview = Math.round(len * CONFIG.split.review);
+  const nObjective = Math.round(len * CONFIG.split.objective);
+  let left = len;
+  for (const id of due) { if (left <= len - nReview) break; left -= take(id, 1, 'review'); }
+  const objSlots = Math.min(left, nObjective + (nReview - (len - left)));
+  objectives.forEach((id, k) => { left -= take(id, Math.ceil(objSlots / objectives.length), 'objective'); });
+
+  // 3. application: other introduced, not yet mastered skills, then mastered ones for variety
+  const others = curriculum.sequence.filter((id) => !objectives.includes(id) && introduced(id));
+  const practicing = others.filter((id) => !MASTERED.has(state(id)));
+  const rest = others.filter((id) => MASTERED.has(state(id)));
+  const appl = [...practicing, ...rotate(rest, seed)];
+  for (let round = 0; round < 2 && left > 0; round++) {
+    for (const id of appl) { if (left <= 0) break; left -= take(id, 1, 'application'); }
+  }
+  for (const id of objectives) if (left > 0) left -= take(id, left, 'objective');
+
+  // never two identical items in a row; mix templates
+  interleave(steps);
+
+  const plan = { objective, objectives, intros, steps, gaps, due };
+  plan.reason = explain(plan, learner, skillById, state);
+  plan.fallback = !objective;
+  return plan;
+}
+
+function interleave(steps) {
+  for (let i = 1; i < steps.length; i++) {
+    const prev = steps[i - 1];
+    if (steps[i].itemId === prev.itemId) {
+      const j = steps.findIndex((s, k) => k > i && s.itemId !== prev.itemId);
+      if (j > -1) [steps[i], steps[j]] = [steps[j], steps[i]];
+    } else if (steps[i].template === prev.template) {
+      const j = steps.findIndex((s, k) => k > i && s.template !== prev.template && s.itemId !== prev.itemId
+        && (k + 1 >= steps.length || steps[k + 1].itemId !== steps[i].itemId));
+      if (j > -1) [steps[i], steps[j]] = [steps[j], steps[i]];
+    }
+  }
+}
+
+function explain(plan, learner, skillById, state) {
+  const label = (id) => (skillById[id] ? skillById[id].label : id);
+  const parts = [];
+  if (plan.objective) {
+    const st = state(plan.objective);
+    const why = plan.intros.includes(plan.objective) ? 'מיומנות חדשה, מתחילים בהדגמה'
+      : st === 'emerging' ? 'עדיין יש הרבה טעויות, ממשיכים לתרגל'
+      : st === 'practicing' ? 'בדרך לשליטה, עוד לא מספיק תשובות נכונות לבד'
+      : 'ממשיכים';
+    parts.push(`מטרה: ${plan.objectives.map(label).join(' + ')} (${why}).`);
+  } else {
+    parts.push('אין כרגע מיומנות חדשה שיש לה תוכן מוקלט, לכן התרגול חוזר על מה שכבר נלמד.');
+  }
+  if (plan.due.length) parts.push(`חזרה מתוזמנת: ${plan.due.map(label).join(', ')}.`);
+  const audioGaps = plan.gaps.filter((g) => g.reason === 'audio');
+  if (audioGaps.length) parts.push(`דילגתי על ${audioGaps.length} מיומנויות כי חסרות להן הקלטות.`);
+  return parts.join(' ');
+}
+
+// Summary per domain for the parent dashboard.
+export function domainSummary(learner, curriculum, items, now) {
+  const counts = itemCountsBySkill(items);
+  const out = {};
+  for (const s of curriculum.skills) {
+    const d = (out[s.domain] ||= { total: 0, mastered: 0, practicing: 0, parent: 0 });
+    d.total++;
+    const sk = learner.skills[s.id];
+    const st = skillState(sk, now, counts[s.id]);
+    if (MASTERED.has(st)) d.mastered++;
+    else if (st === 'practicing' || st === 'emerging') d.practicing++;
+    if (sk && sk.parentEstimated) d.parent++;
+  }
+  return out;
+}

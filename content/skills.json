@@ -1,0 +1,309 @@
+{
+ "version": 1,
+ "sequence": [
+  "L_MEM",
+  "L_LAMED",
+  "L_BET",
+  "L_DALET",
+  "L_SAMEKH",
+  "D_CV_A",
+  "D_CV_I",
+  "D_CV_O",
+  "D_CV_U",
+  "D_SIMPLE_WORD",
+  "W_BUILD_WORD",
+  "D_CV_E",
+  "R_SENTENCE",
+  "W_ARRANGE_SENTENCE",
+  "L_ALEF",
+  "L_GIMEL",
+  "L_HE",
+  "L_VAV",
+  "L_ZAYIN",
+  "L_HET",
+  "L_TET",
+  "L_YUD",
+  "L_KAF",
+  "L_NUN",
+  "L_AYIN",
+  "L_PE",
+  "L_TSADI",
+  "L_QOF",
+  "L_RESH",
+  "L_SHIN",
+  "L_TAV"
+ ],
+ "core": [
+  "L_MEM",
+  "L_LAMED",
+  "L_BET",
+  "L_DALET",
+  "L_SAMEKH"
+ ],
+ "skills": [
+  {
+   "id": "L_ALEF",
+   "domain": "L",
+   "label": "שם האות א (אָלֶף)",
+   "glyph": "א",
+   "prereqs": [],
+   "intro": "letter"
+  },
+  {
+   "id": "L_BET",
+   "domain": "L",
+   "label": "שם האות בּ (בֵּית)",
+   "glyph": "בּ",
+   "prereqs": [],
+   "intro": "letter"
+  },
+  {
+   "id": "L_GIMEL",
+   "domain": "L",
+   "label": "שם האות ג (גִּימֶל)",
+   "glyph": "ג",
+   "prereqs": [],
+   "intro": "letter"
+  },
+  {
+   "id": "L_DALET",
+   "domain": "L",
+   "label": "שם האות ד (דָּלֶת)",
+   "glyph": "ד",
+   "prereqs": [],
+   "intro": "letter"
+  },
+  {
+   "id": "L_HE",
+   "domain": "L",
+   "label": "שם האות ה (הֵא)",
+   "glyph": "ה",
+   "prereqs": [],
+   "intro": "letter"
+  },
+  {
+   "id": "L_VAV",
+   "domain": "L",
+   "label": "שם האות ו (וָו)",
+   "glyph": "ו",
+   "prereqs": [],
+   "intro": "letter"
+  },
+  {
+   "id": "L_ZAYIN",
+   "domain": "L",
+   "label": "שם האות ז (זַיִן)",
+   "glyph": "ז",
+   "prereqs": [],
+   "intro": "letter"
+  },
+  {
+   "id": "L_HET",
+   "domain": "L",
+   "label": "שם האות ח (חֵית)",
+   "glyph": "ח",
+   "prereqs": [],
+   "intro": "letter"
+  },
+  {
+   "id": "L_TET",
+   "domain": "L",
+   "label": "שם האות ט (טֵית)",
+   "glyph": "ט",
+   "prereqs": [],
+   "intro": "letter"
+  },
+  {
+   "id": "L_YUD",
+   "domain": "L",
+   "label": "שם האות י (יוּד)",
+   "glyph": "י",
+   "prereqs": [],
+   "intro": "letter"
+  },
+  {
+   "id": "L_KAF",
+   "domain": "L",
+   "label": "שם האות כּ (כַּף)",
+   "glyph": "כּ",
+   "prereqs": [],
+   "intro": "letter"
+  },
+  {
+   "id": "L_LAMED",
+   "domain": "L",
+   "label": "שם האות ל (לָמֶד)",
+   "glyph": "ל",
+   "prereqs": [],
+   "intro": "letter"
+  },
+  {
+   "id": "L_MEM",
+   "domain": "L",
+   "label": "שם האות מ (מֵם)",
+   "glyph": "מ",
+   "prereqs": [],
+   "intro": "letter"
+  },
+  {
+   "id": "L_NUN",
+   "domain": "L",
+   "label": "שם האות נ (נוּן)",
+   "glyph": "נ",
+   "prereqs": [],
+   "intro": "letter"
+  },
+  {
+   "id": "L_SAMEKH",
+   "domain": "L",
+   "label": "שם האות ס (סָמֶךְ)",
+   "glyph": "ס",
+   "prereqs": [],
+   "intro": "letter"
+  },
+  {
+   "id": "L_AYIN",
+   "domain": "L",
+   "label": "שם האות ע (עַיִן)",
+   "glyph": "ע",
+   "prereqs": [],
+   "intro": "letter"
+  },
+  {
+   "id": "L_PE",
+   "domain": "L",
+   "label": "שם האות פּ (פֵּא)",
+   "glyph": "פּ",
+   "prereqs": [],
+   "intro": "letter"
+  },
+  {
+   "id": "L_TSADI",
+   "domain": "L",
+   "label": "שם האות צ (צָדִי)",
+   "glyph": "צ",
+   "prereqs": [],
+   "intro": "letter"
+  },
+  {
+   "id": "L_QOF",
+   "domain": "L",
+   "label": "שם האות ק (קוֹף)",
+   "glyph": "ק",
+   "prereqs": [],
+   "intro": "letter"
+  },
+  {
+   "id": "L_RESH",
+   "domain": "L",
+   "label": "שם האות ר (רֵישׁ)",
+   "glyph": "ר",
+   "prereqs": [],
+   "intro": "letter"
+  },
+  {
+   "id": "L_SHIN",
+   "domain": "L",
+   "label": "שם האות שׁ (שִׁין)",
+   "glyph": "שׁ",
+   "prereqs": [],
+   "intro": "letter"
+  },
+  {
+   "id": "L_TAV",
+   "domain": "L",
+   "label": "שם האות ת (תָּו)",
+   "glyph": "ת",
+   "prereqs": [],
+   "intro": "letter"
+  },
+  {
+   "id": "D_CV_A",
+   "domain": "V",
+   "label": "פענוח עיצור עם קָמַץ / פַּתָּח (a)",
+   "prereqs": [
+    "L_MEM"
+   ],
+   "intro": "vowel",
+   "vowel": "a"
+  },
+  {
+   "id": "D_CV_I",
+   "domain": "V",
+   "label": "פענוח עיצור עם חִירִיק (i)",
+   "prereqs": [
+    "L_MEM"
+   ],
+   "intro": "vowel",
+   "vowel": "i"
+  },
+  {
+   "id": "D_CV_O",
+   "domain": "V",
+   "label": "פענוח עיצור עם חוֹלָם (o)",
+   "prereqs": [
+    "L_MEM"
+   ],
+   "intro": "vowel",
+   "vowel": "o"
+  },
+  {
+   "id": "D_CV_U",
+   "domain": "V",
+   "label": "פענוח עיצור עם שׁוּרוּק (u)",
+   "prereqs": [
+    "L_MEM"
+   ],
+   "intro": "vowel",
+   "vowel": "u"
+  },
+  {
+   "id": "D_CV_E",
+   "domain": "V",
+   "label": "פענוח עיצור עם סֶגּוֹל (e)",
+   "prereqs": [
+    "L_MEM"
+   ],
+   "intro": "vowel",
+   "vowel": "e"
+  },
+  {
+   "id": "D_SIMPLE_WORD",
+   "domain": "D",
+   "label": "קריאת מילה מנוקדת והתאמה לתמונה",
+   "prereqs": [
+    "D_CV_A",
+    "D_CV_U"
+   ],
+   "intro": "word"
+  },
+  {
+   "id": "W_BUILD_WORD",
+   "domain": "W",
+   "label": "בניית מילה מאריחים לפי שמיעה",
+   "prereqs": [
+    "D_CV_A",
+    "D_CV_O"
+   ],
+   "intro": null
+  },
+  {
+   "id": "R_SENTENCE",
+   "domain": "R",
+   "label": "קריאת משפט קצר והבנה",
+   "prereqs": [
+    "D_SIMPLE_WORD"
+   ],
+   "intro": "word"
+  },
+  {
+   "id": "W_ARRANGE_SENTENCE",
+   "domain": "W",
+   "label": "סידור מילים למשפט ששמע",
+   "prereqs": [
+    "D_SIMPLE_WORD"
+   ],
+   "intro": null
+  }
+ ]
+}

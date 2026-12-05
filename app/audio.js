@@ -1,0 +1,114 @@
+// All sound the child hears comes from recorded clips. There is no text to speech anywhere.
+// Child mode plays only approved clips whose text hash matches the current script text.
+// Preview mode (adult only) also plays unchecked clips and shows a caption where a clip is missing.
+
+import { textHash } from './recordlogic.js';
+
+const GUIDE = {
+  welcome: 'A1', tomorrow: 'A7', thisLetter: 'A6', hint: 'A5', correct: ['A2', 'A3', 'A4'],
+  start: ['A8', 'B1'], listen: ['A9', 'B2'], tapLetter: ['A10', 'B3'], readPick: ['A11', 'B4'],
+  readSentence: ['A12', 'B5'], build: ['A13', 'B6'], hintOffer: ['A14', 'B7'], replayOffer: ['A15', 'B8'],
+  almost: ['A16', 'B9'], together: ['A17', 'B10'], answer: ['A18', 'B11'], done: ['A19', 'B12'],
+  found: ['A20', 'B13'], seeYou: ['A21', 'B14'], glad: ['A22', 'B15'], celebrate: ['A23', 'B16'],
+};
+
+export class AudioBank {
+  constructor() {
+    this.clips = {};
+    this.lines = {};
+    this.preview = false;
+    this.gender = 'boy';
+    this.el = new Audio();
+    this.el.preload = 'auto';
+    this.token = 0;
+    this.onCaption = () => {};
+    this.correctTurn = 0;
+  }
+
+  async load() {
+    const [m, s] = await Promise.all([
+      fetch('audio/manifest.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : { clips: {} })).catch(() => ({ clips: {} })),
+      fetch('content/script/batch1.json', { cache: 'no-cache' }).then((r) => r.json()),
+    ]);
+    this.clips = m.clips || {};
+    for (const f of s.files) for (const l of f.lines) this.lines[l.id] = l;
+  }
+
+  approved(id) {
+    const c = this.clips[id];
+    const l = this.lines[id];
+    return !!c && !!l && c.status === 'approved' && c.textHash === textHash(l.text);
+  }
+  available(id) {
+    const c = this.clips[id];
+    const l = this.lines[id];
+    return !!c && !!l && c.textHash === textHash(l.text);
+  }
+  ok(id) { return this.preview ? true : this.approved(id); }
+
+  guideId(key) {
+    const v = GUIDE[key];
+    if (!v) return null;
+    if (key === 'correct') return v[this.correctTurn++ % v.length];
+    return Array.isArray(v) ? v[this.gender === 'girl' ? 1 : 0] : v;
+  }
+  guideOk(key) { const id = this.guideId(key); if (key === 'correct') this.correctTurn--; return id && this.ok(id); }
+
+  stop() {
+    this.token++;
+    this.el.pause();
+    this.onCaption(null);
+  }
+
+  // Plays one clip. Resolves when it ends (or right away if it cannot be played).
+  play(id) {
+    const my = ++this.token;
+    const playable = this.preview ? this.available(id) : this.approved(id);
+    if (!playable) {
+      if (this.preview && this.lines[id]) {
+        this.onCaption({ id, text: this.lines[id].text });
+        return new Promise((res) => setTimeout(() => { if (my === this.token) this.onCaption(null); res(); }, 1400));
+      }
+      return Promise.resolve();
+    }
+    this.onCaption(this.preview && this.clips[id].status !== 'approved' ? { id, text: '(לא נבדק) ' + this.lines[id].text, soft: true } : null);
+    return new Promise((resolve) => {
+      const done = () => { this.el.onended = this.el.onerror = null; if (my === this.token) this.onCaption(null); resolve(); };
+      this.el.onended = done;
+      this.el.onerror = done;
+      this.el.src = this.clips[id].file + (this.clips[id].v ? '?v=' + this.clips[id].v : '');
+      this.el.play().catch(done);
+    });
+  }
+
+  // Plays clips one after another; stops if something else starts playing meanwhile.
+  async sequence(ids) {
+    for (const id of ids) {
+      if (!id) continue;
+      const before = this.token;
+      await this.play(id);
+      if (this.token !== before + 1) return false;
+    }
+    return true;
+  }
+
+  guide(key) { return this.play(this.guideId(key)); }
+
+  // Adult-facing diagnostics.
+  report(requiredIds) {
+    const r = { approved: [], unchecked: [], missing: [], stale: [] };
+    for (const id of requiredIds) {
+      const c = this.clips[id];
+      if (!c) r.missing.push(id);
+      else if (!this.available(id)) r.stale.push(id);
+      else if (c.status === 'approved') r.approved.push(id);
+      else r.unchecked.push(id);
+    }
+    return r;
+  }
+}
+
+export const INSTRUCTION = {
+  findLetter: 'tapLetter', syllable: 'listen', readMatch: 'readPick', builder: 'build',
+  sentencePick: 'readSentence', arrange: 'listen',
+};
