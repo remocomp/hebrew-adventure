@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#173a35">
+<meta name="robots" content="noindex">
+<title>מסך הקלטה · אי הסודות</title>
+<link rel="stylesheet" href="record.css">
+</head>
+<body>
+<header class="top">
+  <div class="title-row">
+    <h1>מסך הקלטה</h1>
+    <span id="batchLabel" class="batch"></span>
+  </div>
+  <div class="progress" aria-hidden="true"><div id="progressFill"></div></div>
+  <p id="progressText" class="progress-text"></p>
+  <nav id="tabs" class="tabs" aria-label="קבצים"></nav>
+</header>
+
+<main id="main" hidden>
+  <section class="card" aria-live="polite">
+    <div class="card-head">
+      <span id="lineId" class="line-id" dir="ltr"></span>
+      <span id="lineTo" class="tag"></span>
+      <span id="lineDone" class="done-mark" hidden>✓ הוקלט</span>
+    </div>
+    <p id="fileIntro" class="intro" hidden></p>
+    <div id="showGlyph" class="glyph" hidden></div>
+    <p id="lineText" class="line-text"></p>
+    <p id="lineSay" class="say" dir="ltr" hidden></p>
+    <p id="lineMeaning" class="meaning" dir="ltr" hidden></p>
+    <p id="lineNote" class="note" hidden></p>
+    <p id="staleNote" class="warn" hidden>הטקסט של השורה השתנה מאז ההקלטה. צריך להקליט שוב.</p>
+  </section>
+
+  <section class="recorder">
+    <div class="meter" aria-hidden="true"><div id="meterFill"></div></div>
+    <button id="recBtn" class="rec" type="button" aria-label="הקלט">
+      <span class="rec-dot"></span><span id="recLabel">הקלט</span>
+    </button>
+    <p id="status" class="status" role="status"></p>
+    <div class="after" id="afterRow" hidden>
+      <button id="playBtn" type="button" class="ghost">▶ השמע</button>
+      <button id="nextBtn" type="button" class="primary">טוב, הבא ←</button>
+    </div>
+  </section>
+
+  <nav class="pager">
+    <button id="prevBtn" type="button" class="ghost">→ הקודם</button>
+    <button id="listBtn" type="button" class="ghost">כל השורות</button>
+    <button id="skipBtn" type="button" class="ghost">דלג ←</button>
+  </nav>
+
+  <section class="send">
+    <p id="sendText"></p>
+    <button id="sendBtn" type="button" class="primary wide">שמור קובץ ושלח ל־Claude</button>
+    <p class="hint">הקובץ נשמר בהורדות. אחר כך מצרפים אותו בצ׳אט עם Claude. ההקלטות נשארות גם בטלפון עד שתמחק אותן.</p>
+  </section>
+</main>
+
+<div id="listView" class="list-view" hidden>
+  <div class="list-head">
+    <h2>כל השורות</h2>
+    <button id="closeList" type="button" class="ghost">סגור</button>
+  </div>
+  <div id="listBody"></div>
+</div>
+
+<div id="fatal" class="fatal" hidden></div>
+
+<script type="module" src="record.js"></script>
+</body>
+</html>
