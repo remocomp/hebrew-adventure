@@ -275,3 +275,13 @@ body[data-age="8-11"] .session.bg-football { background: repeating-linear-gradie
 .fog-cloud { animation: drift 9s ease-in-out infinite alternate; }
 @keyframes drift { to { transform: translateX(18px); } }
 .guide-btn.wiggle .guide-svg { animation: hop .5s ease 2; }
+
+/* stage gate */
+.gate { position: absolute; bottom: max(24px, env(safe-area-inset-bottom)); right: 50%; transform: translateX(50%); width: 200px; height: 130px;
+  border-radius: 100px 100px 16px 16px; background: linear-gradient(#8a5a2b, #6b4420); box-shadow: 0 8px 0 #4a2e14, 0 14px 24px rgba(0,0,0,.3);
+  display: grid; place-items: center; border: 6px solid #d9a86c; }
+.gate::before { content: ""; position: absolute; inset: 14px 30px 0; background: repeating-linear-gradient(90deg, transparent 0 18px, rgba(0,0,0,.25) 18px 24px); border-radius: 70px 70px 0 0; }
+.gate-lock { font-size: 52px; position: relative; }
+.gate-sign { position: absolute; top: -34px; inset-inline-start: -16px; font-size: 40px; }
+.gate-trophy { position: absolute; top: -30px; inset-inline-end: -12px; font-size: 38px; animation: bob 2.4s ease-in-out infinite; }
+.gate.wiggle { animation: shake .4s; }

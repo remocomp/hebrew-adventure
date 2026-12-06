@@ -121,3 +121,16 @@ test('no item appears twice in a row and sessions have the configured length', (
   assert.ok(plan.steps.length <= CONFIG.sessionLength && plan.steps.length >= 6, String(plan.steps.length));
   for (let i = 1; i < plan.steps.length; i++) assert.notEqual(plan.steps[i].itemId, plan.steps[i - 1].itemId);
 });
+
+test('stage is complete only when every playable skill is mastered', async () => {
+  const { stageProgress } = await import('../app/engine.js');
+  const L = newLearner();
+  assert.equal(stageProgress(L, curriculum, items, allAudio, T0).complete, false);
+  applyKnownSkills(L, curriculum.sequence, T0);
+  const p = stageProgress(L, curriculum, items, allAudio, T0 + H);
+  assert.equal(p.complete, true);
+  assert.equal(p.mastered, p.total);
+  // a skill that is only being practised keeps the stage open
+  for (let i = 0; i < 5; i++) attempt(L, 'W_BUILD_WORD', 'word-E7', T0 + 2 * H + i, 'sx', { correct: false });
+  assert.equal(stageProgress(L, curriculum, items, allAudio, T0 + 3 * H).complete, false);
+});

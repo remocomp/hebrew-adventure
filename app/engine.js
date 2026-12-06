@@ -309,3 +309,14 @@ export function domainSummary(learner, curriculum, items, now) {
   }
   return out;
 }
+
+// The stage is complete when every skill that has playable content is mastered.
+// New content (new items or recordings) makes it incomplete again by itself.
+export function stageProgress(learner, curriculum, items, audioOk, now, opts = {}) {
+  const counts = itemCountsBySkill(items);
+  const playable = curriculum.sequence.filter((id) => items.some((it) => it.reviewStatus === 'approved'
+    && it.targetSkillIds.includes(id) && audioOk(it.audioAssetId) && templateFor(it, id, opts.templateOk)));
+  const mastered = playable.filter((id) => MASTERED.has(skillState(learner.skills[id], now, counts[id])));
+  return { total: playable.length, mastered: mastered.length, complete: playable.length > 0 && mastered.length === playable.length,
+    remaining: playable.filter((id) => !mastered.includes(id)) };
+}

@@ -1,6 +1,6 @@
 import { AudioBank } from './audio.js';
 import { load, save, askPersistence } from './store.js';
-import { planSession, recordAttempt, markIntroduced, itemCountsBySkill } from './engine.js';
+import { planSession, recordAttempt, markIntroduced, itemCountsBySkill, stageProgress } from './engine.js';
 import { TEMPLATES, instructionKey, stepSeed } from './exercises.js';
 import { guideSvg, mapSvg, CREATURES, AREAS, nextCreature } from './world.js';
 import { openParent, runSetup } from './parent.js';
@@ -92,13 +92,35 @@ function home() {
   count.append(el('span', '', String(s.rewards.length)), el('span', 'icon', '✦'));
 
   screen.append(map, gear, count, guide, play, album);
-  if (!plan.steps.length && !plan.intros.length) {
+  const stage = stageStatus();
+  if (stage.locked && !s.current) {
+    // Everything recorded so far is mastered: the island waits for the next stage, so play does not turn into repetition.
+    play.hidden = true;
+    guide.innerHTML = guideSvg('think');
+    const gate = el('button', 'gate');
+    gate.type = 'button';
+    gate.setAttribute('aria-label', 'השלב הבא בבנייה');
+    gate.append(el('span', 'gate-sign', '🚧'), el('span', 'gate-lock', '🔒'), el('span', 'gate-trophy', '🏆'));
+    gate.addEventListener('click', () => { sfx.unlock(); sfx.boing(); gate.classList.remove('wiggle'); void gate.offsetWidth; gate.classList.add('wiggle'); app.audio.guide('seeYou'); });
+    screen.append(gate);
+    confetti({ count: 30 });
+  } else if (!plan.steps.length && !plan.intros.length) {
     play.disabled = true;
     const note = el('div', 'adult-note');
     note.append(el('strong', '', '🔇 עוד אין הקלטות מאושרות לשחק איתן.'), el('span', '', ' מבוגר: פתח את אזור ההורים ⚙ כדי לראות מה חסר.'));
     screen.append(note);
   }
   root.replaceChildren(screen);
+}
+
+export function stageStatus() {
+  const s = app.state;
+  const audioOk = (id) => app.audio.ok(id);
+  const templateOk = (t) => { const id = app.audio.guideId(instructionKey(t)); return id && audioOk(id); };
+  const p = stageProgress(s.learner, app.curriculum, app.items, audioOk, Date.now(), { templateOk });
+  if (p.complete && !s.stageDoneAt) { s.stageDoneAt = Date.now(); persist(); }
+  if (!p.complete && s.stageDoneAt) { s.stageDoneAt = null; s.settings.allowReplay = false; persist(); }
+  return { ...p, locked: p.complete && !s.settings.allowReplay };
 }
 
 function currentOrNewPlan() {
@@ -143,6 +165,7 @@ export function startSession(opts = {}) {
     run = { id: 'preview-' + Date.now(), plan: makePlan(learner, (id) => app.audio.ok(id)), index: 0, startedAt: Date.now(), learner, preview: true };
   } else {
     if (!s.current) {
+      if (stageStatus().locked) return home();
       const plan = makePlan(s.learner, (id) => app.audio.ok(id));
       if (!plan.steps.length) return home();
       s.current = { id: 's' + Date.now(), plan, index: 0, startedAt: Date.now(), first: s.sessions.length === 0 };

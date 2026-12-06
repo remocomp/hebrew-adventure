@@ -137,7 +137,7 @@ export function openParent(app) {
 
 // ---------- dashboard ----------
 async function dashboard(app) {
-  const { home, makePlan, startSession, persist } = await import('./main.js');
+  const { home, makePlan, startSession, persist, stageStatus } = await import('./main.js');
   const st = app.state;
   const now = Date.now();
   const s = el('section', 'adult dash');
@@ -145,6 +145,19 @@ async function dashboard(app) {
   head.append(el('h1', '', `אזור הורים · ${st.profile.nickname}`), btn('primary', 'חזרה למשחק', () => { app.parentUnlockedAt = 0; home(); }));
   s.append(head);
   s.append(el('p', 'notice', 'ההתקדמות נשמרת רק בטאבלט הזה. אין סנכרון אוטומטי. כדאי לשמור גיבוי פעם בשבוע (למטה).'));
+
+  // stage
+  const stg = stageStatus();
+  const stageCard = card(s, 'שלב נוכחי');
+  if (stg.complete) {
+    stageCard.append(el('p', '', `${st.profile.nickname} סיים את כל החומר של השלב (${stg.total} מיומנויות). המשחק נעול עד שיתווסף שלב חדש, כדי שלא יחזור על עצמו.`));
+    stageCard.append(el('p', 'muted small', 'כשתקליט אצווה חדשה, המשחק ייפתח לבד. בינתיים אפשר לפתוח לתרגול חוזר; זה שומר על מה שנלמד, אבל עלול לשעמם.'));
+    stageCard.append(btn(st.settings.allowReplay ? 'ghost' : 'primary', st.settings.allowReplay ? 'נעל שוב' : 'פתח לתרגול חוזר', () => {
+      st.settings.allowReplay = !st.settings.allowReplay; persist(); dashboard(app);
+    }));
+  } else {
+    stageCard.append(el('p', '', `${stg.mastered} מתוך ${stg.total} מיומנויות בשלב הזה נשלטות. כשכולן יישלטו, המשחק יינעל עד השלב הבא.`));
+  }
 
   // next plan
   const plan = makePlan(st.learner, (id) => app.audio.ok(id));

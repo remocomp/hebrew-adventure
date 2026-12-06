@@ -110,7 +110,7 @@ function choiceExercise(root, ctx, { prompt, options, after }) {
     audio.stop();
     const pj = PROJECTILE[ctx.theme] || PROJECTILE.none;
     sfx.kick();
-    const ball = await fly(pj.g, ctx.launchPoint(), centerOf(b), { spin: pj.spin, cls: 'ball' });
+    const ball = await fly(pj.g, (ctx.launchPoint ? ctx.launchPoint() : { x: innerWidth / 2, y: innerHeight - 80 }), centerOf(b), { spin: pj.spin, cls: 'ball' });
     busy = false;
     if (o.correct) {
       finished = true;
@@ -123,15 +123,15 @@ function choiceExercise(root, ctx, { prompt, options, after }) {
       burst(b, ctx.theme === 'football' ? '⚽' : ctx.theme === 'gymnastics' ? '🎀' : '✦');
       buttons.forEach((x) => (x.b.disabled = true));
       ctx.setMood('happy');
-      ctx.onResult(res.correctFirst);
+      ctx.onResult?.(res.correctFirst);
       await audio.guide('correct');
       if (after) await after();
       ctx.done(res);
       return;
     }
     sfx.boing();
-    bounceBack(ball, ctx.launchPoint());
-    ctx.onResult(false);
+    bounceBack(ball, (ctx.launchPoint ? ctx.launchPoint() : { x: innerWidth / 2, y: innerHeight - 80 }));
+    ctx.onResult?.(false);
     wrong++; res.retries++;
     b.classList.add('wrong'); b.disabled = true;
     setTimeout(() => b.classList.remove('wrong'), 500);
@@ -211,7 +211,7 @@ function sequenceExercise(root, ctx, { target, distractors, wordTiles }) {
         await new Promise((r) => setTimeout(r, 380));
         root.classList.add('complete');
         sfx.correct();
-        ctx.onResult(res.correctFirst);
+        ctx.onResult?.(res.correctFirst);
         ctx.setMood('happy');
         await new Promise((r) => setTimeout(r, 900));
         await audio.guide('correct');
@@ -225,7 +225,7 @@ function sequenceExercise(root, ctx, { target, distractors, wordTiles }) {
     }
     errors++; res.retries++;
     sfx.soft();
-    ctx.onResult(false);
+    ctx.onResult?.(false);
     b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 500);
     if (errors === 1) await audio.guide('almost');
     else if (errors === 2) { await audio.guide('together'); res.hintMax = Math.max(res.hintMax, 1); dropDistractors(); }
