@@ -4,6 +4,8 @@ import { planSession, recordAttempt, markIntroduced, itemCountsBySkill } from '.
 import { TEMPLATES, instructionKey, stepSeed } from './exercises.js';
 import { guideSvg, mapSvg, CREATURES, AREAS, nextCreature } from './world.js';
 import { openParent, runSetup } from './parent.js';
+import { sfx } from './sfx.js';
+import { confetti, burst, centerOf } from './fx.js';
 
 const app = {
   state: load(),
@@ -67,16 +69,24 @@ function home() {
   const older = s.profile.ageBand === '8-11';
   const screen = el('section', 'home');
   const map = el('div', 'map');
-  map.innerHTML = mapSvg(s.rewards.length % 12 || (s.rewards.length ? 12 : 0), older);
+  const ownedIds = [...new Set(s.rewards.map((r) => r.creatureId))];
+  const owned = ownedIds.map((id) => CREATURES.find((c) => c.id === id)).filter(Boolean);
+  map.innerHTML = mapSvg(s.rewards.length % 12 || (s.rewards.length ? 12 : 0), older, owned, s.rewards.length);
+  map.addEventListener('click', (e) => {
+    const t = e.target.closest('.map-creature');
+    if (!t) return;
+    sfx.boing();
+    t.classList.remove('jump'); void t.getBBox(); t.classList.add('jump');
+  });
   const guide = el('button', 'guide-btn');
   guide.type = 'button';
   guide.setAttribute('aria-label', 'סודי');
   guide.innerHTML = guideSvg('idle');
-  guide.addEventListener('click', () => app.audio.guide(s.sessions.length ? 'glad' : 'welcome'));
+  guide.addEventListener('click', () => { sfx.unlock(); guide.classList.remove('wiggle'); void guide.offsetWidth; guide.classList.add('wiggle'); app.audio.guide(s.sessions.length ? 'glad' : 'welcome'); });
 
   const plan = currentOrNewPlan();
-  const play = button('play-btn', s.current ? '▶' : '▶', s.current ? 'להמשיך' : 'לשחק', () => startSession());
-  const album = button('round-btn album-btn', '📖', 'האלבום', () => showAlbum());
+  const play = button('play-btn', '▶', s.current ? 'להמשיך' : 'לשחק', () => { sfx.unlock(); sfx.whoosh(); startSession(); });
+  const album = button('round-btn album-btn', '📖', 'האלבום', () => { sfx.unlock(); sfx.tap(); showAlbum(); });
   const gear = button('gear-btn', '⚙', 'אזור הורים', () => openParent(app));
   const count = el('div', 'reward-count');
   count.append(el('span', '', String(s.rewards.length)), el('span', 'icon', '✦'));
@@ -147,19 +157,28 @@ export function startSession(opts = {}) {
 
 function sessionScreen(run, preview) {
   const root = $('#root');
-  const screen = el('section', 'session');
+  const theme = app.state.profile.theme;
+  const screen = el('section', 'session bg-' + theme);
   if (preview) screen.append(el('div', 'preview-banner', 'תצוגה מקדימה למבוגר · לא נשמר'));
   const top = el('div', 'session-top');
   const exit = button('round-btn exit-btn', '✕', 'יציאה למפה', () => { app.audio.stop(); preview ? openParent(app) : home(); });
-  const dots = el('div', 'dots');
-  run.steps.forEach(() => dots.append(el('span', 'dot')));
-  top.append(exit, dots);
+  const track = el('div', 'track');
+  const rail = el('div', 'rail');
+  const fill = el('div', 'rail-fill');
+  const walker = el('div', 'track-walker');
+  walker.innerHTML = guideSvg('idle');
+  const goal = el('div', 'track-goal', '🎁');
+  rail.append(fill);
+  track.append(rail, walker, goal);
+  const streakEl = el('div', 'streak');
+  streakEl.hidden = true;
+  top.append(exit, track, streakEl);
   const stage = el('div', 'stage');
   const dock = el('div', 'dock');
   const guide = el('div', 'guide-mini');
   guide.innerHTML = guideSvg('idle');
-  const speaker = button('round-btn speaker-btn', '🔊', 'שמע שוב', () => replay());
-  const hint = button('round-btn hint-btn', '💡', 'רמז', () => hintFn && hintFn());
+  const speaker = button('round-btn speaker-btn', '🔊', 'שמע שוב', () => { sfx.tap(); replay(); });
+  const hint = button('round-btn hint-btn', '💡', 'רמז', () => { sfx.tap(); hintFn && hintFn(); });
   dock.append(guide, speaker, hint);
   screen.append(top, stage, dock);
   root.replaceChildren(screen);
@@ -167,15 +186,35 @@ function sessionScreen(run, preview) {
   let hintFn = null;
   let replay = () => {};
   let lead = [];
+  let streak = 0;
   const firstPlay = (clips) => { const l = lead; lead = []; return app.audio.sequence([...l, ...clips]); };
   const setMood = (m) => { guide.innerHTML = guideSvg(m); if (m !== 'idle') setTimeout(() => (guide.innerHTML = guideSvg('idle')), 1600); };
-
+  const launchPoint = () => centerOf(guide);
+  const onResult = (firstTry) => {
+    if (!firstTry) { streak = 0; streakEl.hidden = true; return; }
+    streak++;
+    if (streak >= 3) {
+      streakEl.hidden = false;
+      streakEl.textContent = '🔥 ' + streak;
+      streakEl.classList.remove('pop'); void streakEl.offsetWidth; streakEl.classList.add('pop');
+      if (streak === 3 || streak % 5 === 0) { sfx.combo(); confetti({ y: innerHeight * 0.35, count: 50 }); }
+    }
+  };
   const learner = preview ? run.learner : app.state.learner;
+
+  function moveTrack() {
+    const frac = run.steps.length ? Math.min(1, run.index / run.steps.length) : 0;
+    fill.style.width = (frac * 100) + '%';
+    walker.style.insetInlineStart = `calc(${frac * 100}% - ${frac * 34}px)`;
+  }
 
   async function next() {
     hintFn = null;
-    [...dots.children].forEach((d, i) => d.classList.toggle('on', i < run.index));
-    if (run.index >= run.steps.length) return finish(run, preview);
+    moveTrack();
+    if (run.index >= run.steps.length) {
+      await bonusRound(stage, run, learner, () => replay, (r) => (replay = r));
+      return finish(run, preview);
+    }
     const step = run.steps[run.index];
     // greeting plays once, at the start of a session, before the first step's own audio
     lead = run.index === 0 && !preview ? [app.audio.guideId(run.first ? 'welcome' : 'glad'), app.audio.guideId('start')] : [];
@@ -183,7 +222,7 @@ function sessionScreen(run, preview) {
     exercise(step);
   }
 
-  function advance() { run.index++; if (!preview) persist(); next(); }
+  function advance() { run.index++; if (!preview) persist(); sfx.step(); next(); }
 
   function intro(step) {
     hint.disabled = true;
@@ -192,22 +231,25 @@ function sessionScreen(run, preview) {
     const clips = [];
     if (skill.intro === 'letter') {
       const item = app.items.find((i) => i.kind === 'letter' && i.targetSkillIds[0] === skill.id);
-      const big = button('intro-letter', item.pointedText, 'שמע', () => app.audio.sequence([app.audio.guideId('thisLetter'), item.audioAssetId]));
+      const frame = el('div', 'intro-frame');
+      const big = button('intro-letter', item.pointedText, 'שמע', () => { sfx.pop(); burst(big, '✦', 6); app.audio.sequence([app.audio.guideId('thisLetter'), item.audioAssetId]); });
       big.lang = 'he';
-      box.append(big);
+      frame.append(el('div', 'intro-rays'), big);
+      box.append(frame);
       clips.push(app.audio.guideId('thisLetter'), item.audioAssetId);
     } else {
       const list = app.items.filter((i) => i.targetSkillIds.includes(skill.id) && app.audio.ok(i.audioAssetId)
         && i.prerequisiteSkillIds.every((p) => p === skill.id || learner.skills[p]?.introduced)).slice(0, skill.intro === 'vowel' ? 5 : 3);
       const row = el('div', 'intro-row');
-      for (const i of list) {
-        const b = button('intro-item', '', 'שמע', () => app.audio.play(i.audioAssetId));
+      list.forEach((i, k) => {
+        const b = button('intro-item', '', 'שמע', () => { sfx.pop(); b.classList.remove('lit'); void b.offsetWidth; b.classList.add('lit'); app.audio.play(i.audioAssetId); });
+        b.style.animationDelay = (k * 0.12) + 's';
         const t = el('span', 'intro-text', i.pointedText); t.lang = 'he';
         b.append(t);
         if (i.picture) b.append(el('span', 'intro-pic', i.picture));
         row.append(b);
         clips.push(i.audioAssetId);
-      }
+      });
       box.append(row);
     }
     const go = button('next-btn', '←', 'הבא', () => { app.audio.stop(); markIntroduced(learner, skill.id, Date.now()); advance(); });
@@ -228,9 +270,9 @@ function sessionScreen(run, preview) {
     stage.replaceChildren(box);
     let done = false;
     tpl.render(box, {
-      audio: app.audio, item, items: app.items, learner, template: step.template,
+      audio: app.audio, item, items: app.items, learner, template: step.template, theme,
       ageBand: app.state.profile.ageBand, seed: stepSeed(run.id, run.index, item.id),
-      replay: () => replay(), setMood, onHint: (fn) => (hintFn = fn),
+      replay: () => replay(), setMood, onHint: (fn) => (hintFn = fn), launchPoint, onResult,
       done: (res) => {
         if (done) return; done = true;
         const attempt = {
@@ -248,6 +290,63 @@ function sessionScreen(run, preview) {
   next();
 }
 
+// Bonus bubbles: pop the letter you hear. Pure fun at the end of a session; not recorded as evidence.
+function bonusRound(stage, run, learner, getReplay, setReplay) {
+  const letters = app.items.filter((i) => i.kind === 'letter' && learner.skills[i.targetSkillIds[0]]?.introduced && app.audio.ok(i.audioAssetId));
+  const instr = app.audio.guideId('tapLetter');
+  if (!letters.length || !app.audio.ok(instr)) return Promise.resolve();
+  const objLetter = letters.find((i) => (run.plan.objectives || []).includes(i.targetSkillIds[0]));
+  const target = objLetter || letters[(app.state.rewards.length) % letters.length];
+  const others = app.items.filter((i) => i.kind === 'letter' && i.id !== target.id);
+  const young = app.state.profile.ageBand === '5-7';
+  return new Promise((resolve) => {
+    const box = el('div', 'bonus');
+    const score = el('div', 'bonus-score', '0');
+    const timer = el('div', 'bonus-timer');
+    const timerFill = el('div');
+    timer.append(timerFill);
+    const field = el('div', 'bonus-field');
+    box.append(timer, score, field);
+    stage.replaceChildren(box);
+    const clips = [instr, target.audioAssetId];
+    setReplay(() => app.audio.sequence(clips));
+    let n = 0, spawned = 0, over = false;
+    const total = young ? 14 : 18;
+    const ms = 16000;
+    timerFill.animate([{ width: '100%' }, { width: '0%' }], { duration: ms + 1500, fill: 'forwards' });
+    app.audio.sequence(clips).then(() => {
+      const spawn = setInterval(() => {
+        if (over || spawned >= total) return clearInterval(spawn);
+        const isTarget = spawned % 5 === 0 || spawned % 5 === 3;
+        const it = isTarget ? target : others[(spawned * 7) % others.length];
+        spawned++;
+        const b = el('button', 'bubble', it.pointedText);
+        b.type = 'button'; b.lang = 'he';
+        b.style.insetInlineStart = (8 + ((spawned * 37) % 76)) + '%';
+        b.style.animationDuration = (young ? 6.5 : 5) + 's';
+        b.addEventListener('click', () => {
+          if (b.classList.contains('popped')) return;
+          if (it === target) {
+            b.classList.add('popped'); sfx.pop(); burst(b, '✦', 6); n++; score.textContent = String(n);
+            setTimeout(() => b.remove(), 250);
+          } else { sfx.soft(); b.classList.add('wobble'); setTimeout(() => b.classList.remove('wobble'), 400); }
+        });
+        b.addEventListener('animationend', () => b.remove());
+        field.append(b);
+      }, young ? 900 : 750);
+      setTimeout(() => {
+        over = true;
+        field.replaceChildren();
+        const res = el('div', 'bonus-result');
+        res.append(el('div', 'bonus-stars', '⭐'.repeat(Math.min(5, Math.max(1, Math.ceil(n / 2))))));
+        box.append(res);
+        if (n) { sfx.combo(); confetti({ count: 40 }); }
+        setTimeout(resolve, 1600);
+      }, ms);
+    });
+  });
+}
+
 async function finish(run, preview) {
   const s = app.state;
   const root = $('#root');
@@ -260,21 +359,30 @@ async function finish(run, preview) {
     s.current = null;
     persist();
   }
-  const screen = el('section', 'reward');
-  const chest = el('div', 'chest', '🎁');
+  const screen = el('section', 'reward bg-' + s.profile.theme);
+  const chest = el('button', 'chest', '🎁');
+  chest.type = 'button';
   const card = el('div', 'creature-card' + (creature.golden ? ' golden' : '') + ' theme-' + s.profile.theme);
-  card.append(el('div', 'creature', creature.e));
+  card.append(el('div', 'creature', creature.e), el('div', 'creature-home', AREAS[creature.area]));
   card.hidden = true;
   const back = button('next-btn', '🗺️', 'חזרה למפה', () => { app.audio.stop(); preview ? openParent(app) : home(); });
   back.hidden = true;
   screen.append(chest, card, back);
   root.replaceChildren(screen);
+  let opened = false;
+  const open = async () => {
+    if (opened) return; opened = true;
+    chest.classList.add('open'); sfx.whoosh();
+    await new Promise((r) => setTimeout(r, 650));
+    chest.hidden = true; card.hidden = false;
+    sfx.fanfare(); confetti({ count: creature.golden ? 140 : 80, spread: 1.3 });
+    await app.audio.sequence([app.audio.guideId('found'), app.audio.guideId('celebrate'), app.audio.guideId('seeYou')]);
+    back.hidden = false;
+  };
+  chest.addEventListener('click', open);
   await app.audio.guide('done');
-  chest.classList.add('open');
-  await new Promise((r) => setTimeout(r, 600));
-  chest.hidden = true; card.hidden = false;
-  await app.audio.sequence([app.audio.guideId('found'), app.audio.guideId('celebrate'), app.audio.guideId('seeYou')]);
-  back.hidden = false;
+  chest.classList.add('shake-chest');
+  setTimeout(open, 2500); // opens by itself if not tapped
 }
 
 function showAlbum() {

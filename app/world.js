@@ -33,7 +33,13 @@ export function guideSvg(mood = 'idle') {
 }
 
 // Twelve stations across three areas; `done` stations are lit.
-export function mapSvg(done, older) {
+const SPOTS = [
+  [[300, 488], [232, 500], [362, 432], [270, 412]],
+  [[60, 352], [200, 352], [330, 322], [120, 318]],
+  [[300, 120], [210, 62], [60, 190], [340, 40]],
+];
+
+export function mapSvg(done, older, owned = [], rewardsTotal = 0) {
   const pts = [[330, 470], [270, 440], [205, 455], [140, 420], [95, 360], [150, 315], [225, 300], [295, 270],
     [320, 205], [255, 165], [180, 150], [110, 120]];
   const pal = older
@@ -58,5 +64,25 @@ export function mapSvg(done, older) {
   <path d="${path}" stroke="${pal.path}" stroke-width="6" stroke-dasharray="2 12" stroke-linecap="round" fill="none"/>
   ${stations}
   <text x="350" y="505" font-size="26">🏝️</text><text x="30" y="300" font-size="24">🌳</text><text x="40" y="60" font-size="26">💎</text>
+  ${creatureLayer(owned)}
+  ${fogLayer(rewardsTotal)}
 </svg>`;
+}
+
+function creatureLayer(owned) {
+  const perArea = [0, 0, 0];
+  return owned.map((c) => {
+    const k = perArea[c.area]++ % 4;
+    const [x, y] = SPOTS[c.area][k];
+    return `<text class="map-creature" data-id="${c.id}" x="${x}" y="${y}" font-size="30" text-anchor="middle" style="animation-delay:${(k * 0.7).toFixed(1)}s">${c.e}</text>`;
+  }).join('');
+}
+
+function fogLayer(rewards) {
+  const forest = 'M0 400 C60 360 70 300 140 280 C220 260 300 300 400 250 L400 340 C340 370 290 400 200 390 C110 382 40 430 20 520 L0 520Z';
+  const cave = 'M0 0 L400 0 L400 250 C300 300 220 260 140 280 C70 300 60 360 0 400Z';
+  let out = '';
+  if (rewards < 8) out += `<path d="${cave}" fill="#f4f1ea" opacity=".45"/><text x="200" y="150" font-size="44" text-anchor="middle" class="fog-cloud">☁️</text><text x="90" y="80" font-size="30" class="fog-cloud">☁️</text>`;
+  if (rewards < 4) out += `<path d="${forest}" fill="#f4f1ea" opacity=".38"/><text x="250" y="345" font-size="40" class="fog-cloud">☁️</text><text x="70" y="390" font-size="30" class="fog-cloud">☁️</text>`;
+  return out;
 }

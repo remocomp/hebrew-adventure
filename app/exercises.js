@@ -5,6 +5,10 @@
 
 import { INSTRUCTION } from './audio.js';
 import { seededShuffle, hashString, spellingTiles, baseLetter } from './hebrew.js';
+import { sfx } from './sfx.js';
+import { fly, bounceBack, burst, centerOf } from './fx.js';
+
+const PROJECTILE = { football: { g: '⚽', spin: 720 }, gymnastics: { g: '🤸', spin: 360 }, none: { g: '⭐', spin: 360 } };
 
 const CONFUSABLE = { L_BET: 'L_KAF', L_KAF: 'L_BET', L_DALET: 'L_RESH', L_RESH: 'L_DALET', L_HE: 'L_HET', L_HET: 'L_HE',
   L_VAV: 'L_ZAYIN', L_ZAYIN: 'L_VAV', L_GIMEL: 'L_NUN', L_NUN: 'L_GIMEL', L_AYIN: 'L_TSADI', L_TSADI: 'L_AYIN', L_MEM: 'L_TET', L_TET: 'L_MEM' };
@@ -75,7 +79,7 @@ function choiceExercise(root, ctx, { prompt, options, after }) {
   const grid = el('div', `options n${options.length}`);
   const order = seededShuffle(options, ctx.seed + 7);
   const buttons = order.map((o) => {
-    const b = el('button', 'option' + (o.picture ? ' picture' : ''), o.label);
+    const b = el('button', 'option' + (o.picture ? ' picture' : '') + ' skin-' + (ctx.theme || 'none'), o.label);
     b.type = 'button';
     b.lang = 'he';
     b.dataset.key = o.key;
@@ -99,20 +103,35 @@ function choiceExercise(root, ctx, { prompt, options, after }) {
     buttons.find((x) => x.o.correct).b.classList.add('glow');
   }
 
+  let busy = false;
   async function choose(o, b) {
-    if (finished || b.disabled) return;
+    if (finished || b.disabled || busy) return;
+    busy = true;
+    audio.stop();
+    const pj = PROJECTILE[ctx.theme] || PROJECTILE.none;
+    sfx.kick();
+    const ball = await fly(pj.g, ctx.launchPoint(), centerOf(b), { spin: pj.spin, cls: 'ball' });
+    busy = false;
     if (o.correct) {
       finished = true;
+      ball.remove();
       res.correctFinal = true;
       res.correctFirst = wrong === 0 && res.hintMax === 0 && !res.revealed;
       b.classList.add('right');
+      ctx.theme === 'football' ? sfx.net() : sfx.pop();
+      sfx.correct();
+      burst(b, ctx.theme === 'football' ? '⚽' : ctx.theme === 'gymnastics' ? '🎀' : '✦');
       buttons.forEach((x) => (x.b.disabled = true));
       ctx.setMood('happy');
+      ctx.onResult(res.correctFirst);
       await audio.guide('correct');
       if (after) await after();
       ctx.done(res);
       return;
     }
+    sfx.boing();
+    bounceBack(ball, ctx.launchPoint());
+    ctx.onResult(false);
     wrong++; res.retries++;
     b.classList.add('wrong'); b.disabled = true;
     setTimeout(() => b.classList.remove('wrong'), 500);
@@ -147,6 +166,7 @@ function sequenceExercise(root, ctx, { target, distractors, wordTiles }) {
   ear.type = 'button';
   ear.setAttribute('aria-label', 'שמע שוב');
   ear.addEventListener('click', () => ctx.replay());
+  const scene = el('div', 'scene ' + (wordTiles ? 'train' : 'bridge'));
   const slots = el('div', 'slots' + (wordTiles ? ' words' : ''));
   const slotEls = target.map(() => { const s = el('div', 'slot'); slots.append(s); return s; });
   const tray = el('div', 'tray' + (wordTiles ? ' words' : ''));
@@ -158,7 +178,13 @@ function sequenceExercise(root, ctx, { target, distractors, wordTiles }) {
       tray.append(b);
       return { ...x, b };
     });
-  root.replaceChildren(ear, slots, tray);
+  if (wordTiles) {
+    scene.append(el('div', 'engine', '🚂'), slots);
+  } else {
+    const walker = el('div', 'walker', ctx.theme === 'gymnastics' ? '🤸' : ctx.theme === 'football' ? '⚽' : '🦉');
+    scene.append(el('div', 'bank bank-start'), slots, el('div', 'bank bank-end', '🏁'), walker);
+  }
+  root.replaceChildren(ear, scene, tray);
   slotEls[0].classList.add('next');
 
   function nextTile() { return tiles.find((x) => !x.used && x.t === target[pos]); }
@@ -169,14 +195,25 @@ function sequenceExercise(root, ctx, { target, distractors, wordTiles }) {
     if (finished || x.used) return;
     if (x.t === target[pos]) {
       x.used = true;
+      const slot = slotEls[pos];
       b.classList.add('placed'); b.disabled = true; b.classList.remove('glow');
-      slotEls[pos].textContent = x.t; slotEls[pos].classList.remove('next'); slotEls[pos].classList.add('filled');
+      sfx.whoosh();
+      fly(x.t, centerOf(b), centerOf(slot), { arc: 40, duration: 320, size: wordTiles ? 34 : 48, cls: 'tile-fly' }).then((e) => {
+        e.remove();
+        slot.textContent = x.t; slot.classList.add('filled'); sfx.place();
+      });
+      slot.classList.remove('next');
       pos++;
       if (pos === target.length) {
         finished = true;
         res.correctFinal = true;
         res.correctFirst = errors === 0 && res.hintMax === 0 && !res.revealed;
+        await new Promise((r) => setTimeout(r, 380));
+        root.classList.add('complete');
+        sfx.correct();
+        ctx.onResult(res.correctFirst);
         ctx.setMood('happy');
+        await new Promise((r) => setTimeout(r, 900));
         await audio.guide('correct');
         await audio.play(ctx.item.audioAssetId);
         ctx.done(res);
@@ -187,6 +224,8 @@ function sequenceExercise(root, ctx, { target, distractors, wordTiles }) {
       return;
     }
     errors++; res.retries++;
+    sfx.soft();
+    ctx.onResult(false);
     b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 500);
     if (errors === 1) await audio.guide('almost');
     else if (errors === 2) { await audio.guide('together'); res.hintMax = Math.max(res.hintMax, 1); dropDistractors(); }
