@@ -63,3 +63,25 @@ test('zip writer: known crc and readable structure', () => {
   assert.equal(dv.getUint32(0, true), 0x04034b50);
   assert.equal(dv.getUint32(zip.length - 22, true), 0x06054b50);
 });
+
+test('story script: unique ids that cannot clash with reading content, all improvisable', async () => {
+  const { readFileSync } = await import('node:fs');
+  const story = JSON.parse(readFileSync(new URL('../content/script/story1.json', import.meta.url), 'utf8'));
+  const sl = flattenScript(story);
+  const ids = sl.map((l) => l.id);
+  assert.equal(new Set(ids).size, ids.length);
+  const reading = new Set(lines.map((l) => l.id));
+  for (const l of sl) {
+    assert.ok(!reading.has(l.id), `${l.id} clashes with a reading line`);
+    assert.match(l.id, /^[A-Z]\d{1,3}$/);
+    assert.ok(l.free && l.moment && l.who, `${l.id} has a moment and a speaker`);
+  }
+});
+
+test('variants: keys and next key', async () => {
+  const { variantKeys, nextVariantKey, lineHash } = await import('../app/recordlogic.js');
+  const m = new Map([['R2', {}], ['R2-2', {}], ['R20', {}]]);
+  assert.deepEqual(variantKeys(m, 'R2'), ['R2', 'R2-2']);
+  assert.equal(nextVariantKey(m, 'R2'), 'R2-3');
+  assert.equal(lineHash({ free: true, text: 'anything' }), 'free');
+});

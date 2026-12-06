@@ -199,7 +199,7 @@ async function dashboard(app) {
 
   // audio
   const aud = card(s, 'הקלטות');
-  const required = Object.keys(app.audio.lines).filter((id) => !/^[AB]/.test(id) || isForChild(app, id));
+  const required = Object.keys(app.audio.lines).filter((id) => !app.audio.lines[id].free && (!/^[AB]/.test(id) || isForChild(app, id)));
   const rep = app.audio.report(required);
   aud.append(table(['', ''], [
     ['מאושרות ומשמשות במשחק', String(rep.approved.length)],

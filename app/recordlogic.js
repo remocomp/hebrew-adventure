@@ -10,19 +10,34 @@ export function textHash(text) {
   return h.toString(16).padStart(8, '0');
 }
 
+// Story and reaction lines are free: whatever was said is the clip, so they are never "out of date".
+export function lineHash(line) {
+  return line.free ? 'free' : textHash(line.text);
+}
+
 export function flattenScript(script) {
   const out = [];
   for (const f of script.files) {
-    f.lines.forEach((l, posInFile) => out.push({ ...l, fileId: f.id, posInFile }));
+    f.lines.forEach((l, posInFile) => out.push({ ...l, free: !!(script.free || f.free || l.free), fileId: f.id, posInFile }));
   }
   return out;
+}
+
+// Extra takes of the same moment are stored as "R2-2", "R2-3"...
+export function variantKeys(clips, id) {
+  return [...clips.keys()].filter((k) => k === id || k.startsWith(id + '-'))
+    .sort((a, b) => (Number(a.split('-')[1] || 1) - Number(b.split('-')[1] || 1)));
+}
+export function nextVariantKey(clips, id) {
+  const nums = variantKeys(clips, id).map((k) => Number(k.split('-')[1] || 1));
+  return `${id}-${Math.max(1, ...nums) + 1}`;
 }
 
 // First line without a current recording, preferring files not listed in `later`.
 export function firstOpenIndex(lines, clips, later = []) {
   const open = (l) => {
     const c = clips.get(l.id);
-    return !c || c.textHash !== textHash(l.text);
+    return !c || c.textHash !== lineHash(l);
   };
   let i = lines.findIndex((l) => !later.includes(l.fileId) && open(l));
   if (i === -1) i = lines.findIndex(open);

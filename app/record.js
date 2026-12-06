@@ -1,8 +1,8 @@
 import { clipStore, askPersistentStorage } from './clipstore.js';
 import { makeZip } from './zip.js';
-import { textHash, flattenScript, firstOpenIndex, extFor, pickMime, assessTake } from './recordlogic.js';
+import { lineHash, flattenScript, firstOpenIndex, extFor, pickMime, assessTake, variantKeys, nextVariantKey } from './recordlogic.js';
 
-const SCRIPT_URL = 'content/script/batch1.json';
+const SCRIPT_URLS = ['content/script/batch1.json', 'content/script/story1.json'];
 const TO_LABEL = { boy: 'לבן', girl: 'לבת', both: 'לשניהם' };
 const MAX_MS = 15000;
 const TAIL_MS = 300;
@@ -39,8 +39,11 @@ async function init() {
     return;
   }
   try {
-    const res = await fetch(SCRIPT_URL, { cache: 'no-cache' });
-    state.script = await res.json();
+    const parts = await Promise.all(SCRIPT_URLS.map((u) => fetch(u, { cache: 'no-cache' }).then((r) => r.json())));
+    state.script = {
+      batch: parts.map((p) => p.batch).join('+'), version: parts[0].version,
+      files: parts.flatMap((p) => p.files.map((f) => ({ ...f, free: !!(p.free || f.free) }))),
+    };
   } catch (e) {
     fatal('לא הצלחתי לטעון את רשימת השורות. בדוק את החיבור לאינטרנט ונסה שוב.');
     return;
@@ -49,7 +52,7 @@ async function init() {
   for (const c of await clipStore.all()) state.clips.set(c.id, c);
   askPersistentStorage();
 
-  $('batchLabel').textContent = `אצווה ${state.script.batch}`;
+  $('batchLabel').textContent = 'אצווה 1 + סיפור';
   state.index = firstOpenIndex(state.lines, state.clips, ['A']);
   buildTabs();
   bind();
@@ -59,11 +62,11 @@ async function init() {
 
 function isDone(line) {
   const c = state.clips.get(line.id);
-  return !!c && c.textHash === textHash(line.text);
+  return !!c && c.textHash === lineHash(line);
 }
 function isStale(line) {
   const c = state.clips.get(line.id);
-  return !!c && c.textHash !== textHash(line.text);
+  return !!c && c.textHash !== lineHash(line);
 }
 
 function buildTabs() {
@@ -103,7 +106,10 @@ function render() {
   }
 
   $('lineId').textContent = line.id;
-  $('lineTo').textContent = line.to ? TO_LABEL[line.to] : file.title;
+  $('lineTo').textContent = line.free ? (line.who || file.title) : line.to ? TO_LABEL[line.to] : file.title;
+  setOptional('lineMoment', line.free ? line.moment : '');
+  $('freeLabel').hidden = !line.free;
+  $('lineText').classList.toggle('idea', !!line.free);
   $('lineDone').hidden = !isDone(line);
   setOptional('fileIntro', line.posInFile === 0 ? file.intro : '');
   setOptional('showGlyph', line.show || '');
@@ -115,14 +121,40 @@ function render() {
   $('staleNote').hidden = !isStale(line);
 
   $('afterRow').hidden = !state.clips.has(line.id);
+  renderVariants(line);
   $('prevBtn').disabled = state.index === 0;
   if (!state.recording) setStatus(isDone(line) ? 'כבר הוקלט. אפשר להשמיע או להקליט שוב.' : '');
 
   const unsent = [...state.clips.values()].filter((c) => !c.sent).length;
+  $('sendBtn').textContent = unsent ? `שמור ${unsent} הקלטות חדשות ושלח ל־Claude` : 'שמור את כל ההקלטות ושלח ל־Claude';
   $('sendText').textContent = state.clips.size
     ? `${state.clips.size} הקלטות בטלפון, ${unsent} מהן עוד לא נשלחו.`
     : 'עוד אין הקלטות לשליחה.';
   $('sendBtn').disabled = state.clips.size === 0;
+}
+
+function renderVariants(line) {
+  const row = $('variantsRow');
+  const keys = variantKeys(state.clips, line.id);
+  row.hidden = !line.variants || !keys.length;
+  if (row.hidden) return;
+  const chips = $('variantChips');
+  chips.replaceChildren();
+  keys.forEach((k, i) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'vchip';
+    b.textContent = `▶ ${i + 1}`;
+    b.addEventListener('click', () => playBlob(state.clips.get(k).blob));
+    chips.append(b);
+    if (k !== line.id) {
+      const x = document.createElement('button');
+      x.type = 'button'; x.className = 'vdel'; x.textContent = '✕';
+      x.setAttribute('aria-label', 'מחק גרסה ' + (i + 1));
+      x.addEventListener('click', async () => { await clipStore.remove(k); state.clips.delete(k); render(); });
+      chips.append(x);
+    }
+  });
+  $('variantCount').textContent = `${keys.length} גרסאות. המשחק יחליף ביניהן.`;
 }
 
 function setOptional(id, text) {
@@ -147,6 +179,7 @@ function go(i) {
 
 function bind() {
   $('recBtn').addEventListener('click', () => (state.recording ? stopTake() : startTake()));
+  $('addVariantBtn').addEventListener('click', () => { if (!state.recording) startTake(true); });
   $('playBtn').addEventListener('click', () => playCurrent());
   $('nextBtn').addEventListener('click', () => go(state.index + 1));
   $('skipBtn').addEventListener('click', () => go(state.index + 1));
@@ -186,7 +219,9 @@ function releaseMic() {
   state.wakeLock = null;
 }
 
-async function startTake() {
+async function startTake(asVariant = false) {
+  const line0 = state.lines[state.index];
+  state.takeKey = asVariant ? nextVariantKey(state.clips, line0.id) : line0.id;
   state.audio.pause();
   $('recBtn').disabled = true;
   if (!(await ensureMic())) { $('recBtn').disabled = false; return; }
@@ -249,12 +284,12 @@ async function finishTake(blob) {
 
   const verdict = assessTake({ peak: state.takePeak, durationMs });
   const clip = {
-    id: line.id, text: line.text, textHash: textHash(line.text), blob, mime: blob.type,
+    id: state.takeKey || line.id, slot: line.id, text: line.free ? 'free' : line.text, textHash: lineHash(line), blob, mime: blob.type,
     durationMs, peak: Number(state.takePeak.toFixed(3)), recordedAt: new Date().toISOString(), sent: false,
   };
   if (verdict.ok) {
     await clipStore.put(clip);
-    state.clips.set(line.id, clip);
+    state.clips.set(clip.id, clip);
   }
   render();
   if (verdict.ok) {
@@ -306,8 +341,10 @@ function openList() {
 }
 
 async function exportClips() {
-  const clips = [...state.clips.values()].sort((a, b) =>
-    state.lines.findIndex((l) => l.id === a.id) - state.lines.findIndex((l) => l.id === b.id));
+  const all = [...state.clips.values()];
+  const pick = all.some((c) => !c.sent) ? all.filter((c) => !c.sent) : all;
+  const clips = pick.sort((a, b) =>
+    state.lines.findIndex((l) => l.id === (a.slot || a.id)) - state.lines.findIndex((l) => l.id === (b.slot || b.id)));
   if (!clips.length) return;
   $('sendBtn').disabled = true;
   const files = [];
@@ -318,7 +355,7 @@ async function exportClips() {
   for (const c of clips) {
     const name = `${c.id}.${extFor(c.mime)}`;
     files.push({ name, data: new Uint8Array(await c.blob.arrayBuffer()) });
-    manifest.clips.push({ id: c.id, file: name, text: c.text, mime: c.mime, durationMs: c.durationMs, peak: c.peak, recordedAt: c.recordedAt });
+    manifest.clips.push({ id: c.id, slot: c.slot || c.id, file: name, text: c.text, mime: c.mime, durationMs: c.durationMs, peak: c.peak, recordedAt: c.recordedAt });
   }
   files.unshift({ name: 'manifest.json', data: new TextEncoder().encode(JSON.stringify(manifest, null, 1)) });
   const zip = makeZip(files);

@@ -15,7 +15,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 AUDIO = ROOT / "audio"
 MANIFEST = AUDIO / "manifest.json"
-SCRIPT = ROOT / "content/script/batch1.json"
+SCRIPTS = [ROOT / "content/script/batch1.json", ROOT / "content/script/story1.json"]
 
 
 def text_hash(text: str) -> str:
@@ -111,8 +111,12 @@ def main():
     ap.add_argument("--status", default=None)
     a = ap.parse_args()
 
-    script = json.loads(SCRIPT.read_text(encoding="utf-8"))
-    lines = {l["id"]: l for f in script["files"] for l in f["lines"]}
+    lines = {}
+    for path in SCRIPTS:
+        sc = json.loads(path.read_text(encoding="utf-8"))
+        for f in sc["files"]:
+            for l in f["lines"]:
+                lines[l["id"]] = {**l, "free": bool(sc.get("free") or f.get("free") or l.get("free"))}
     AUDIO.mkdir(exist_ok=True)
     manifest = json.loads(MANIFEST.read_text(encoding="utf-8")) if MANIFEST.exists() else {"version": 1, "clips": {}}
 
@@ -124,7 +128,7 @@ def main():
                 meta = json.loads(z.read("manifest.json"))
                 for c in meta["clips"]:
                     name = Path(c["file"]).name
-                    if not re.fullmatch(r"[A-Z]\d{1,3}\.(webm|ogg|m4a|wav|audio)", name):
+                    if not re.fullmatch(r"[A-Z]\d{1,3}(-\d{1,2})?\.(webm|ogg|m4a|wav|audio)", name):
                         print("skipping unexpected file", name, file=sys.stderr)
                         continue
                     out = Path(tmp) / name
@@ -134,29 +138,35 @@ def main():
         elif a.dir:
             status = a.status or "unchecked"
             for p in sorted(Path(a.dir).iterdir()):
-                if re.fullmatch(r"[A-Z]\d{1,3}", p.stem):
+                if re.fullmatch(r"[A-Z]\d{1,3}(-\d{1,2})?", p.stem):
                     sources[p.stem] = p
         else:
             ap.error("give --zip or --dir")
 
         report = []
         for cid, src in sources.items():
-            if cid not in lines:
+            slot = cid.split("-")[0]
+            if slot not in lines:
                 report.append(f"{cid}: not in the script, skipped")
                 continue
-            text = recorded_text.get(cid, lines[cid]["text"])
-            if text != lines[cid]["text"]:
-                report.append(f"{cid}: recorded for older text, skipped (needs re-recording)")
-                continue
+            line = lines[slot]
+            if line["free"]:
+                th = "free"  # improvised story line: whatever was said is right
+            else:
+                text = recorded_text.get(cid, line["text"])
+                if text != line["text"]:
+                    report.append(f"{cid}: recorded for older text, skipped (needs re-recording)")
+                    continue
+                th = text_hash(text)
             dst = AUDIO / f"{cid}.mp3"
             ms = process(src, dst)
             flag = " (very short)" if ms < 250 else ""
-            manifest["clips"][cid] = {"file": f"audio/{cid}.mp3", "status": status,
-                                      "textHash": text_hash(text), "durationMs": ms,
+            manifest["clips"][cid] = {"file": f"audio/{cid}.mp3", "status": status, "slot": slot,
+                                      "textHash": th, "durationMs": ms,
                                       "v": hashlib.sha1(dst.read_bytes()).hexdigest()[:8]}
             report.append(f"{cid}: {ms} ms, {status}{flag}")
 
-    manifest["clips"] = dict(sorted(manifest["clips"].items(), key=lambda kv: (kv[0][0], int(kv[0][1:]))))
+    manifest["clips"] = dict(sorted(manifest["clips"].items(), key=lambda kv: (kv[0][0], int(kv[0][1:].split("-")[0]), int((kv[0].split("-") + ["1"])[1]))))
     MANIFEST.write_text(json.dumps(manifest, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print("\n".join(report))
     print(f"manifest: {len(manifest['clips'])} clips")

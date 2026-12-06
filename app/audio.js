@@ -26,24 +26,37 @@ export class AudioBank {
   }
 
   async load() {
-    const [m, s] = await Promise.all([
+    const [m, ...scripts] = await Promise.all([
       fetch('audio/manifest.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : { clips: {} })).catch(() => ({ clips: {} })),
       fetch('content/script/batch1.json', { cache: 'no-cache' }).then((r) => r.json()),
+      fetch('content/script/story1.json', { cache: 'no-cache' }).then((r) => r.json()).catch(() => ({ files: [] })),
     ]);
     this.clips = m.clips || {};
-    for (const f of s.files) for (const l of f.lines) this.lines[l.id] = l;
+    for (const s of scripts) for (const f of s.files) for (const l of f.lines) this.lines[l.id] = { ...l, free: !!(s.free || f.free || l.free) };
+    this.turns = {};
   }
 
-  approved(id) {
+  line(id) { return this.lines[id] || this.lines[String(id).split('-')[0]]; }
+  matches(id) {
     const c = this.clips[id];
-    const l = this.lines[id];
-    return !!c && !!l && c.status === 'approved' && c.textHash === textHash(l.text);
+    const l = this.line(id);
+    return !!c && !!l && (l.free ? c.textHash === 'free' : c.textHash === textHash(l.text));
   }
-  available(id) {
-    const c = this.clips[id];
-    const l = this.lines[id];
-    return !!c && !!l && c.textHash === textHash(l.text);
+  approved(id) { return this.matches(id) && this.clips[id].status === 'approved'; }
+  available(id) { return this.matches(id); }
+
+  // Story moments: every recorded take of a slot, played in turn so it stays fresh.
+  takes(slot) {
+    return Object.keys(this.clips).filter((k) => (k === slot || k.startsWith(slot + '-')) && (this.preview ? this.available(k) : this.approved(k)));
   }
+  has(slot) { return this.takes(slot).length > 0; }
+  pick(slot) {
+    const t = this.takes(slot);
+    if (!t.length) return null;
+    const n = (this.turns[slot] = (this.turns[slot] || 0) + 1);
+    return t[(n - 1) % t.length];
+  }
+  playSlot(slot) { const id = this.pick(slot); return id ? this.play(id) : Promise.resolve(); }
   ok(id) { return this.preview ? true : this.approved(id); }
 
   guideId(key) {
@@ -65,13 +78,13 @@ export class AudioBank {
     const my = ++this.token;
     const playable = this.preview ? this.available(id) : this.approved(id);
     if (!playable) {
-      if (this.preview && this.lines[id]) {
-        this.onCaption({ id, text: this.lines[id].text });
+      if (this.preview && this.line(id) && !this.line(id).free) {
+        this.onCaption({ id, text: this.line(id).text });
         return new Promise((res) => setTimeout(() => { if (my === this.token) this.onCaption(null); res(); }, 1400));
       }
       return Promise.resolve();
     }
-    this.onCaption(this.preview && this.clips[id].status !== 'approved' ? { id, text: '(לא נבדק) ' + this.lines[id].text, soft: true } : null);
+    this.onCaption(this.preview && this.clips[id].status !== 'approved' ? { id, text: '(לא נבדק) ' + this.line(id).text, soft: true } : null);
     return new Promise((resolve) => {
       const done = () => { this.el.onended = this.el.onerror = null; if (my === this.token) this.onCaption(null); resolve(); };
       this.el.onended = done;
