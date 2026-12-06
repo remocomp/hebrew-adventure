@@ -9,7 +9,7 @@ Each clip: trim silence at both ends, level to a common loudness, short fades, m
 The text hash ties a clip to the exact pointed text it was recorded for: if the script
 text changes later, the app stops using the clip until it is recorded again.
 """
-import argparse, hashlib, json, re, subprocess, sys, tempfile, zipfile
+import argparse, hashlib, json, math, re, struct, subprocess, sys, tempfile, zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -38,22 +38,65 @@ def mean_volume(path):
     return float(m.group(1)) if m else None
 
 
+def speech_bounds(path, frame=0.02):
+    """Start and end (seconds) of speech, from a loudness envelope adapted to each clip's noise floor."""
+    raw = run_bytes(["ffmpeg", "-nostdin", "-loglevel", "error", "-i", str(path), "-ac", "1", "-ar", "16000", "-f", "s16le", "-"])
+    n = len(raw) // 2
+    samples = struct.unpack("<%dh" % n, raw)
+    w = int(16000 * frame)
+    db = []
+    for i in range(0, n, w):
+        seg = samples[i:i + w]
+        r = math.sqrt(sum(x * x for x in seg) / max(1, len(seg))) / 32768
+        db.append(20 * math.log10(r) if r > 0 else -120)
+    if not db:
+        return 0.0, 0.0
+    noise = sorted(db)[len(db) // 10]
+    thresh = max(noise + 12, max(db) - 35)
+    loud = [v > thresh for v in db]
+    runs, i = [], 0  # keep runs of at least 60 ms, so clicks and taps are ignored
+    while i < len(loud):
+        if loud[i]:
+            j = i
+            while j < len(loud) and loud[j]:
+                j += 1
+            if (j - i) * frame >= 0.06:
+                runs.append((i, j))
+            i = j
+        else:
+            i += 1
+    # drop isolated short blips at either end (a tap on the screen, a click)
+    while len(runs) > 1 and (runs[0][1] - runs[0][0]) * frame < 0.15 and (runs[1][0] - runs[0][1]) * frame > 0.4:
+        runs.pop(0)
+    while len(runs) > 1 and (runs[-1][1] - runs[-1][0]) * frame < 0.15 and (runs[-1][0] - runs[-2][1]) * frame > 0.4:
+        runs.pop()
+    if not runs:
+        return 0.0, len(db) * frame
+    start = max(0.0, runs[0][0] * frame - 0.08)
+    end = min(len(db) * frame, runs[-1][1] * frame + 0.2)
+    return start, end
+
+
+def run_bytes(cmd):
+    return subprocess.run(cmd, capture_output=True, check=False).stdout
+
+
 def process(src: Path, dst: Path):
     with tempfile.TemporaryDirectory() as tmp:
-        trimmed = Path(tmp) / "t.wav"
-        trim = ("silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.08,"
-                "areverse,silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.15,areverse,"
-                "highpass=f=70")
+        wav = Path(tmp) / "w.wav"
         r = run(["ffmpeg", "-nostdin", "-hide_banner", "-loglevel", "error", "-y", "-i", str(src),
-                 "-af", trim, "-ac", "1", "-ar", "44100", str(trimmed)])
+                 "-af", "highpass=f=70", "-ac", "1", "-ar", "44100", str(wav)])
         if r.returncode:
             raise RuntimeError(r.stderr)
+        start, end = speech_bounds(wav)
+        trimmed = Path(tmp) / "t.wav"
+        run(["ffmpeg", "-nostdin", "-hide_banner", "-loglevel", "error", "-y", "-ss", f"{start:.3f}", "-to", f"{end:.3f}",
+             "-i", str(wav), str(trimmed)])
         mv = mean_volume(trimmed)
         gain = 0.0 if mv is None else max(-12.0, min(18.0, -20.0 - mv))
-        dur = float(run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0",
-                         str(trimmed)]).stdout.strip() or 0)
-        fade_out = max(0.0, dur - 0.06)
-        af = f"volume={gain:.2f}dB,alimiter=limit=0.89:level=false,afade=t=in:d=0.01,afade=t=out:st={fade_out:.3f}:d=0.06"
+        dur = end - start
+        fade_out = max(0.0, dur - 0.08)
+        af = f"volume={gain:.2f}dB,alimiter=limit=0.89:level=false,afade=t=in:d=0.015,afade=t=out:st={fade_out:.3f}:d=0.08"
         r = run(["ffmpeg", "-nostdin", "-hide_banner", "-loglevel", "error", "-y", "-i", str(trimmed), "-af", af,
                  "-c:a", "libmp3lame", "-b:a", "64k", str(dst)])
         if r.returncode:
