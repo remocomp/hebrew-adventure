@@ -64,5 +64,10 @@ export const sfx = {
     [[523, 0], [659, 0.12], [784, 0.24], [1047, 0.36], [784, 0.52], [1047, 0.64]]
       .forEach(([f, d]) => tone({ f, t: 0.22, type: 'triangle', vol: 0.17, delay: d }));
   },
+  knock() { [0, 0.13].forEach((d) => { tone({ f: 180, f2: 90, t: 0.07, type: 'square', vol: 0.12, delay: d }); noise({ t: 0.04, vol: 0.1, delay: d, freq: 700 }); }); },
+  chomp() { [0, 0.16, 0.32].forEach((d) => { noise({ t: 0.08, vol: 0.16, delay: d, freq: 500 }); tone({ f: 120, t: 0.06, type: 'sine', vol: 0.15, delay: d }); }); },
+  spit() { noise({ t: 0.18, vol: 0.18, freq: 2500 }); tone({ f: 600, f2: 200, t: 0.2, type: 'sawtooth', vol: 0.05 }); },
+  splash() { noise({ t: 0.6, vol: 0.2, freq: 400 }); tone({ f: 90, f2: 50, t: 0.4, type: 'sine', vol: 0.2 }); },
+  wave() { noise({ t: 0.9, vol: 0.16, freq: 350 }); },
   step() { tone({ f: 300, t: 0.05, type: 'triangle', vol: 0.08 }); },
 };

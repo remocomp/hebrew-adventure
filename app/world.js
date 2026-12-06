@@ -86,3 +86,36 @@ function fogLayer(rewards) {
   if (rewards < 4) out += `<path d="${forest}" fill="#f4f1ea" opacity=".38"/><text x="250" y="345" font-size="40" class="fog-cloud">☁️</text><text x="70" y="390" font-size="30" class="fog-cloud">☁️</text>`;
   return out;
 }
+
+// Professor Balagan, the clumsy wizard (original drawing).
+export function wizardSvg(mood = 'smug') {
+  const brow = mood === 'angry' ? 'M30 44 L44 48 M70 44 L56 48' : 'M30 46 Q37 41 44 45 M56 45 Q63 41 70 46';
+  const mouth = mood === 'wet' ? 'M42 70 Q50 64 58 70' : mood === 'sneeze' ? 'M44 66 Q50 76 56 66 Z' : 'M40 66 Q50 74 62 64';
+  return `<svg viewBox="0 0 100 130" class="wizard-svg w-${mood}" aria-hidden="true">
+  <path d="M50 2 L74 40 L26 40Z" fill="#6c4bb6"/><path d="M18 42 Q50 30 82 42 Q50 50 18 42Z" fill="#583a9c"/>
+  <text x="44" y="30" font-size="10" fill="#ffd54a">★</text><text x="56" y="20" font-size="7" fill="#ffd54a">★</text>
+  <circle cx="50" cy="58" r="20" fill="#f2c9a0"/>
+  <path d="${brow}" stroke="#5a3d2b" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <circle cx="41" cy="54" r="3.5" fill="#222"/><circle cx="59" cy="54" r="3.5" fill="#222"/>
+  <ellipse cx="50" cy="61" rx="6" ry="5" fill="#e8a37c"/>
+  <path d="M30 66 Q50 112 70 66 Q60 74 50 72 Q40 74 30 66Z" fill="#eeeeee"/>
+  <path d="${mouth}" stroke="#5a3d2b" stroke-width="2.5" fill="${mood === 'sneeze' ? '#5a3d2b' : 'none'}" stroke-linecap="round"/>
+  <path d="M28 96 L22 128 L78 128 L72 96 Q50 104 28 96Z" fill="#6c4bb6"/>
+  ${mood === 'wet' ? '<path d="M24 100 Q50 112 76 100 L80 128 L20 128Z" fill="#6b4f2a" opacity=".85"/><text x="70" y="40" font-size="12">💧</text>' : ''}
+</svg>`;
+}
+
+// Mefaltzuna, the hungry monster (original drawing).
+export function monsterSvg(state = 'open') {
+  const mouth = state === 'chew' ? '<path d="M28 72 Q50 64 72 72 Q50 80 28 72Z" fill="#7a1f3d"/>'
+    : state === 'spit' ? '<ellipse cx="50" cy="74" rx="10" ry="7" fill="#7a1f3d"/>'
+    : '<path d="M24 66 Q50 100 76 66 Z" fill="#7a1f3d"/><path d="M30 67 L34 74 L38 68 M62 68 L66 74 L70 67" fill="#fff"/>';
+  return `<svg viewBox="0 0 100 100" class="monster-svg m-${state}" aria-hidden="true">
+  <path d="M22 26 L14 6 L32 20Z M78 26 L86 6 L68 20Z" fill="#f0a35e"/>
+  <path d="M50 12 C82 12 94 36 94 60 C94 86 76 96 50 96 C24 96 6 86 6 60 C6 36 18 12 50 12Z" fill="#7cc576"/>
+  <circle cx="36" cy="44" r="11" fill="#fff"/><circle cx="64" cy="44" r="11" fill="#fff"/>
+  <circle cx="${state === 'spit' ? 34 : 38}" cy="46" r="5" fill="#222"/><circle cx="${state === 'spit' ? 62 : 66}" cy="46" r="5" fill="#222"/>
+  ${mouth}
+  <circle cx="22" cy="62" r="5" fill="#f19aa6" opacity=".6"/><circle cx="78" cy="62" r="5" fill="#f19aa6" opacity=".6"/>
+</svg>`;
+}

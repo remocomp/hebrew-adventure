@@ -7,6 +7,55 @@ import { INSTRUCTION } from './audio.js';
 import { seededShuffle, hashString, spellingTiles, baseLetter } from './hebrew.js';
 import { sfx } from './sfx.js';
 import { fly, bounceBack, burst, centerOf } from './fx.js';
+import { monsterSvg } from './world.js';
+
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const ANIMALS = ['🐄', '🐻', '🐓', '🐐', '🦆'];
+// Plays the scene's spoken reaction if one was recorded, else the plain guide line.
+async function say(ctx, kind, fallback) {
+  const r = ctx.react ? ctx.react(kind) : null;
+  if (r) { await r.done; return r; }
+  if (fallback) await ctx.audio.guide(fallback);
+  return null;
+}
+const takeIndex = (id) => (id ? Number(String(id).split('-')[1] || 1) - 1 : 0);
+
+// Scene dressing for the choice games: doors (letters), the hungry monster (syllables), signposts (reading).
+const SCENES = {
+  findLetter: {
+    skin: 'door',
+    async launch(b) { sfx.knock(); b.classList.add('knock'); await wait(420); b.classList.remove('knock'); return null; },
+    right(b) { b.classList.add('door-open'); },
+    wrong(b, id) {
+      const a = el('span', 'door-animal', ANIMALS[takeIndex(id) % ANIMALS.length]);
+      b.classList.add('door-open'); b.append(a);
+      setTimeout(() => { a.remove(); b.classList.remove('door-open'); }, 2200);
+    },
+  },
+  syllable: {
+    skin: 'cookie',
+    setup(root, ctx) {
+      const m = el('div', 'monster');
+      m.innerHTML = monsterSvg('open');
+      root.prepend(m);
+      ctx.monster = m;
+    },
+    async launch(b, o, ctx) {
+      sfx.whoosh();
+      const mouth = ctx.monster.getBoundingClientRect();
+      const e = await fly(o.label, centerOf(b), { x: mouth.left + mouth.width / 2, y: mouth.top + mouth.height * 0.7 }, { arc: 80, size: 46, cls: 'cookie-fly' });
+      return e;
+    },
+    right(b, flyer, ctx) { flyer?.remove(); ctx.monster.innerHTML = monsterSvg('chew'); ctx.monster.classList.add('chomp'); sfx.chomp(); },
+    wrong(b, flyer, ctx) {
+      ctx.monster.innerHTML = monsterSvg('spit'); sfx.spit();
+      if (flyer) bounceBack(flyer, centerOf(b));
+      setTimeout(() => { ctx.monster.innerHTML = monsterSvg('open'); }, 1400);
+    },
+  },
+  readMatch: { skin: 'path', sign: true },
+  sentencePick: { skin: 'path', sign: true },
+};
 
 const PROJECTILE = { football: { g: '⚽', spin: 720 }, gymnastics: { g: '🤸', spin: 360 }, none: { g: '⭐', spin: 360 } };
 
@@ -79,7 +128,8 @@ function choiceExercise(root, ctx, { prompt, options, after }) {
   const grid = el('div', `options n${options.length}`);
   const order = seededShuffle(options, ctx.seed + 7);
   const buttons = order.map((o) => {
-    const b = el('button', 'option' + (o.picture ? ' picture' : '') + ' skin-' + (ctx.theme || 'none'), o.label);
+    const b = el('button', 'option' + (o.picture ? ' picture' : '') + ' skin-' + (ctx.theme || 'none'));
+    b.append(el('span', 'opt-label', o.label));
     b.type = 'button';
     b.lang = 'he';
     b.dataset.key = o.key;
@@ -87,7 +137,11 @@ function choiceExercise(root, ctx, { prompt, options, after }) {
     grid.append(b);
     return { o, b };
   });
+  const scene = SCENES[ctx.template] || {};
+  if (scene.sign) promptEl.classList.add('signpost');
+  if (scene.skin) buttons.forEach(({ b }) => b.classList.add('skin-' + scene.skin));
   root.replaceChildren(promptEl, grid);
+  if (scene.setup) scene.setup(root, ctx);
 
   function removeOneWrong() {
     const left = buttons.filter((x) => !x.o.correct && !x.b.disabled);
@@ -108,36 +162,45 @@ function choiceExercise(root, ctx, { prompt, options, after }) {
     if (finished || b.disabled || busy) return;
     busy = true;
     audio.stop();
-    const pj = PROJECTILE[ctx.theme] || PROJECTILE.none;
-    sfx.kick();
-    const ball = await fly(pj.g, (ctx.launchPoint ? ctx.launchPoint() : { x: innerWidth / 2, y: innerHeight - 80 }), centerOf(b), { spin: pj.spin, cls: 'ball' });
+    let flyer = null;
+    if (scene.launch) flyer = await scene.launch(b, o, ctx);
+    else {
+      const pj = PROJECTILE[ctx.theme] || PROJECTILE.none;
+      sfx.kick();
+      flyer = await fly(pj.g, (ctx.launchPoint ? ctx.launchPoint() : { x: innerWidth / 2, y: innerHeight - 80 }), centerOf(b), { spin: pj.spin, cls: 'ball' });
+    }
     busy = false;
     if (o.correct) {
       finished = true;
-      ball.remove();
       res.correctFinal = true;
       res.correctFirst = wrong === 0 && res.hintMax === 0 && !res.revealed;
       b.classList.add('right');
-      ctx.theme === 'football' ? sfx.net() : sfx.pop();
+      if (scene.right) scene.right(b, flyer, ctx); else { flyer?.remove(); ctx.theme === 'football' ? sfx.net() : sfx.pop(); }
       sfx.correct();
       burst(b, ctx.theme === 'football' ? '⚽' : ctx.theme === 'gymnastics' ? '🎀' : '✦');
       buttons.forEach((x) => (x.b.disabled = true));
       ctx.setMood('happy');
       ctx.onResult?.(res.correctFirst);
-      await audio.guide('correct');
+      await say(ctx, 'right', 'correct');
       if (after) await after();
       ctx.done(res);
       return;
     }
-    sfx.boing();
-    bounceBack(ball, (ctx.launchPoint ? ctx.launchPoint() : { x: innerWidth / 2, y: innerHeight - 80 }));
     ctx.onResult?.(false);
     wrong++; res.retries++;
     b.classList.add('wrong'); b.disabled = true;
     setTimeout(() => b.classList.remove('wrong'), 500);
-    if (wrong === 1) await audio.guide('almost');
-    else if (wrong === 2) { await audio.guide('together'); res.hintMax = Math.max(res.hintMax, 1); removeOneWrong(); }
-    else { await audio.guide('answer'); reveal(); }
+    if (wrong === 1) {
+      const r = ctx.react ? ctx.react('wrong') : null;
+      if (scene.wrong) scene.wrong(b, scene.launch === SCENES.findLetter.launch ? r?.id : flyer, ctx, r?.id);
+      else if (flyer) { sfx.boing(); bounceBack(flyer, (ctx.launchPoint ? ctx.launchPoint() : { x: innerWidth / 2, y: innerHeight - 80 })); }
+      if (r) await r.done; else await audio.guide('almost');
+    } else {
+      if (scene.wrong) scene.wrong(b, scene.launch === SCENES.findLetter.launch ? null : flyer, ctx);
+      else if (flyer) { sfx.boing(); bounceBack(flyer, (ctx.launchPoint ? ctx.launchPoint() : { x: innerWidth / 2, y: innerHeight - 80 })); }
+      if (wrong === 2) { await audio.guide('together'); res.hintMax = Math.max(res.hintMax, 1); removeOneWrong(); }
+      else { await audio.guide('answer'); reveal(); }
+    }
   }
 
   ctx.onHint(async () => {
@@ -214,7 +277,7 @@ function sequenceExercise(root, ctx, { target, distractors, wordTiles }) {
         ctx.onResult?.(res.correctFirst);
         ctx.setMood('happy');
         await new Promise((r) => setTimeout(r, 900));
-        await audio.guide('correct');
+        await say(ctx, 'right', 'correct');
         await audio.play(ctx.item.audioAssetId);
         ctx.done(res);
         return;
@@ -227,8 +290,11 @@ function sequenceExercise(root, ctx, { target, distractors, wordTiles }) {
     sfx.soft();
     ctx.onResult?.(false);
     b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 500);
-    if (errors === 1) await audio.guide('almost');
-    else if (errors === 2) { await audio.guide('together'); res.hintMax = Math.max(res.hintMax, 1); dropDistractors(); }
+    if (errors === 1) {
+      const r = ctx.react ? ctx.react('wrong') : null;
+      if (!wordTiles && r) mudFall(root);
+      if (r) await r.done; else await audio.guide('almost');
+    } else if (errors === 2) { await audio.guide('together'); res.hintMax = Math.max(res.hintMax, 1); dropDistractors(); }
     else if (errors >= 3) { if (errors === 3) await audio.guide('answer'); glowNext(); }
   }
 
@@ -240,6 +306,17 @@ function sequenceExercise(root, ctx, { target, distractors, wordTiles }) {
     if (res.hintMax === 1 && tiles.some((x) => x.i === -1 && !x.b.disabled)) dropDistractors();
     else glowNext();
   });
+}
+
+// The wizard tries to cross the half-built bridge and drops into the mud.
+function mudFall(root) {
+  const scene = root.querySelector('.scene.bridge');
+  if (!scene) return;
+  const w = el('div', 'mud-wizard', '🧙');
+  scene.append(w);
+  sfx.boing();
+  setTimeout(() => { sfx.splash(); scene.classList.add('splash'); }, 650);
+  setTimeout(() => { w.remove(); scene.classList.remove('splash'); }, 2200);
 }
 
 // ---------- templates ----------

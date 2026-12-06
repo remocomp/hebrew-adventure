@@ -67,14 +67,19 @@ export class AudioBank {
   }
   guideOk(key) { const id = this.guideId(key); if (key === 'correct') this.correctTurn--; return id && this.ok(id); }
 
+  // Settles the clip that was playing, so nothing waits forever when another clip interrupts it.
+  settle() { const r = this._resolve; this._resolve = null; if (r) r(); }
+
   stop() {
     this.token++;
     this.el.pause();
+    this.settle();
     this.onCaption(null);
   }
 
   // Plays one clip. Resolves when it ends (or right away if it cannot be played).
   play(id) {
+    this.settle();
     const my = ++this.token;
     const playable = this.preview ? this.available(id) : this.approved(id);
     if (!playable) {
@@ -86,7 +91,13 @@ export class AudioBank {
     }
     this.onCaption(this.preview && this.clips[id].status !== 'approved' ? { id, text: '(לא נבדק) ' + this.line(id).text, soft: true } : null);
     return new Promise((resolve) => {
-      const done = () => { this.el.onended = this.el.onerror = null; if (my === this.token) this.onCaption(null); resolve(); };
+      const done = () => {
+        if (this._resolve === done) this._resolve = null;
+        this.el.onended = this.el.onerror = null;
+        if (my === this.token) this.onCaption(null);
+        resolve();
+      };
+      this._resolve = done;
       this.el.onended = done;
       this.el.onerror = done;
       this.el.src = this.clips[id].file + (this.clips[id].v ? '?v=' + this.clips[id].v : '');

@@ -285,3 +285,72 @@ body[data-age="8-11"] .session.bg-football { background: repeating-linear-gradie
 .gate-sign { position: absolute; top: -34px; inset-inline-start: -16px; font-size: 40px; }
 .gate-trophy { position: absolute; top: -30px; inset-inline-end: -12px; font-size: 38px; animation: bob 2.4s ease-in-out infinite; }
 .gate.wiggle { animation: shake .4s; }
+
+/* ================= story scenes ================= */
+/* doors (find the letter) */
+.option.skin-door { background: linear-gradient(90deg, #8a5a2b, #a06a35 50%, #8a5a2b); color: #3a2410; border-radius: 60px 60px 8px 8px;
+  box-shadow: 0 8px 0 #5c3a1a; position: relative; overflow: hidden; text-shadow: none; border: 0; }
+.option.skin-door::before { content: ""; position: absolute; inset: 22% 22% auto; height: 44%; background: #f4e3c3; border-radius: 10px; z-index: 0; }
+.option.skin-door::after { content: ""; position: absolute; width: 10px; height: 10px; border-radius: 50%; background: #e9b949; inset-inline-start: 12%; top: 56%; }
+.option.skin-door { z-index: 0; }
+.option.skin-door > * { position: relative; }
+.option.skin-door { color: #3a2410; }
+.option.skin-door.knock { animation: knock .4s ease; }
+@keyframes knock { 20%, 60% { transform: translateX(-4px) rotate(-1deg); } 40%, 80% { transform: translateX(4px) rotate(1deg); } }
+.option.skin-door.door-open { background: #1d1a17; }
+.option.skin-door.right.door-open, .option.skin-door.right { background: radial-gradient(circle, #fff6cf, #e9b949); }
+.door-animal { position: absolute; inset: 0; display: grid; place-items: center; font-size: 76px; z-index: 2; animation: popIn .35s ease; }
+@keyframes popIn { from { transform: scale(.2) translateY(40px); } }
+
+/* the hungry monster (syllables) */
+.monster { width: 150px; height: 150px; margin-bottom: -10px; }
+.monster svg { width: 100%; height: 100%; }
+.monster.chomp { animation: chomp .5s ease 2; }
+@keyframes chomp { 50% { transform: scaleY(.88) scaleX(1.06); } }
+.option.skin-cookie { border-radius: 50%; aspect-ratio: 1; min-height: 0; background: radial-gradient(circle at 35% 35%, #f6d39a, #d9a15c);
+  box-shadow: 0 6px 0 #a8743a, inset 0 0 0 6px rgba(120,70,20,.15); color: #3a2410; text-shadow: none; max-width: 150px; justify-self: center; width: 100%; border: 0; }
+.option.skin-cookie.right { background: radial-gradient(circle at 35% 35%, #ffe7a6, #e9b949); }
+.fx-fly.cookie-fly { font-family: var(--heb); background: radial-gradient(circle, #f6d39a, #d9a15c); border-radius: 50%; padding: 6px 12px; }
+
+/* signpost (reading) */
+.prompt.signpost { flex-direction: column; align-items: center; }
+.prompt.signpost .target-text { background: linear-gradient(#c8955a, #a8743a); color: #2e1b0b; border-radius: 10px; box-shadow: 0 6px 0 #6b4420; position: relative; }
+.prompt.signpost::after { content: ""; width: 14px; height: 50px; background: #6b4420; border-radius: 0 0 4px 4px; }
+.option.skin-path { border-radius: 20px; background: linear-gradient(#fffaf0, #f1e6cf); box-shadow: 0 8px 0 #cdbb94; border: 0; color: inherit; text-shadow: none; }
+
+/* mud fall (bridge) */
+.mud-wizard { position: absolute; bottom: 74px; inset-inline-start: 30%; font-size: 46px; animation: mudFall 1.6s ease-in forwards; z-index: 3; }
+@keyframes mudFall { 0% { transform: translateY(-20px); } 35% { transform: translateY(-40px) rotate(-10deg); } 60% { transform: translateY(40px) rotate(30deg); }
+  100% { transform: translateY(70px) rotate(40deg); opacity: .2; } }
+.scene.bridge.splash { background: linear-gradient(transparent 62%, #7a5a33 62%); transition: background .3s; }
+
+/* boss battle: sand castle */
+.castle { display: flex; align-items: flex-end; justify-content: center; gap: 2px; padding: 4px 12px 0; min-height: 70px; position: relative; }
+.brick { font-size: 34px; transition: transform .5s, opacity .5s; filter: sepia(.6) saturate(1.4); }
+.brick.fallen { transform: translateY(30px) rotate(40deg); opacity: 0; }
+.castle.wave::after { content: "🌊🌊🌊"; position: absolute; bottom: -6px; font-size: 40px; animation: wave 1s ease forwards; }
+@keyframes wave { from { inset-inline-end: -40%; } to { inset-inline-end: 110%; } }
+.boss-wizard { width: 64px; height: 84px; margin-inline-start: 10px; }
+.boss-wizard svg { width: 100%; height: 100%; }
+.session.boss .track-goal { filter: hue-rotate(160deg); }
+
+/* cutscenes */
+.cutscene { position: relative; width: 100%; height: 100%; min-height: 60vh; display: flex; align-items: flex-end; justify-content: space-around; overflow: hidden; }
+.cs-sodi, .cs-wizard { width: min(36vw, 220px); }
+.cs-sodi svg, .cs-wizard svg { width: 100%; height: auto; }
+.cs-wizard.poof { animation: poof .6s ease; }
+@keyframes poof { from { transform: scale(0) rotate(-90deg); opacity: 0; filter: blur(6px); } }
+.cs-wizard.flee { animation: flee 1.4s ease-in forwards; }
+@keyframes flee { 30% { transform: translateY(-20px); } to { transform: translateX(-120vw) rotate(-20deg); } }
+.w-sneeze { animation: sneeze .5s ease; }
+@keyframes sneeze { 30% { transform: scale(1.15) rotate(-6deg); } 60% { transform: scale(.95) rotate(4deg); } }
+.cs-letter { position: absolute; left: 30%; bottom: 40%; font-family: var(--heb); font-size: 44px; font-weight: 700; color: var(--deep);
+  animation: scatter 1.6s cubic-bezier(.2,.7,.3,1) forwards; }
+@keyframes scatter { to { transform: translate(var(--dx), var(--dy)) rotate(540deg); opacity: 0; } }
+.cs-skip { position: absolute; top: 0; inset-inline-start: 0; width: 48px; height: 48px; font-size: 20px; }
+.cutscene.ending .cs-wizard { animation: poof .6s ease; }
+
+.opt-label { position: relative; z-index: 1; }
+.option.skin-door .opt-label { display: inline-block; margin-top: -8%; }
+.option.skin-door.door-open:not(.right) .opt-label { visibility: hidden; }
+.option.skin-door.door-open:not(.right)::before, .option.skin-door.door-open:not(.right)::after { display: none; }

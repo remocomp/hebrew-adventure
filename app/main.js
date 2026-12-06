@@ -2,7 +2,7 @@ import { AudioBank } from './audio.js';
 import { load, save, askPersistence } from './store.js';
 import { planSession, recordAttempt, markIntroduced, itemCountsBySkill, stageProgress } from './engine.js';
 import { TEMPLATES, instructionKey, stepSeed } from './exercises.js';
-import { guideSvg, mapSvg, CREATURES, AREAS, nextCreature } from './world.js';
+import { guideSvg, mapSvg, CREATURES, AREAS, nextCreature, wizardSvg } from './world.js';
 import { openParent, runSetup } from './parent.js';
 import { sfx } from './sfx.js';
 import { confetti, burst, centerOf } from './fx.js';
@@ -50,6 +50,17 @@ export function route() {
   home();
 }
 
+// Story reaction moments per game (recorded, improvised takes). Missing ones fall back to plain guide lines.
+const REACT = {
+  findLetter: { intro: 'R1', wrong: 'R2', right: 'R3' },
+  syllable: { intro: 'R4', wrong: 'R5', right: 'R6' },
+  builder: { intro: 'R7', wrong: 'R8', right: 'R9' },
+  readMatch: { intro: 'R10', wrong: 'R11', right: 'R12' },
+  sentencePick: { intro: 'R10', wrong: 'R11', right: 'R12' },
+  arrange: { wrong: 'R14', right: 'R13' },
+};
+const BOSS_EVERY = 4;
+
 // ---------- caption bubble (adult preview only) ----------
 function showCaption(c) {
   let b = $('#caption');
@@ -82,7 +93,7 @@ function home() {
   guide.type = 'button';
   guide.setAttribute('aria-label', 'סודי');
   guide.innerHTML = guideSvg('idle');
-  guide.addEventListener('click', () => { sfx.unlock(); guide.classList.remove('wiggle'); void guide.offsetWidth; guide.classList.add('wiggle'); app.audio.guide(s.sessions.length ? 'glad' : 'welcome'); });
+  guide.addEventListener('click', () => { sfx.unlock(); guide.classList.remove('wiggle'); void guide.offsetWidth; guide.classList.add('wiggle'); app.audio.has('X6') ? app.audio.playSlot('X6') : app.audio.guide(s.sessions.length ? 'glad' : 'welcome'); });
 
   const plan = currentOrNewPlan();
   const play = button('play-btn', '▶', s.current ? 'להמשיך' : 'לשחק', () => { sfx.unlock(); sfx.whoosh(); startSession(); });
@@ -101,8 +112,9 @@ function home() {
     gate.type = 'button';
     gate.setAttribute('aria-label', 'השלב הבא בבנייה');
     gate.append(el('span', 'gate-sign', '🚧'), el('span', 'gate-lock', '🔒'), el('span', 'gate-trophy', '🏆'));
-    gate.addEventListener('click', () => { sfx.unlock(); sfx.boing(); gate.classList.remove('wiggle'); void gate.offsetWidth; gate.classList.add('wiggle'); app.audio.guide('seeYou'); });
+    gate.addEventListener('click', () => { sfx.unlock(); sfx.boing(); gate.classList.remove('wiggle'); void gate.offsetWidth; gate.classList.add('wiggle'); app.audio.has('X8') ? app.audio.playSlot('X8') : app.audio.guide('seeYou'); });
     screen.append(gate);
+    if (app.audio.has('X7') && !app.gateSaid) { app.gateSaid = true; setTimeout(() => app.audio.playSlot('X7').catch(() => {}), 700); }
     confetti({ count: 30 });
   } else if (!plan.steps.length && !plan.intros.length) {
     play.disabled = true;
@@ -210,6 +222,38 @@ function sessionScreen(run, preview) {
   let replay = () => {};
   let lead = [];
   let streak = 0;
+  let rightTurn = 0;
+  const introduced = new Set();
+  const A = app.audio;
+  run.boss = run.boss ?? (!preview && (app.state.sessions.length % BOSS_EVERY === BOSS_EVERY - 1) && A.has('K1'));
+  let castle = null;
+  if (run.boss) {
+    screen.classList.add('boss');
+    castle = el('div', 'castle');
+    const parts = run.steps.filter((x) => x.type !== 'intro').length || 6;
+    for (let i = 0; i < parts; i++) castle.append(el('span', 'brick', i % 3 === 1 ? '🏰' : '🧱'));
+    const wiz = el('div', 'boss-wizard');
+    wiz.innerHTML = wizardSvg('smug');
+    castle.append(wiz);
+    top.after(castle);
+  }
+  // Spoken reaction for this game: a recorded story take if there is one.
+  const react = (template) => (kind) => {
+    const slot = run.boss ? (kind === 'right' ? 'K3' : kind === 'wrong' ? 'K4' : null) : REACT[template]?.[kind];
+    if (!slot || !A.has(slot)) return null;
+    if (kind === 'right' && !run.boss && rightTurn++ % 2 === 1) return null; // alternate with the short "נכון!"
+    const id = A.pick(slot);
+    if (run.boss && kind === 'right') hitCastle();
+    return { id, done: A.play(id) };
+  };
+  function hitCastle() {
+    if (!castle) return;
+    const brick = castle.querySelector('.brick:not(.fallen)');
+    sfx.wave();
+    castle.classList.remove('wave'); void castle.offsetWidth; castle.classList.add('wave');
+    if (brick) brick.classList.add('fallen');
+    castle.querySelector('.boss-wizard').innerHTML = wizardSvg('wet');
+  }
   const firstPlay = (clips) => { const l = lead; lead = []; return app.audio.sequence([...l, ...clips]); };
   const setMood = (m) => { guide.innerHTML = guideSvg(m); if (m !== 'idle') setTimeout(() => (guide.innerHTML = guideSvg('idle')), 1600); };
   const launchPoint = () => centerOf(guide);
@@ -221,6 +265,8 @@ function sessionScreen(run, preview) {
       streakEl.textContent = '🔥 ' + streak;
       streakEl.classList.remove('pop'); void streakEl.offsetWidth; streakEl.classList.add('pop');
       if (streak === 3 || streak % 5 === 0) { sfx.combo(); confetti({ y: innerHeight * 0.35, count: 50 }); }
+      if (streak === 3 && A.has('X1')) setTimeout(() => A.playSlot('X1'), 2600);
+      if (streak === 5 && A.has('X2')) setTimeout(() => A.playSlot('X2'), 2600);
     }
   };
   const learner = preview ? run.learner : app.state.learner;
@@ -236,11 +282,18 @@ function sessionScreen(run, preview) {
     moveTrack();
     if (run.index >= run.steps.length) {
       await bonusRound(stage, run, learner, () => replay, (r) => (replay = r));
+      await sessionEnding(stage, run);
       return finish(run, preview);
     }
     const step = run.steps[run.index];
-    // greeting plays once, at the start of a session, before the first step's own audio
-    lead = run.index === 0 && !preview ? [app.audio.guideId(run.first ? 'welcome' : 'glad'), app.audio.guideId('start')] : [];
+    // opening plays once, at the start of a session, before the first step's own audio
+    if (run.index === 0 && !run.opened) {
+      run.opened = true;
+      if (run.boss) lead = [A.pick('K1'), A.pick('K2')].filter(Boolean);
+      else if (run.first && A.has('S1')) { await storyOpening(stage); }
+      else if (A.has('S8')) lead = [A.pick('S8')];
+      else if (!preview) lead = [A.guideId(run.first ? 'welcome' : 'glad'), A.guideId('start')];
+    }
     if (step.type === 'intro') return intro(step);
     exercise(step);
   }
@@ -289,13 +342,16 @@ function sessionScreen(run, preview) {
     const instr = app.audio.guideId(instructionKey(step.template));
     const promptClips = [instr, ...tpl.promptIds(item)];
     replay = () => app.audio.sequence(promptClips);
+    const introSlot = !run.boss && REACT[step.template]?.intro;
+    let firstClips = promptClips;
+    if (introSlot && !introduced.has(step.template) && A.has(introSlot)) { introduced.add(step.template); firstClips = [A.pick(introSlot), ...promptClips]; }
     const box = el('div', 'exercise t-' + step.template);
     stage.replaceChildren(box);
     let done = false;
     tpl.render(box, {
       audio: app.audio, item, items: app.items, learner, template: step.template, theme,
       ageBand: app.state.profile.ageBand, seed: stepSeed(run.id, run.index, item.id),
-      replay: () => replay(), setMood, onHint: (fn) => (hintFn = fn), launchPoint, onResult,
+      replay: () => replay(), setMood, onHint: (fn) => (hintFn = fn), launchPoint, onResult, react: react(step.template),
       done: (res) => {
         if (done) return; done = true;
         const attempt = {
@@ -307,10 +363,52 @@ function sessionScreen(run, preview) {
         setTimeout(advance, 500);
       },
     });
-    firstPlay(promptClips);
+    firstPlay(firstClips);
   }
 
   next();
+}
+
+// First session: the wizard sneezes the letters off the island.
+async function storyOpening(stage) {
+  const A = app.audio;
+  const box = el('div', 'cutscene');
+  const sodi = el('div', 'cs-sodi'); sodi.innerHTML = guideSvg('happy');
+  const wiz = el('div', 'cs-wizard'); wiz.innerHTML = wizardSvg('smug'); wiz.hidden = true;
+  const skip = button('round-btn cs-skip', '⏭', 'דלג', () => { skipped = true; A.stop(); });
+  let skipped = false;
+  box.append(wiz, sodi, skip);
+  stage.replaceChildren(box);
+  const say = async (slot, before) => { if (skipped || !A.has(slot)) return; before?.(); await A.play(A.pick(slot)); };
+  await say('S1');
+  await say('S2', () => { wiz.hidden = false; wiz.classList.add('poof'); sfx.whoosh(); });
+  if (!skipped) {
+    wiz.innerHTML = wizardSvg('sneeze'); sfx.boing();
+    const letters = 'אבגדהוזחטיכלמנסעפצקרשת';
+    for (let i = 0; i < 18; i++) {
+      const c = el('span', 'cs-letter', letters[(i * 7) % letters.length]);
+      c.style.setProperty('--dx', ((i * 53) % 200 - 100) + 'vw'); c.style.setProperty('--dy', (-((i * 37) % 60) - 20) + 'vh');
+      c.style.animationDelay = (i * 0.03) + 's';
+      box.append(c);
+    }
+  }
+  await say('S3');
+  await say('S4', () => { wiz.innerHTML = wizardSvg('smug'); });
+  await say('S5', () => { wiz.classList.add('flee'); });
+}
+
+// End of a session: the wizard comes back to grumble (or loses the battle).
+async function sessionEnding(stage, run) {
+  const A = app.audio;
+  const lines = run.boss ? ['K5', 'K6'] : ['S6', 'S7'];
+  if (!lines.some((l) => A.has(l))) return;
+  const box = el('div', 'cutscene ending');
+  const wiz = el('div', 'cs-wizard'); wiz.innerHTML = wizardSvg(run.boss ? 'wet' : 'angry');
+  const sodi = el('div', 'cs-sodi'); sodi.innerHTML = guideSvg('happy');
+  box.append(wiz, sodi);
+  stage.replaceChildren(box);
+  if (run.boss) { confetti({ count: 90 }); sfx.fanfare(); }
+  for (const l of lines) if (A.has(l)) await A.play(A.pick(l));
 }
 
 // Bonus bubbles: pop the letter you hear. Pure fun at the end of a session; not recorded as evidence.
@@ -333,11 +431,12 @@ function bonusRound(stage, run, learner, getReplay, setReplay) {
     stage.replaceChildren(box);
     const clips = [instr, target.audioAssetId];
     setReplay(() => app.audio.sequence(clips));
+    const opening = app.audio.has('X3') ? [app.audio.pick('X3'), ...clips] : clips;
     let n = 0, spawned = 0, over = false;
     const total = young ? 14 : 18;
     const ms = 16000;
     timerFill.animate([{ width: '100%' }, { width: '0%' }], { duration: ms + 1500, fill: 'forwards' });
-    app.audio.sequence(clips).then(() => {
+    app.audio.sequence(opening).then(() => {
       const spawn = setInterval(() => {
         if (over || spawned >= total) return clearInterval(spawn);
         const isTarget = spawned % 5 === 0 || spawned % 5 === 3;
@@ -364,7 +463,8 @@ function bonusRound(stage, run, learner, getReplay, setReplay) {
         res.append(el('div', 'bonus-stars', '⭐'.repeat(Math.min(5, Math.max(1, Math.ceil(n / 2))))));
         box.append(res);
         if (n) { sfx.combo(); confetti({ count: 40 }); }
-        setTimeout(resolve, 1600);
+        if (app.audio.has('X4')) app.audio.playSlot('X4').then(() => setTimeout(resolve, 300));
+        else setTimeout(resolve, 1600);
       }, ms);
     });
   });
@@ -399,11 +499,12 @@ async function finish(run, preview) {
     await new Promise((r) => setTimeout(r, 650));
     chest.hidden = true; card.hidden = false;
     sfx.fanfare(); confetti({ count: creature.golden ? 140 : 80, spread: 1.3 });
-    await app.audio.sequence([app.audio.guideId('found'), app.audio.guideId('celebrate'), app.audio.guideId('seeYou')]);
+    const spoke = app.audio.has('S7') || app.audio.has('K6');
+    await app.audio.sequence([app.audio.guideId('found'), app.audio.guideId('celebrate'), spoke ? null : app.audio.guideId('seeYou')]);
     back.hidden = false;
   };
   chest.addEventListener('click', open);
-  await app.audio.guide('done');
+  if (app.audio.has('X5')) await app.audio.playSlot('X5'); else await app.audio.guide('done');
   chest.classList.add('shake-chest');
   setTimeout(open, 2500); // opens by itself if not tapped
 }
