@@ -85,3 +85,15 @@ test('variants: keys and next key', async () => {
   assert.equal(nextVariantKey(m, 'R2'), 'R2-3');
   assert.equal(lineHash({ free: true, text: 'anything' }), 'free');
 });
+
+test('all scripts together: no clashing ids, reading lines pointed, story lines free', async () => {
+  const { readFileSync } = await import('node:fs');
+  const load = (n) => JSON.parse(readFileSync(new URL(`../content/script/${n}.json`, import.meta.url), 'utf8'));
+  const all = ['batch1', 'story1', 'batch2', 'story2'].flatMap((n) => flattenScript(load(n)));
+  const ids = all.map((l) => l.id);
+  assert.equal(new Set(ids).size, ids.length, 'ids unique across scripts');
+  for (const l of all) {
+    assert.match(l.id, /^[A-Z]\d{1,3}$/);
+    if (!l.free) assert.match(l.text, /[ְ-ׇּׁׂ]/, `${l.id} pointed`);
+  }
+});

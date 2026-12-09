@@ -1,0 +1,78 @@
+{
+ "batch": 2,
+ "version": 1,
+ "speaker": "male",
+ "files": [
+  {
+   "id": "F",
+   "title": "הברות חדשות",
+   "intro": "כמו בהברות הקודמות: קצר ונקי, בלי שם האות לפני, אותו גובה קול.",
+   "lines": [
+    {"id": "F1", "text": "תָּ", "say": "ta"}, {"id": "F2", "text": "תִּ", "say": "ti"}, {"id": "F3", "text": "תּוֹ", "say": "to"}, {"id": "F4", "text": "תּוּ", "say": "tu"}, {"id": "F5", "text": "תֶּ", "say": "te"},
+    {"id": "F6", "text": "רָ", "say": "ra"}, {"id": "F7", "text": "רִ", "say": "ri"}, {"id": "F8", "text": "רוֹ", "say": "ro"}, {"id": "F9", "text": "רוּ", "say": "ru"}, {"id": "F10", "text": "רֶ", "say": "re"},
+    {"id": "F11", "text": "נָ", "say": "na"}, {"id": "F12", "text": "נִ", "say": "ni"}, {"id": "F13", "text": "נוֹ", "say": "no"}, {"id": "F14", "text": "נוּ", "say": "nu"}, {"id": "F15", "text": "נֶ", "say": "ne"},
+    {"id": "F16", "text": "גָּ", "say": "ga"}, {"id": "F17", "text": "גִּ", "say": "gi"}, {"id": "F18", "text": "גּוֹ", "say": "go"}, {"id": "F19", "text": "גּוּ", "say": "gu"}, {"id": "F20", "text": "גֶּ", "say": "ge"},
+    {"id": "F21", "text": "שָׁ", "say": "sha"}, {"id": "F22", "text": "שִׁ", "say": "shi"}, {"id": "F23", "text": "שׁוֹ", "say": "sho"}, {"id": "F24", "text": "שׁוּ", "say": "shu"}, {"id": "F25", "text": "שֶׁ", "say": "she"},
+    {"id": "F26", "text": "כָּ", "say": "ka"}, {"id": "F27", "text": "כִּ", "say": "ki"}, {"id": "F28", "text": "כּוֹ", "say": "ko"}, {"id": "F29", "text": "כּוּ", "say": "ku"}, {"id": "F30", "text": "כֶּ", "say": "ke"},
+    {"id": "F31", "text": "קָ", "say": "ka", "note": "נשמע בדיוק כמו כָּ. זה בסדר, המשחק לא ישים את שתיהן יחד."},
+    {"id": "F32", "text": "קִ", "say": "ki"}, {"id": "F33", "text": "קוֹ", "say": "ko"}, {"id": "F34", "text": "קוּ", "say": "ku"}, {"id": "F35", "text": "קֶ", "say": "ke"}
+   ]
+  },
+  {
+   "id": "G",
+   "title": "אותיות סופיות ומילים",
+   "intro": "מילים בטבעיות, כמו בשיחה. שתי השורות הראשונות הן שמות של אותיות.",
+   "lines": [
+    {"id": "G1", "show": "ם", "text": "מֵם סוֹפִית"},
+    {"id": "G2", "show": "ן", "text": "נוּן סוֹפִית"},
+    {"id": "G3", "text": "גּוֹל", "meaning": "goal!"},
+    {"id": "G4", "text": "כַּדּוּר", "meaning": "ball", "note": "הטעמה בסוף: כַּ־דּוּר"},
+    {"id": "G5", "text": "שַׁעַר", "meaning": "goal / gate", "note": "הטעמה בהתחלה: שַׁ־עַר"},
+    {"id": "G6", "text": "רֶגֶל", "meaning": "leg", "note": "הטעמה בהתחלה: רֶ־גֶל"},
+    {"id": "G7", "text": "קוֹרָה", "meaning": "balance beam", "note": "הטעמה בסוף: קוֹ־רָה"},
+    {"id": "G8", "text": "קֶשֶׁת", "meaning": "rainbow / arch", "note": "הטעמה בהתחלה: קֶ־שֶׁת"},
+    {"id": "G9", "text": "גֶּשֶׁר", "meaning": "bridge", "note": "הטעמה בהתחלה: גֶּ־שֶׁר"},
+    {"id": "G10", "text": "שֶׁמֶשׁ", "meaning": "sun", "note": "הטעמה בהתחלה: שֶׁ־מֶשׁ"},
+    {"id": "G11", "text": "נֵר", "meaning": "candle"},
+    {"id": "G12", "text": "דָּג", "meaning": "fish"},
+    {"id": "G13", "text": "תּוּת", "meaning": "strawberry"},
+    {"id": "G14", "text": "בָּנָנָה", "meaning": "banana", "note": "הטעמה באמצע: בָּ־נָ־נָה"},
+    {"id": "G15", "text": "נָמֵר", "meaning": "tiger", "note": "הטעמה בסוף: נָ־מֵר"},
+    {"id": "G16", "text": "גָּמָל", "meaning": "camel", "note": "הטעמה בסוף: גָּ־מָל"},
+    {"id": "G17", "text": "סִירָה", "meaning": "boat", "note": "הטעמה בסוף: סִי־רָה"},
+    {"id": "G18", "text": "כּוֹס", "meaning": "cup"},
+    {"id": "G19", "text": "כִּסֵּא", "meaning": "chair", "note": "הטעמה בסוף: כִּ־סֵּא"},
+    {"id": "G20", "text": "עוּגָה", "meaning": "cake", "note": "הטעמה בסוף: עוּ־גָה"},
+    {"id": "G21", "text": "נוֹרָה", "meaning": "light bulb", "note": "הטעמה בסוף: נוֹ־רָה"},
+    {"id": "G22", "text": "שָׁלוֹם", "meaning": "hello", "note": "הטעמה בסוף: שָׁ־לוֹם"},
+    {"id": "G23", "text": "גָּדוֹל", "meaning": "big", "note": "הטעמה בסוף: גָּ־דוֹל"},
+    {"id": "G24", "text": "מָרָק", "meaning": "soup", "note": "הטעמה בסוף: מָ־רָק"},
+    {"id": "G25", "text": "לִימוֹן", "meaning": "lemon", "note": "הטעמה בסוף: לִי־מוֹן"},
+    {"id": "G26", "text": "בַּלּוֹן", "meaning": "balloon", "note": "הטעמה בסוף: בַּ־לּוֹן"},
+    {"id": "G27", "text": "מוּסִיקָה", "meaning": "music", "note": "הטעמה בהתחלה: מוּ־סִי־קָה"},
+    {"id": "G28", "text": "כִּנּוֹר", "meaning": "violin", "note": "הטעמה בסוף: כִּ־נּוֹר"},
+    {"id": "G29", "text": "שׁוּם", "meaning": "garlic"},
+    {"id": "G30", "text": "גַּן", "meaning": "garden"}
+   ]
+  },
+  {
+   "id": "H",
+   "title": "משפטים",
+   "intro": "משפט שלם, בקצב רגיל של דיבור.",
+   "lines": [
+    {"id": "H1", "text": "הַדָּג בַּסַּל.", "meaning": "The fish is in the basket."},
+    {"id": "H2", "text": "הַדָּג בַּסִּירָה.", "meaning": "The fish is in the boat."},
+    {"id": "H3", "text": "הַגָּמָל בַּסִּירָה.", "meaning": "The camel is in the boat."},
+    {"id": "H4", "text": "הַגָּמָל עַל הַגֶּשֶׁר.", "meaning": "The camel is on the bridge."},
+    {"id": "H5", "text": "הַדָּג עַל הַגֶּשֶׁר.", "meaning": "The fish is on the bridge."},
+    {"id": "H6", "text": "הַכַּדּוּר בַּשַּׁעַר.", "meaning": "The ball is in the goal."},
+    {"id": "H7", "text": "הַבַּלּוֹן עַל הַכִּסֵּא.", "meaning": "The balloon is on the chair."},
+    {"id": "H8", "text": "הַתּוּת עַל הָעוּגָה.", "meaning": "The strawberry is on the cake."},
+    {"id": "H9", "text": "יֵשׁ לִי כַּדּוּר.", "meaning": "I have a ball."},
+    {"id": "H10", "text": "שָׁלוֹם, אַבָּא!", "meaning": "Hello, dad!"},
+    {"id": "H11", "text": "הַנָּמֵר גָּדוֹל.", "meaning": "The tiger is big."},
+    {"id": "H12", "text": "יֵשׁ עוּגָה!", "meaning": "There is cake!"}
+   ]
+  }
+ ]
+}

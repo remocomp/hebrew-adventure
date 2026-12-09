@@ -29,7 +29,7 @@ export class AudioBank {
     const [m, ...scripts] = await Promise.all([
       fetch('audio/manifest.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : { clips: {} })).catch(() => ({ clips: {} })),
       fetch('content/script/batch1.json', { cache: 'no-cache' }).then((r) => r.json()),
-      fetch('content/script/story1.json', { cache: 'no-cache' }).then((r) => r.json()).catch(() => ({ files: [] })),
+      ...['story1', 'batch2', 'story2'].map((n) => fetch(`content/script/${n}.json`, { cache: 'no-cache' }).then((r) => r.json()).catch(() => ({ files: [] }))),
     ]);
     this.clips = m.clips || {};
     for (const s of scripts) for (const f of s.files) for (const l of f.lines) this.lines[l.id] = { ...l, free: !!(s.free || f.free || l.free) };
