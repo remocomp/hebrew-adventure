@@ -1,0 +1,100 @@
+{
+ "batch": 3,
+ "version": 1,
+ "speaker": "male",
+ "files": [
+  {
+   "id": "N",
+   "title": "הברות: אותיות רכות וחדשות",
+   "intro": "קצר ונקי. שימו לב להבדל: בּ (b) מול ב (v), כּ (k) מול כ (ch), פּ (p) מול פ (f).",
+   "lines": [
+    {"id": "N1", "text": "בָ", "say": "va"}, {"id": "N2", "text": "בִ", "say": "vi"}, {"id": "N3", "text": "בוֹ", "say": "vo"}, {"id": "N4", "text": "בוּ", "say": "vu"}, {"id": "N5", "text": "בֶ", "say": "ve"},
+    {"id": "N6", "text": "כָ", "say": "cha"}, {"id": "N7", "text": "כִ", "say": "chi"}, {"id": "N8", "text": "כוֹ", "say": "cho"}, {"id": "N9", "text": "כוּ", "say": "chu"}, {"id": "N10", "text": "כֶ", "say": "che"},
+    {"id": "N11", "text": "פָּ", "say": "pa"}, {"id": "N12", "text": "פִּ", "say": "pi"}, {"id": "N13", "text": "פּוֹ", "say": "po"}, {"id": "N14", "text": "פּוּ", "say": "pu"}, {"id": "N15", "text": "פֶּ", "say": "pe"},
+    {"id": "N16", "text": "פָ", "say": "fa"}, {"id": "N17", "text": "פִ", "say": "fi"}, {"id": "N18", "text": "פוֹ", "say": "fo"}, {"id": "N19", "text": "פוּ", "say": "fu"}, {"id": "N20", "text": "פֶ", "say": "fe"},
+    {"id": "N21", "text": "חָ", "say": "cha", "note": "נשמע כמו כָ. זה בסדר, הן לא יופיעו יחד."}, {"id": "N22", "text": "חִ", "say": "chi"}, {"id": "N23", "text": "חוֹ", "say": "cho"}, {"id": "N24", "text": "חוּ", "say": "chu"}, {"id": "N25", "text": "חֶ", "say": "che"},
+    {"id": "N26", "text": "טָ", "say": "ta", "note": "נשמע כמו תָּ. זה בסדר."}, {"id": "N27", "text": "טִ", "say": "ti"}, {"id": "N28", "text": "טוֹ", "say": "to"}, {"id": "N29", "text": "טוּ", "say": "tu"}, {"id": "N30", "text": "טֶ", "say": "te"},
+    {"id": "N31", "text": "זָ", "say": "za"}, {"id": "N32", "text": "זִ", "say": "zi"}, {"id": "N33", "text": "זוֹ", "say": "zo"}, {"id": "N34", "text": "זוּ", "say": "zu"}, {"id": "N35", "text": "זֶ", "say": "ze"},
+    {"id": "N36", "text": "צָ", "say": "tsa"}, {"id": "N37", "text": "צִ", "say": "tsi"}, {"id": "N38", "text": "צוֹ", "say": "tso"}, {"id": "N39", "text": "צוּ", "say": "tsu"}, {"id": "N40", "text": "צֶ", "say": "tse"}
+   ]
+  },
+  {
+   "id": "P",
+   "title": "אותיות ומילים",
+   "intro": "6 השורות הראשונות הן שמות של אותיות. אחריהן מילים, בטבעיות.",
+   "lines": [
+    {"id": "P1", "show": "ב", "text": "וֵית"},
+    {"id": "P2", "show": "כ", "text": "כָף"},
+    {"id": "P3", "show": "פ", "text": "פֵא"},
+    {"id": "P4", "show": "ך", "text": "כָף סוֹפִית"},
+    {"id": "P5", "show": "ף", "text": "פֵא סוֹפִית"},
+    {"id": "P6", "show": "ץ", "text": "צָדִי סוֹפִית"},
+    {"id": "P7", "text": "כֶּלֶב", "meaning": "dog", "note": "הטעמה בהתחלה: כֶּ־לֶב"},
+    {"id": "P8", "text": "דֹּב", "meaning": "bear"},
+    {"id": "P9", "text": "זְאֵב", "meaning": "wolf", "note": "הטעמה בסוף: זְ־אֵב"},
+    {"id": "P10", "text": "פִּיל", "meaning": "elephant"},
+    {"id": "P11", "text": "פֶּרַח", "meaning": "flower", "note": "הטעמה בהתחלה: פֶּ־רַח"},
+    {"id": "P12", "text": "חָתוּל", "meaning": "cat", "note": "הטעמה בסוף: חָ־תוּל"},
+    {"id": "P13", "text": "צָב", "meaning": "turtle"},
+    {"id": "P14", "text": "צִפּוֹר", "meaning": "bird", "note": "הטעמה בסוף: צִ־פּוֹר"},
+    {"id": "P15", "text": "טִיל", "meaning": "rocket"},
+    {"id": "P16", "text": "מָטוֹס", "meaning": "airplane", "note": "הטעמה בסוף: מָ־טוֹס"},
+    {"id": "P17", "text": "אוֹטוֹבּוּס", "meaning": "bus", "note": "הטעמה בהתחלה: אוֹ־טוֹ־בּוּס"},
+    {"id": "P18", "text": "סַבְתָּא", "meaning": "grandma", "note": "הטעמה בהתחלה: סַבְ־תָּא"},
+    {"id": "P19", "text": "בַּיִת", "meaning": "house", "note": "הטעמה בהתחלה: בַּ־יִת"},
+    {"id": "P20", "text": "חַלּוֹן", "meaning": "window", "note": "הטעמה בסוף: חַ־לּוֹן"},
+    {"id": "P21", "text": "כּוֹבַע", "meaning": "hat", "note": "הטעמה בהתחלה: כּוֹ־בַע"},
+    {"id": "P22", "text": "כַּף", "meaning": "spoon"},
+    {"id": "P23", "text": "עֵץ", "meaning": "tree"},
+    {"id": "P24", "text": "מֶלֶךְ", "meaning": "king", "note": "הטעמה בהתחלה: מֶ־לֶךְ"},
+    {"id": "P25", "text": "אֶצְבַּע", "meaning": "finger", "note": "הטעמה בהתחלה: אֶצְ־בַּע"},
+    {"id": "P26", "text": "זֶבְּרָה", "meaning": "zebra", "note": "הטעמה בהתחלה: זֶבְּ־רָה"},
+    {"id": "P27", "text": "פִּיצָה", "meaning": "pizza", "note": "הטעמה בהתחלה: פִּי־צָה"},
+    {"id": "P28", "text": "גְּלִידָה", "meaning": "ice cream", "note": "הטעמה בסוף: גְּ־לִי־דָה"},
+    {"id": "P29", "text": "תַּפּוּחַ", "meaning": "apple", "note": "הטעמה באמצע: תַּ־פּוּ־חַ"},
+    {"id": "P30", "text": "שׁוֹעֵר", "meaning": "goalkeeper", "note": "הטעמה בסוף: שׁוֹ־עֵר"},
+    {"id": "P31", "text": "נִצָּחוֹן", "meaning": "victory", "note": "הטעמה בסוף: נִ־צָּ־חוֹן"},
+    {"id": "P32", "text": "קְפִיצָה", "meaning": "jump", "note": "הטעמה בסוף: קְ־פִי־צָה"},
+    {"id": "P33", "text": "גַּלְגַּל", "meaning": "wheel / cartwheel", "note": "הטעמה בסוף: גַּלְ־גַּל"},
+    {"id": "P34", "text": "מִזְרָן", "meaning": "mattress", "note": "הטעמה בסוף: מִזְ־רָן"},
+    {"id": "P35", "text": "כּוֹכָב", "meaning": "star", "note": "הטעמה בסוף: כּוֹ־כָב"},
+    {"id": "P36", "text": "יָרֵחַ", "meaning": "moon", "note": "הטעמה באמצע: יָ־רֵ־חַ"},
+    {"id": "P37", "text": "שֻׁלְחָן", "meaning": "table", "note": "הטעמה בסוף: שֻׁלְ־חָן"},
+    {"id": "P38", "text": "מִגְרָשׁ", "meaning": "field / pitch", "note": "הטעמה בסוף: מִגְ־רָשׁ"}
+   ]
+  },
+  {
+   "id": "Q",
+   "title": "משפטים",
+   "intro": "משפט שלם, בקצב רגיל של דיבור.",
+   "lines": [
+    {"id": "Q1", "text": "הֶחָתוּל עַל הַכִּסֵּא.", "meaning": "The cat is on the chair."},
+    {"id": "Q2", "text": "הַכֶּלֶב בַּבַּיִת.", "meaning": "The dog is in the house."},
+    {"id": "Q3", "text": "הַצִּפּוֹר עַל הָעֵץ.", "meaning": "The bird is on the tree."},
+    {"id": "Q4", "text": "הַצִּפּוֹר בַּבַּיִת.", "meaning": "The bird is in the house."},
+    {"id": "Q5", "text": "הֶחָתוּל עַל הָעֵץ.", "meaning": "The cat is on the tree."},
+    {"id": "Q6", "text": "הַכּוֹבַע עַל הַפִּיל.", "meaning": "The hat is on the elephant."},
+    {"id": "Q7", "text": "הַפֶּרַח בַּכּוֹס.", "meaning": "The flower is in the cup."},
+    {"id": "Q8", "text": "הַזְּאֵב בַּמָּטוֹס.", "meaning": "The wolf is in the airplane."},
+    {"id": "Q9", "text": "הַפִּיל בָּאוֹטוֹבּוּס.", "meaning": "The elephant is on the bus."},
+    {"id": "Q10", "text": "הַדֹּב עַל הַגֶּשֶׁר.", "meaning": "The bear is on the bridge."},
+    {"id": "Q11", "text": "הַשּׁוֹעֵר תָּפַס אֶת הַכַּדּוּר.", "meaning": "The goalkeeper caught the ball."},
+    {"id": "Q12", "text": "סַבְתָּא אוֹכֶלֶת פִּיצָה.", "meaning": "Grandma is eating pizza."},
+    {"id": "Q13", "text": "הַכֶּלֶב רָץ אֶל הַבַּיִת.", "meaning": "The dog runs to the house."},
+    {"id": "Q14", "text": "יֵשׁ לִי גְּלִידָה גְּדוֹלָה.", "meaning": "I have a big ice cream."},
+    {"id": "Q15", "text": "הַמֶּלֶךְ אוֹהֵב תַּפּוּחַ.", "meaning": "The king likes apples."}
+   ]
+  },
+  {
+   "id": "U",
+   "title": "סיפורים קצרים",
+   "intro": "כל סיפור בשורה אחת, בקצב של הקראה לילדים. הילד קורא אותו בעצמו ושומע אותו רק אחרי שענה.",
+   "lines": [
+    {"id": "U1", "text": "דָּן הוּא שׁוֹעֵר. הַכַּדּוּר טָס אֶל הַשַּׁעַר. דָּן תָּפַס אֶת הַכַּדּוּר!", "meaning": "Dan is a goalkeeper. The ball flies to the goal. Dan caught the ball!"},
+    {"id": "U2", "text": "לְנוֹגָה יֵשׁ חָתוּל. הֶחָתוּל עַל הָעֵץ. נוֹגָה עוֹזֶרֶת לוֹ לָרֶדֶת.", "meaning": "Noga has a cat. The cat is on the tree. Noga helps it get down."},
+    {"id": "U3", "text": "סַבְתָּא אָפְתָה עוּגָה. עַל הָעוּגָה יֵשׁ תּוּת. כֻּלָּם אוֹכְלִים.", "meaning": "Grandma baked a cake. There is a strawberry on the cake. Everyone eats."},
+    {"id": "U4", "text": "תָּמָר בְּחוּג הִתְעַמְּלוּת. הִיא עוֹלָה עַל הַקּוֹרָה. הִיא לֹא נוֹפֶלֶת!", "meaning": "Tamar is at gymnastics class. She climbs on the beam. She doesn't fall!"}
+   ]
+  }
+ ]
+}

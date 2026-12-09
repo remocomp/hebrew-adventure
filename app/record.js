@@ -2,7 +2,7 @@ import { clipStore, askPersistentStorage } from './clipstore.js';
 import { makeZip } from './zip.js';
 import { lineHash, flattenScript, firstOpenIndex, extFor, pickMime, assessTake, variantKeys, nextVariantKey } from './recordlogic.js';
 
-const SCRIPT_URLS = ['content/script/batch1.json', 'content/script/story1.json', 'content/script/batch2.json', 'content/script/story2.json'];
+const SCRIPT_URLS = ['batch1', 'story1', 'batch2', 'story2', 'batch3', 'story3'].map((n) => `content/script/${n}.json`);
 const TO_LABEL = { boy: 'לבן', girl: 'לבת', both: 'לשניהם' };
 const MAX_MS = 15000;
 const TAIL_MS = 300;
@@ -52,7 +52,7 @@ async function init() {
   for (const c of await clipStore.all()) state.clips.set(c.id, c);
   askPersistentStorage();
 
-  $('batchLabel').textContent = 'שלב 1 ושלב 2';
+  $('batchLabel').textContent = 'שלבים 1 עד 3';
   state.index = firstOpenIndex(state.lines, state.clips, ['A', 'B', 'C', 'D', 'E', 'S', 'R', 'K', 'X']);
   buildTabs();
   bind();

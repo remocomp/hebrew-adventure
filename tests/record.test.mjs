@@ -89,7 +89,7 @@ test('variants: keys and next key', async () => {
 test('all scripts together: no clashing ids, reading lines pointed, story lines free', async () => {
   const { readFileSync } = await import('node:fs');
   const load = (n) => JSON.parse(readFileSync(new URL(`../content/script/${n}.json`, import.meta.url), 'utf8'));
-  const all = ['batch1', 'story1', 'batch2', 'story2'].flatMap((n) => flattenScript(load(n)));
+  const all = ['batch1', 'story1', 'batch2', 'story2', 'batch3', 'story3'].flatMap((n) => flattenScript(load(n)));
   const ids = all.map((l) => l.id);
   assert.equal(new Set(ids).size, ids.length, 'ids unique across scripts');
   for (const l of all) {

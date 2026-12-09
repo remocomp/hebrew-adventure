@@ -15,7 +15,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 AUDIO = ROOT / "audio"
 MANIFEST = AUDIO / "manifest.json"
-SCRIPTS = [ROOT / "content/script" / n for n in ("batch1.json", "story1.json", "batch2.json", "story2.json")]
+SCRIPTS = [ROOT / "content/script" / n for n in ("batch1.json", "story1.json", "batch2.json", "story2.json", "batch3.json", "story3.json")]
 
 
 def text_hash(text: str) -> str:
