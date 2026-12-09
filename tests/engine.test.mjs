@@ -161,3 +161,15 @@ test('stage 2 stays closed until stage 1 is learned, and its words need their le
   const kadur = items.find((i) => i.id === 'word2-G4');
   assert.ok(kadur.prerequisiteSkillIds.includes('L_KAF') && kadur.prerequisiteSkillIds.includes('D_CV_SET2'));
 });
+
+test('review-only sessions after a finished stage hold only due reviews', () => {
+  const L = newLearner();
+  applyKnownSkills(L, curriculum.sequence.filter((id) => curriculum.skills.find((s) => s.id === id).stage === 1), T0);
+  const now = T0 + 2 * 24 * H;
+  const plan = planSession(L, curriculum, items, allAudio, now, { reviewOnly: true, length: 5 });
+  assert.ok(plan.steps.length >= 3 && plan.steps.length <= 5, String(plan.steps.length));
+  assert.ok(plan.steps.every((s) => s.role === 'review'));
+  assert.equal(plan.objective, null);
+  const none = planSession(newLearner(), curriculum, items, allAudio, T0, { reviewOnly: true, length: 5 });
+  assert.equal(none.steps.length, 0, 'nothing due, no review session');
+});

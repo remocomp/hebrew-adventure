@@ -137,7 +137,7 @@ export function openParent(app) {
 
 // ---------- dashboard ----------
 async function dashboard(app) {
-  const { home, makePlan, startSession, persist, stageStatus } = await import('./main.js');
+  const { home, makePlan, startSession, persist, stageStatus, sessionsToday } = await import('./main.js');
   const st = app.state;
   const now = Date.now();
   const s = el('section', 'adult dash');
@@ -158,6 +158,17 @@ async function dashboard(app) {
   } else {
     stageCard.append(el('p', '', `${stg.mastered} מתוך ${stg.total} מיומנויות בשלב הזה נשלטות. כשכולן יישלטו, המשחק יינעל עד השלב הבא.`));
   }
+
+  // play time per day
+  const cap = st.settings.dailyCap ?? 3;
+  const capCard = card(s, 'סשנים ביום');
+  capCard.append(el('p', 'muted small', `היום: ${sessionsToday()} סשנים. אחרי המכסה האי "הולך לישון" עד מחר. ריווח בין ימים עוזר לזכור, ושומר שהשלב לא ייגמר ביום אחד.`));
+  const row = el('div', 'choice-row');
+  for (const [v, t] of [[1, '1'], [2, '2'], [3, '3'], [4, '4'], [5, '5'], [0, 'בלי הגבלה']]) {
+    const b = btn('pill' + (v === cap ? ' on' : ''), t, () => { st.settings.dailyCap = v; persist(); dashboard(app); });
+    row.append(b);
+  }
+  capCard.append(row);
 
   // next plan
   const plan = makePlan(st.learner, (id) => app.audio.ok(id));

@@ -446,3 +446,9 @@ body[data-age="8-11"] .session.mission-forest { background: linear-gradient(#a8c
 .composite.rel-on .c-subj { font-size: .6em; }
 .scene.river-bank .slots { flex-wrap: nowrap; }
 .scene.river-bank .slot { min-width: 54px; height: 72px; font-size: 44px; }
+
+/* the island sleeps */
+.explorer.sleeping .island-svg { filter: brightness(.45) saturate(.7) hue-rotate(-15deg); }
+.moon { position: absolute; top: 6%; left: 14%; font-size: 70px; filter: drop-shadow(0 0 18px #fff6cf); }
+.island-avatar.sleepy { pointer-events: auto; background: none; padding: 0; width: 90px; height: 100px; }
+.zzz { position: absolute; top: -18px; right: -14px; font-size: 30px; animation: bob 2s ease-in-out infinite; }

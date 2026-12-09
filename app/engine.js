@@ -194,6 +194,7 @@ export function planSession(learner, curriculum, items, audioOk, now, opts = {})
   const intros = [];
   let firstCount = 0;
   for (const id of curriculum.sequence) {
+    if (opts.reviewOnly) break; // a review session after the stage is done: nothing new
     if (objectives.length >= CONFIG.maxNewSkills) break;
     const s = skillById[id];
     if (MASTERED.has(state(id))) continue;
@@ -246,7 +247,11 @@ export function planSession(learner, curriculum, items, audioOk, now, opts = {})
   const nReview = Math.round(len * CONFIG.split.review);
   const nObjective = Math.round(len * CONFIG.split.objective);
   let left = len;
-  for (const id of due) { if (left <= len - nReview) break; left -= take(id, 1, 'review'); }
+  if (opts.reviewOnly) {
+    for (let round = 0; round < 3 && left > 0; round++) for (const id of due) { if (left <= 0) break; left -= take(id, 1, 'review'); }
+  } else {
+    for (const id of due) { if (left <= len - nReview) break; left -= take(id, 1, 'review'); }
+  }
   const objSlots = Math.min(left, nObjective + (nReview - (len - left)));
   objectives.forEach((id, k) => { left -= take(id, Math.ceil(objSlots / objectives.length), 'objective'); });
 
@@ -254,7 +259,7 @@ export function planSession(learner, curriculum, items, audioOk, now, opts = {})
   const others = curriculum.sequence.filter((id) => !objectives.includes(id) && introduced(id));
   const practicing = others.filter((id) => !MASTERED.has(state(id)));
   const rest = others.filter((id) => MASTERED.has(state(id)));
-  const appl = [...practicing, ...rotate(rest, seed)];
+  const appl = opts.reviewOnly ? [] : [...practicing, ...rotate(rest, seed)];
   for (let round = 0; round < 2 && left > 0; round++) {
     for (const id of appl) { if (left <= 0) break; left -= take(id, 1, 'application'); }
   }
@@ -264,7 +269,7 @@ export function planSession(learner, curriculum, items, audioOk, now, opts = {})
   // gets independent evidence at once and moves on faster; one who does not just sees a harder item.
   const nextNew = curriculum.sequence.find((id) => !objectives.includes(id) && !introduced(id)
     && skillById[id].prereqs.every((p) => introduced(p) || objectives.includes(p)));
-  if (nextNew && steps.length >= 4) {
+  if (nextNew && steps.length >= 4 && !opts.reviewOnly) {
     for (const id of objectives) markIntroduced(ghost, id, now);
     markIntroduced(ghost, nextNew, now);
     const cand = eligibleItems(ghost, items, nextNew, audioOk, opts).filter((it) => templateFor(it, nextNew, opts.templateOk));

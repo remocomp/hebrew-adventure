@@ -91,9 +91,19 @@ function showCaption(c) {
 }
 
 // ---------- home / map ----------
+export function sessionsToday() {
+  const d = new Date().toDateString();
+  return app.state.sessions.filter((x) => x.end && new Date(x.end).toDateString() === d).length;
+}
+function capReached() {
+  const cap = app.state.settings.dailyCap ?? 3;
+  return cap > 0 && sessionsToday() >= cap;
+}
+
 function home() {
   const s = app.state;
   app.audio.stop();
+  if (!s.current && capReached()) return sleeping();
   const root = $('#root');
   const older = s.profile.ageBand === '8-11';
   const screen = el('section', 'home');
@@ -123,6 +133,10 @@ function home() {
   screen.append(map, gear, count, guide, play, album);
   const stage = stageStatus();
   if (stage.locked && !s.current) {
+    const rev = ensureRun(false);
+    if (rev) return explorer(rev);
+  }
+  if (stage.locked && !s.current) {
     // Everything recorded so far is mastered: the island waits for the next stage, so play does not turn into repetition.
     play.hidden = true;
     guide.innerHTML = guideSvg('think');
@@ -146,6 +160,30 @@ function home() {
   root.replaceChildren(screen);
 }
 
+// Enough for today: the island sleeps until tomorrow. Spaced days help memory, and keep new content from running out in a day.
+function sleeping() {
+  const s = app.state;
+  const A = app.audio;
+  const screen = el('section', 'explorer sleeping');
+  const box = el('div', 'island-box');
+  box.innerHTML = islandSvg(true);
+  const moon = el('div', 'moon', '🌙');
+  const sodi = button('island-avatar sleepy', '', 'סודי', () => {
+    sfx.unlock(); sfx.boing();
+    A.has('Y1') ? A.playSlot('Y1') : A.guide('tomorrow');
+  });
+  sodi.innerHTML = guideSvg('think') + '<span class="zzz">💤</span>';
+  sodi.style.left = '50%'; sodi.style.top = '52%';
+  box.append(moon, sodi);
+  const gear = button('gear-btn', '⚙', 'אזור הורים', () => { A.stop(); openParent(app); });
+  const album = button('round-btn album-btn', '📖', 'האלבום', () => { sfx.unlock(); sfx.tap(); showAlbum(); });
+  const count = el('div', 'reward-count');
+  count.append(el('span', '', String(s.rewards.length)), el('span', 'icon', '✦'));
+  screen.append(box, gear, count, album);
+  $('#root').replaceChildren(screen);
+  if (!app.sleepSaid) { app.sleepSaid = true; setTimeout(() => (A.has('Y1') ? A.playSlot('Y1') : A.guide('tomorrow')).catch(() => {}), 600); }
+}
+
 export function stageStatus() {
   const s = app.state;
   const audioOk = (id) => app.audio.ok(id);
@@ -163,13 +201,13 @@ function currentOrNewPlan() {
   return makePlan(s.learner, (id) => app.audio.ok(id));
 }
 
-function makePlan(learner, audioOk) {
+function makePlan(learner, audioOk, extra = {}) {
   const templateOk = (t) => {
     const id = app.audio.guideId(instructionKey(t));
     return id && audioOk(id);
   };
   const plan = planSession(learner, app.curriculum, app.items, audioOk, Date.now(), {
-    templateOk, ageBand: app.state.profile.ageBand, fastTrack: isFastTrack(learner),
+    templateOk, ageBand: app.state.profile.ageBand, fastTrack: isFastTrack(learner), ...extra,
   });
   plan.intros = plan.intros.filter((id) => introAvailable(id, learner, audioOk));
   return plan;
@@ -202,15 +240,21 @@ function ensureRun(preview) {
   } else {
     if (s.current && Date.now() - s.current.startedAt > 12 * 3600e3) s.current = null;
     if (!s.current) {
-      if (stageStatus().locked) return null;
-      const plan = makePlan(s.learner, (id) => app.audio.ok(id));
+      if (capReached()) return null;
+      // stage finished: only a short review when something is due, nothing new
+      const locked = stageStatus().locked;
+      const today = new Date().toDateString();
+      if (locked && s.lastReviewDay === today) return null; // one short review a day while waiting for the next stage
+      const plan = makePlan(s.learner, (id) => app.audio.ok(id), locked ? { reviewOnly: true, length: 5 } : {});
       if (!plan.steps.length) return null;
-      s.current = { id: 's' + Date.now(), plan, startedAt: Date.now(), first: s.sessions.length === 0 };
+      s.current = { id: 's' + Date.now(), plan, startedAt: Date.now(), first: s.sessions.length === 0, review: locked };
+      if (locked) s.lastReviewDay = today;
     }
     run = s.current;
   }
   if (!run.steps) run.steps = [...run.plan.intros.map((skillId) => ({ type: 'intro', skillId })), ...run.plan.steps];
   if (!run.done) run.done = run.steps.map((_, i) => i < (run.index || 0));
+  if (run.boss === undefined && run.review) run.boss = false;
   if (run.boss === undefined) {
     const A = app.audio;
     run.boss = !preview && (s.sessions.length % BOSS_EVERY === BOSS_EVERY - 1) && (A.has('K1') || A.has('J1'));
@@ -297,6 +341,9 @@ function explorer(run) {
         await storyOpening(layer);
         layer.remove();
         if (!preview) { s.storySeen = true; persist(); }
+      } else if (run.review) {
+        if (A.has('Y2')) await A.playSlot('Y2');
+        return;
       } else if (run.boss) {
         // battle: straight into the fight
       } else if (isStage2(preview ? run.learner : s.learner) && !s.forestSeen && A.has('M1')) {
