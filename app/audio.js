@@ -70,6 +70,8 @@ export class AudioBank {
   // Settles the clip that was playing, so nothing waits forever when another clip interrupts it.
   settle() { const r = this._resolve; this._resolve = null; if (r) r(); }
 
+  idle() { return !this._resolve; }
+
   stop() {
     this.token++;
     this.el.pause();

@@ -265,8 +265,10 @@ function sessionScreen(run, preview) {
       streakEl.textContent = '🔥 ' + streak;
       streakEl.classList.remove('pop'); void streakEl.offsetWidth; streakEl.classList.add('pop');
       if (streak === 3 || streak % 5 === 0) { sfx.combo(); confetti({ y: innerHeight * 0.35, count: 50 }); }
-      if (streak === 3 && A.has('X1')) setTimeout(() => A.playSlot('X1'), 2600);
-      if (streak === 5 && A.has('X2')) setTimeout(() => A.playSlot('X2'), 2600);
+      // the wizard grumbles only if nothing else is speaking, so he never cuts off an instruction
+      const grumble = (slot) => { if (A.has(slot)) setTimeout(() => { if (A.idle() && !document.querySelector('.bubble, .bonus')) A.playSlot(slot); }, 2600); };
+      if (streak === 3) grumble('X1');
+      if (streak === 5) grumble('X2');
     }
   };
   const learner = preview ? run.learner : app.state.learner;

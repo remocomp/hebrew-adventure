@@ -749,6 +749,350 @@
    "textHash": "94ba88c2",
    "durationMs": 1000,
    "v": "5b14ac82"
+  },
+  "K1": {
+   "file": "audio/K1.mp3",
+   "status": "approved",
+   "slot": "K1",
+   "textHash": "free",
+   "durationMs": 7779,
+   "v": "1370f9ee"
+  },
+  "K2": {
+   "file": "audio/K2.mp3",
+   "status": "approved",
+   "slot": "K2",
+   "textHash": "free",
+   "durationMs": 3279,
+   "v": "44bef3d9"
+  },
+  "K3": {
+   "file": "audio/K3.mp3",
+   "status": "approved",
+   "slot": "K3",
+   "textHash": "free",
+   "durationMs": 2280,
+   "v": "41090099"
+  },
+  "K3-2": {
+   "file": "audio/K3-2.mp3",
+   "status": "approved",
+   "slot": "K3",
+   "textHash": "free",
+   "durationMs": 1920,
+   "v": "9cd13f8d"
+  },
+  "K3-3": {
+   "file": "audio/K3-3.mp3",
+   "status": "approved",
+   "slot": "K3",
+   "textHash": "free",
+   "durationMs": 2340,
+   "v": "3448fc52"
+  },
+  "K4": {
+   "file": "audio/K4.mp3",
+   "status": "approved",
+   "slot": "K4",
+   "textHash": "free",
+   "durationMs": 5860,
+   "v": "879a6639"
+  },
+  "K5": {
+   "file": "audio/K5.mp3",
+   "status": "approved",
+   "slot": "K5",
+   "textHash": "free",
+   "durationMs": 8100,
+   "v": "a1c0e3c8"
+  },
+  "K6": {
+   "file": "audio/K6.mp3",
+   "status": "approved",
+   "slot": "K6",
+   "textHash": "free",
+   "durationMs": 5500,
+   "v": "103a1aaa"
+  },
+  "R1": {
+   "file": "audio/R1.mp3",
+   "status": "approved",
+   "slot": "R1",
+   "textHash": "free",
+   "durationMs": 6240,
+   "v": "2f89584e"
+  },
+  "R2": {
+   "file": "audio/R2.mp3",
+   "status": "approved",
+   "slot": "R2",
+   "textHash": "free",
+   "durationMs": 5899,
+   "v": "a09b70d3"
+  },
+  "R3": {
+   "file": "audio/R3.mp3",
+   "status": "approved",
+   "slot": "R3",
+   "textHash": "free",
+   "durationMs": 2140,
+   "v": "75081693"
+  },
+  "R4": {
+   "file": "audio/R4.mp3",
+   "status": "approved",
+   "slot": "R4",
+   "textHash": "free",
+   "durationMs": 5760,
+   "v": "892912bd"
+  },
+  "R5": {
+   "file": "audio/R5.mp3",
+   "status": "approved",
+   "slot": "R5",
+   "textHash": "free",
+   "durationMs": 3020,
+   "v": "386d2a76"
+  },
+  "R5-2": {
+   "file": "audio/R5-2.mp3",
+   "status": "approved",
+   "slot": "R5",
+   "textHash": "free",
+   "durationMs": 3440,
+   "v": "df72e3ad"
+  },
+  "R6": {
+   "file": "audio/R6.mp3",
+   "status": "approved",
+   "slot": "R6",
+   "textHash": "free",
+   "durationMs": 2960,
+   "v": "cf0bfd41"
+  },
+  "R6-2": {
+   "file": "audio/R6-2.mp3",
+   "status": "approved",
+   "slot": "R6",
+   "textHash": "free",
+   "durationMs": 4240,
+   "v": "df718bee"
+  },
+  "R7": {
+   "file": "audio/R7.mp3",
+   "status": "approved",
+   "slot": "R7",
+   "textHash": "free",
+   "durationMs": 4220,
+   "v": "b5ed67bf"
+  },
+  "R8": {
+   "file": "audio/R8.mp3",
+   "status": "approved",
+   "slot": "R8",
+   "textHash": "free",
+   "durationMs": 6360,
+   "v": "43f9e25c"
+  },
+  "R9": {
+   "file": "audio/R9.mp3",
+   "status": "approved",
+   "slot": "R9",
+   "textHash": "free",
+   "durationMs": 2920,
+   "v": "9ad08051"
+  },
+  "R10": {
+   "file": "audio/R10.mp3",
+   "status": "approved",
+   "slot": "R10",
+   "textHash": "free",
+   "durationMs": 3520,
+   "v": "f3f59f02"
+  },
+  "R11": {
+   "file": "audio/R11.mp3",
+   "status": "approved",
+   "slot": "R11",
+   "textHash": "free",
+   "durationMs": 5620,
+   "v": "c926021b"
+  },
+  "R12": {
+   "file": "audio/R12.mp3",
+   "status": "approved",
+   "slot": "R12",
+   "textHash": "free",
+   "durationMs": 2660,
+   "v": "ae2fd190"
+  },
+  "R13": {
+   "file": "audio/R13.mp3",
+   "status": "approved",
+   "slot": "R13",
+   "textHash": "free",
+   "durationMs": 5920,
+   "v": "f31cf726"
+  },
+  "R14": {
+   "file": "audio/R14.mp3",
+   "status": "approved",
+   "slot": "R14",
+   "textHash": "free",
+   "durationMs": 2340,
+   "v": "4db4bd4a"
+  },
+  "S1": {
+   "file": "audio/S1.mp3",
+   "status": "approved",
+   "slot": "S1",
+   "textHash": "free",
+   "durationMs": 4640,
+   "v": "f7926bd0"
+  },
+  "S2": {
+   "file": "audio/S2.mp3",
+   "status": "approved",
+   "slot": "S2",
+   "textHash": "free",
+   "durationMs": 8000,
+   "v": "96bcb968"
+  },
+  "S3": {
+   "file": "audio/S3.mp3",
+   "status": "approved",
+   "slot": "S3",
+   "textHash": "free",
+   "durationMs": 4040,
+   "v": "a3e52fa1"
+  },
+  "S4": {
+   "file": "audio/S4.mp3",
+   "status": "approved",
+   "slot": "S4",
+   "textHash": "free",
+   "durationMs": 4880,
+   "v": "346d6211"
+  },
+  "S5": {
+   "file": "audio/S5.mp3",
+   "status": "approved",
+   "slot": "S5",
+   "textHash": "free",
+   "durationMs": 4880,
+   "v": "4ba57e5d"
+  },
+  "S6": {
+   "file": "audio/S6.mp3",
+   "status": "approved",
+   "slot": "S6",
+   "textHash": "free",
+   "durationMs": 1900,
+   "v": "e32e0ce4"
+  },
+  "S6-2": {
+   "file": "audio/S6-2.mp3",
+   "status": "approved",
+   "slot": "S6",
+   "textHash": "free",
+   "durationMs": 2780,
+   "v": "7ab0e71b"
+  },
+  "S7": {
+   "file": "audio/S7.mp3",
+   "status": "approved",
+   "slot": "S7",
+   "textHash": "free",
+   "durationMs": 8220,
+   "v": "75a1991a"
+  },
+  "S8": {
+   "file": "audio/S8.mp3",
+   "status": "approved",
+   "slot": "S8",
+   "textHash": "free",
+   "durationMs": 3560,
+   "v": "46daf90d"
+  },
+  "S8-2": {
+   "file": "audio/S8-2.mp3",
+   "status": "approved",
+   "slot": "S8",
+   "textHash": "free",
+   "durationMs": 6460,
+   "v": "ac4a6a6a"
+  },
+  "X1": {
+   "file": "audio/X1.mp3",
+   "status": "approved",
+   "slot": "X1",
+   "textHash": "free",
+   "durationMs": 2540,
+   "v": "a1f3123f"
+  },
+  "X2": {
+   "file": "audio/X2.mp3",
+   "status": "approved",
+   "slot": "X2",
+   "textHash": "free",
+   "durationMs": 5180,
+   "v": "09ac9bfd"
+  },
+  "X3": {
+   "file": "audio/X3.mp3",
+   "status": "approved",
+   "slot": "X3",
+   "textHash": "free",
+   "durationMs": 3900,
+   "v": "692acf75"
+  },
+  "X4": {
+   "file": "audio/X4.mp3",
+   "status": "approved",
+   "slot": "X4",
+   "textHash": "free",
+   "durationMs": 4300,
+   "v": "837e2ecb"
+  },
+  "X5": {
+   "file": "audio/X5.mp3",
+   "status": "approved",
+   "slot": "X5",
+   "textHash": "free",
+   "durationMs": 2260,
+   "v": "07ba4399"
+  },
+  "X6": {
+   "file": "audio/X6.mp3",
+   "status": "approved",
+   "slot": "X6",
+   "textHash": "free",
+   "durationMs": 3960,
+   "v": "d5f6dc75"
+  },
+  "X6-2": {
+   "file": "audio/X6-2.mp3",
+   "status": "approved",
+   "slot": "X6",
+   "textHash": "free",
+   "durationMs": 3400,
+   "v": "7f75387c"
+  },
+  "X7": {
+   "file": "audio/X7.mp3",
+   "status": "approved",
+   "slot": "X7",
+   "textHash": "free",
+   "durationMs": 6820,
+   "v": "24d44631"
+  },
+  "X8": {
+   "file": "audio/X8.mp3",
+   "status": "approved",
+   "slot": "X8",
+   "textHash": "free",
+   "durationMs": 7240,
+   "v": "6ab4211d"
   }
  }
 }
