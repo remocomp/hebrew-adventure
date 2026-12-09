@@ -136,6 +136,10 @@ def clusters(text):
     return out
 
 
+DAGESH = "\u05BC"
+SET3 = {"ח", "ט", "ז", "צ", "ץ", "ך", "ף"}
+
+
 def prereqs_for(text):
     """Letters and vowels a word or sentence uses, so it is shown only once those are taught."""
     need = set()
@@ -143,22 +147,43 @@ def prereqs_for(text):
     for i, c in enumerate(cl):
         base, marks = c[0], c[1:]
         vowel_marks = [m for m in marks if m in VOWEL_SKILL]
-        if base == "ו" and ("ֹ" in marks or (marks == "ּ" and i > 0)):
-            need.add("D_CV_O" if "ֹ" in marks else "D_CV_U")
+        if base == "ו" and ("\u05B9" in marks or (marks == DAGESH and i > 0)):
+            need.add("D_CV_O" if "\u05B9" in marks else "D_CV_U")
             continue
         silent_end = base in "הא" and not vowel_marks and i == len(cl) - 1
         mater = base == "י" and not vowel_marks and i > 0
-        if not silent_end and not mater:
+        hard = DAGESH in marks
+        if base == "ב":
+            need.add("L_BET" if hard else "L_VET")
+            if not hard: need.add("D_CV_SET3")
+        elif base == "כ":
+            need.add("L_KAF" if hard else "L_CHAF")
+            need.add("D_CV_SET2" if hard else "D_CV_SET3")
+        elif base == "פ":
+            need.add("L_PE" if hard else "L_FE")
+            need.add("D_CV_SET3")
+        elif base == "ך":
+            need.update(["L_KAF_FINAL", "D_CV_SET3"])
+        elif base == "ף":
+            need.update(["L_PE_FINAL", "D_CV_SET3"])
+        elif base == "ץ":
+            need.update(["L_TSADI_FINAL", "D_CV_SET3"])
+        elif not silent_end and not mater:
             need.add(LETTER_SKILL[base])
         for m in vowel_marks:
             need.add(VOWEL_SKILL[m])
-        if base in SET2:
+        if base in SET2 and base != "כ":
             need.add("D_CV_SET2")
+        if base in SET3:
+            need.add("D_CV_SET3")
         if base == "ם":
             need.add("L_MEM_FINAL")
         if base == "ן":
             need.add("L_NUN_FINAL")
     return sorted(need)
+
+
+SOUNDS = {"L_KAF": "k", "L_QOF": "k", "L_TAV": "t", "L_TET": "t", "L_CHAF": "x", "L_HET": "x", "L_VET": "v", "L_VAV": "v"}
 
 
 skills += [
@@ -179,7 +204,7 @@ for line in b2["files"][0]["lines"]:
     letter = CONS[line["text"][0]]
     item(id=f"syl2-{line['say']}-{letter[2:].lower()}", kind="syllable", pointedText=line["text"], targetSkillIds=["D_CV_SET2"],
          prerequisiteSkillIds=[letter], audioAssetId=line["id"], templates=["syllable"], consonant=letter, vowel=line["say"][-1],
-         sound=("k" if letter in ("L_KAF", "L_QOF") else letter))
+         sound=SOUNDS.get(letter, letter))
 
 item(id="letter-L_MEM_FINAL", kind="letter", pointedText="ם", targetSkillIds=["L_MEM_FINAL"], prerequisiteSkillIds=["L_MEM"],
      audioAssetId="G1", templates=["findLetter"])
@@ -207,8 +232,79 @@ for i in range(1, 13):
          prerequisiteSkillIds=prereqs_for(l["text"]) + ["D_WORD_2"], audioAssetId=cid,
          templates=["arrange"] + (["sentencePick"] if pic else []), picture=pic, meaning=l["meaning"], words=l["text"].split(" "), stage=2)
 
+# ======================= stage 3 =======================
+b3 = json.loads((ROOT / "content/script/batch3.json").read_text(encoding="utf-8"))
+lines3 = {l["id"]: l for f in b3["files"] for l in f["lines"]}
+lines.update(lines3)
+skills += [
+    {"id": "D_CV_SET3", "domain": "V", "stage": 3, "label": "פענוח הברות: ב כ פ רכות, פּ, ח ט ז צ", "prereqs": ["D_CV_SET2"], "intro": "vowel"},
+    {"id": "L_VET", "domain": "L", "stage": 3, "label": "וית ב (בלי דגש)", "glyph": "ב", "prereqs": ["L_BET"], "intro": "letter"},
+    {"id": "L_CHAF", "domain": "L", "stage": 3, "label": "כף כ (בלי דגש)", "glyph": "כ", "prereqs": ["L_KAF"], "intro": "letter"},
+    {"id": "L_FE", "domain": "L", "stage": 3, "label": "פא פ (בלי דגש)", "glyph": "פ", "prereqs": ["L_PE"], "intro": "letter"},
+    {"id": "L_KAF_FINAL", "domain": "L", "stage": 3, "label": "כף סופית ך", "glyph": "ך", "prereqs": ["L_CHAF"], "intro": "letter"},
+    {"id": "L_PE_FINAL", "domain": "L", "stage": 3, "label": "פא סופית ף", "glyph": "ף", "prereqs": ["L_FE"], "intro": "letter"},
+    {"id": "L_TSADI_FINAL", "domain": "L", "stage": 3, "label": "צדי סופית ץ", "glyph": "ץ", "prereqs": ["L_TSADI"], "intro": "letter"},
+    {"id": "D_WORD_3", "domain": "D", "stage": 3, "label": "מילים עם שווא ואותיות רכות", "prereqs": ["D_CV_SET3"], "intro": "word"},
+    {"id": "W_BUILD_3", "domain": "W", "stage": 3, "label": "איות מילים ארוכות", "prereqs": ["D_CV_SET3"], "intro": None},
+    {"id": "R_SENTENCE_3", "domain": "R", "stage": 3, "label": "קריאת משפט והבנה (שלב 3)", "prereqs": ["D_WORD_3"], "intro": None},
+    {"id": "W_ARRANGE_3", "domain": "W", "stage": 3, "label": "בניית משפט ארוך", "prereqs": ["D_WORD_3"], "intro": None},
+    {"id": "R_PASSAGE_3", "domain": "R", "stage": 3, "label": "קריאת סיפור קצר והבנה", "prereqs": ["R_SENTENCE_3"], "intro": None},
+]
+for s_ in skills:
+    s_.setdefault("stage", 1)
+sequence += ["D_CV_SET3", "L_VET", "L_CHAF", "L_FE", "L_KAF_FINAL", "L_PE_FINAL", "L_TSADI_FINAL",
+             "D_WORD_3", "W_BUILD_3", "R_SENTENCE_3", "W_ARRANGE_3", "R_PASSAGE_3"]
+
+CONS3 = {"ב": "L_VET", "כ": "L_CHAF", "פ": "L_FE", "ח": "L_HET", "ט": "L_TET", "ז": "L_ZAYIN", "צ": "L_TSADI"}
+for line in b3["files"][0]["lines"]:
+    t = line["text"]
+    letter = "L_PE" if (t[0] == "פ" and DAGESH in t) else CONS3[t[0]]
+    item(id=f"syl3-{line['say']}-{letter[2:].lower()}", kind="syllable", pointedText=t, targetSkillIds=["D_CV_SET3"],
+         prerequisiteSkillIds=[letter], audioAssetId=line["id"], templates=["syllable"], consonant=letter, vowel=line["say"][-1],
+         sound=SOUNDS.get(letter, letter), stage=3)
+
+for cid, sid, pre in [("P1", "L_VET", "L_BET"), ("P2", "L_CHAF", "L_KAF"), ("P3", "L_FE", "L_PE"),
+                      ("P4", "L_KAF_FINAL", "L_CHAF"), ("P5", "L_PE_FINAL", "L_FE"), ("P6", "L_TSADI_FINAL", "L_TSADI")]:
+    item(id=f"letter-{sid}", kind="letter", pointedText=lines3[cid]["show"], targetSkillIds=[sid], prerequisiteSkillIds=[pre],
+         audioAssetId=cid, templates=["findLetter"], stage=3)
+
+PICS3 = {"P7": "🐕", "P8": "🐻", "P9": "🐺", "P10": "🐘", "P11": "🌸", "P12": "🐈", "P13": "🐢", "P14": "🐦", "P15": "🚀",
+         "P16": "✈️", "P17": "🚌", "P18": "👵", "P19": "🏠", "P20": "🪟", "P21": "🎩", "P22": "🥄", "P23": "🌳", "P24": "👑",
+         "P25": "☝️", "P26": "🦓", "P27": "🍕", "P28": "🍦", "P29": "🍎", "P30": "🧤", "P31": "🏆", "P32": "🤸", "P33": "🛞",
+         "P35": "⭐", "P36": "🌙"}
+for i in range(7, 39):
+    cid = f"P{i}"
+    l = lines3[cid]
+    pic = PICS3.get(cid)
+    item(id=f"word3-{cid}", kind="word", pointedText=l["text"], targetSkillIds=["W_BUILD_3"] + (["D_WORD_3"] if pic else []),
+         prerequisiteSkillIds=prereqs_for(l["text"]), audioAssetId=cid, templates=["builder"] + (["readMatch"] if pic else []),
+         picture=pic, meaning=l["meaning"], stage=3)
+
+SCENE3 = {"Q1": "🐈|on|🪑", "Q2": "🐕|in|🏠", "Q3": "🐦|on|🌳", "Q4": "🐦|in|🏠", "Q5": "🐈|on|🌳", "Q6": "🎩|on|🐘",
+          "Q7": "🌸|in|🥤", "Q8": "🐺|in|✈️", "Q9": "🐘|in|🚌", "Q10": "🐻|on|🌉"}
+for i in range(1, 16):
+    cid = f"Q{i}"
+    l = lines3[cid]
+    pic = SCENE3.get(cid)
+    item(id=f"sent3-{cid}", kind="sentence", pointedText=l["text"], targetSkillIds=["W_ARRANGE_3"] + (["R_SENTENCE_3"] if pic else []),
+         prerequisiteSkillIds=prereqs_for(l["text"]) + ["D_WORD_3"], audioAssetId=cid,
+         templates=["arrange"] + (["sentencePick"] if pic else []), picture=pic, meaning=l["meaning"], words=l["text"].split(" "), stage=3)
+
+STORIES = {
+    "U1": ("מָה דָּן תָּפַס?", "pictures", ["⚽", "🍕", "🎩"]),
+    "U2": ("אֵיפֹה הֶחָתוּל?", "scenes", ["🐈|on|🌳", "🐈|in|🏠", "🐈|on|🪑"]),
+    "U3": ("מָה יֵשׁ עַל הָעוּגָה?", "pictures", ["🍓", "🍋", "🍌"]),
+    "U4": ("עַל מָה תָּמָר עוֹלָה?", "words", ["קוֹרָה", "עֵץ", "אוֹטוֹבּוּס"]),
+}
+for cid, (q, kind, opts) in STORIES.items():
+    l = lines3[cid]
+    item(id=f"story3-{cid}", kind="passage", pointedText=l["text"], question=q, answerKind=kind, answerSet=[opts[0]],
+         distractors=opts[1:], targetSkillIds=["R_PASSAGE_3"],
+         prerequisiteSkillIds=sorted(set(prereqs_for(l["text"] + " " + q + " " + " ".join(o for o in opts if kind == "words")) + ["D_WORD_3"])),
+         audioAssetId=cid, templates=["story"], meaning=l["meaning"], stage=3)
+
 (ROOT / "content/skills.json").write_text(json.dumps(
-    {"version": 2, "sequence": sequence, "core": CORE, "skills": skills}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    {"version": 3, "sequence": sequence, "core": CORE, "skills": skills}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 (ROOT / "content/items.json").write_text(json.dumps(
-    {"version": 2, "items": items}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-print("with stage 2:", len(skills), "skills,", len(items), "items")
+    {"version": 3, "items": items}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+print("with stages 2 and 3:", len(skills), "skills,", len(items), "items")

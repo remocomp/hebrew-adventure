@@ -452,3 +452,17 @@ body[data-age="8-11"] .session.mission-forest { background: linear-gradient(#a8c
 .moon { position: absolute; top: 6%; left: 14%; font-size: 70px; filter: drop-shadow(0 0 18px #fff6cf); }
 .island-avatar.sleepy { pointer-events: auto; background: none; padding: 0; width: 90px; height: 100px; }
 .zzz { position: absolute; top: -18px; right: -14px; font-size: 30px; animation: bob 2s ease-in-out infinite; }
+
+/* cave: the wizard's story book */
+.session.mission-cave { background: linear-gradient(#5a4f66, #2e2838); }
+.session.mission-cave .exercise { gap: 18px; }
+.passage { background: linear-gradient(#fbf1d6, #f1dfb0); border-radius: 10px; box-shadow: 0 6px 0 #c9b07a; padding: 14px 22px; max-width: 680px;
+  font-family: var(--heb); font-size: clamp(24px, 5.2vw, 38px); line-height: 1.9; text-align: start; }
+.question { margin-top: 14px; font-family: var(--heb); font-size: clamp(26px, 6vw, 40px); font-weight: 700; color: #fff; text-align: center;
+  text-shadow: 0 2px 0 rgba(0,0,0,.3); }
+.session.mission-cave .option.skin-frame:not(.picture) { font-size: clamp(30px, 7vw, 48px); }
+.session.cave-boss { background: linear-gradient(#3a3346, #17131d); }
+.session.cave-boss .brick { filter: grayscale(1) brightness(.5); transform: none; opacity: 1; }
+.session.cave-boss .brick.fallen { filter: none; transform: scale(1.2); opacity: 1; }
+.explorer.sleeping { background: #12303a; }
+.prompt.story-prompt { flex-direction: column; align-items: center; width: 100%; }

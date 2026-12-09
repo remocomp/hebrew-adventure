@@ -60,8 +60,9 @@ const SCENES = {
 const PROJECTILE = { football: { g: '⚽', spin: 720 }, gymnastics: { g: '🤸', spin: 360 }, none: { g: '⭐', spin: 360 } };
 
 const CONFUSABLE = { L_BET: 'L_KAF', L_KAF: 'L_BET', L_DALET: 'L_RESH', L_RESH: 'L_DALET', L_HE: 'L_HET', L_HET: 'L_HE',
-  L_VAV: 'L_ZAYIN', L_ZAYIN: 'L_VAV', L_GIMEL: 'L_NUN', L_NUN: 'L_GIMEL', L_AYIN: 'L_TSADI', L_TSADI: 'L_AYIN', L_MEM: 'L_TET', L_TET: 'L_MEM' };
-const READ_TASKS = new Set(['readMatch', 'sentencePick']);
+  L_VAV: 'L_ZAYIN', L_ZAYIN: 'L_VAV', L_GIMEL: 'L_NUN', L_NUN: 'L_GIMEL', L_AYIN: 'L_TSADI', L_TSADI: 'L_AYIN', L_MEM: 'L_TET', L_TET: 'L_MEM',
+  L_VET: 'L_BET', L_CHAF: 'L_KAF', L_FE: 'L_PE', L_KAF_FINAL: 'L_NUN_FINAL', L_PE_FINAL: 'L_TSADI_FINAL', L_TSADI_FINAL: 'L_PE_FINAL' };
+const READ_TASKS = new Set(['readMatch', 'sentencePick', 'story']);
 
 function el(tag, cls, text) {
   const e = document.createElement(tag);
@@ -84,9 +85,19 @@ function letterOptions(item, ctx) {
   return [item, ...picks].map((i) => ({ key: i.id, label: i.pointedText, correct: i.id === item.id }));
 }
 
-const SOUND_OF_SKILL = { L_KAF: 'k', L_QOF: 'k', L_TAV: 't', L_TET: 't', L_ALEF: '0', L_AYIN: '0' };
+const SOUND_OF_SKILL = { L_KAF: 'k', L_QOF: 'k', L_TAV: 't', L_TET: 't', L_ALEF: '0', L_AYIN: '0', L_CHAF: 'x', L_HET: 'x', L_VET: 'v', L_VAV: 'v' };
 const SOUND_OF_LETTER = { 'כ': 'k', 'ך': 'k', 'ק': 'k', 'ת': 't', 'ט': 't', 'א': '0', 'ע': '0', 'ס': 's', 'מ': 'm', 'ם': 'm', 'נ': 'n', 'ן': 'n', 'צ': 'ts', 'ץ': 'ts', 'פ': 'p', 'ף': 'p' };
 const soundOfLetter = (b) => SOUND_OF_LETTER[b] || b;
+// by tile, so the dagesh decides: בּ b / ב v, כּ k / כ ch, פּ p / פ f
+function soundOfTile(t) {
+  const b = baseLetter(t), hard = t.includes('\u05BC');
+  if (b === 'ב') return hard ? 'b' : 'v';
+  if (b === 'כ' || b === 'ך') return hard ? 'k' : 'x';
+  if (b === 'ח') return 'x';
+  if (b === 'פ' || b === 'ף') return hard ? 'p' : 'f';
+  if (b === 'ו') return 'v';
+  return soundOfLetter(b);
+}
 
 function syllableOptions(item, ctx) {
   const syl = ctx.items.filter((i) => i.kind === 'syllable' && i.id !== item.id);
@@ -194,6 +205,8 @@ const MISSIONS = {
   },
   // the wizard's letters: read a whole sentence, pick the matching picture
   tower: { skin: 'frame', scroll: true, async launch(b) { sfx.tap(); return null; } },
+  // the cave: the wizard's story book
+  cave: { skin: 'frame', async launch(b) { sfx.tap(); return null; } },
 };
 
 // ---------- shared choice exercise ----------
@@ -205,7 +218,14 @@ function choiceExercise(root, ctx, { prompt, options, after }) {
   let finished = false;
 
   const promptEl = el('div', 'prompt');
-  if (prompt.text) {
+  if (prompt.passage) {
+    const t = el('div', 'passage', prompt.passage);
+    t.lang = 'he';
+    const q = el('div', 'question', prompt.question);
+    q.lang = 'he';
+    promptEl.classList.add('story-prompt');
+    promptEl.append(t, q);
+  } else if (prompt.text) {
     const t = el('div', 'target-text', prompt.text);
     t.lang = 'he';
     promptEl.append(t);
@@ -466,17 +486,32 @@ export const TEMPLATES = {
       });
     },
   },
+  story: {
+    promptIds: () => [],
+    render(root, ctx) {
+      const it = ctx.item;
+      const all = [...it.answerSet, ...it.distractors];
+      const options = all.map((v) => (it.answerKind === 'words'
+        ? { key: v, label: v, correct: v === it.answerSet[0] }
+        : { key: v, label: v, picture: true, composite: it.answerKind === 'scenes', correct: v === it.answerSet[0] }));
+      choiceExercise(root, ctx, {
+        prompt: { passage: it.pointedText, question: it.question, revealClip: it.audioAssetId },
+        options,
+        after: () => ctx.audio.play(it.audioAssetId),
+      });
+    },
+  },
   builder: {
     promptIds: (item) => [item.audioAssetId],
     render(root, ctx) {
       const target = spellingTiles(ctx.item.pointedText);
-      const bases = new Set(target.map((t) => soundOfLetter(baseLetter(t))));
+      const bases = new Set(target.map(soundOfTile));
       const vowelLetters = new Set(['א', 'ה', 'ו', 'י']);
       const candidates = [];
       for (const w of ctx.items.filter((i) => i.kind === 'word' && i.id !== ctx.item.id)) {
         for (const t of spellingTiles(w.pointedText)) {
           const b = baseLetter(t);
-          if (!bases.has(soundOfLetter(b)) && !vowelLetters.has(b) && !candidates.includes(t)) candidates.push(t);
+          if (!bases.has(soundOfTile(t)) && !vowelLetters.has(b) && !candidates.includes(t)) candidates.push(t);
         }
       }
       const distractors = seededShuffle(candidates, ctx.seed).slice(0, ctx.ageBand === '5-7' ? 1 : 2);

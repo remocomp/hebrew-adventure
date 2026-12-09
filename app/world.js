@@ -127,6 +127,7 @@ export const PLACES = {
   river: { x: 45, y: 46, icon: '🪨' },
   forest: { x: 74, y: 62, icon: '🔍' },
   lake: { x: 24, y: 72, icon: '🎣' },
+  cave: { x: 56, y: 86, icon: '📖' },
 };
 
 export function islandSvg(older) {
@@ -144,6 +145,8 @@ export function islandSvg(older) {
   <g><rect x="282" y="60" width="34" height="70" fill="${p.rock}"/><path d="M276 62 L299 22 L322 62Z" fill="#6c4bb6"/><rect x="293" y="95" width="12" height="18" rx="6" fill="#3b2a1a"/><text x="292" y="45" font-size="10" fill="#ffd54a">★</text></g>
   <g stroke="#7a5530" stroke-width="3"><line x1="50" y1="170" x2="140" y2="130"/><line x1="56" y1="180" x2="146" y2="140"/></g>
   <g fill="#7a5530">${[0, 1, 2, 3, 4].map((k) => `<rect x="${62 + k * 18}" y="${158 - k * 8}" width="4" height="16" transform="rotate(-24 ${62 + k * 18} ${158 - k * 8})"/>`).join('')}</g>
+  <g><path d="M190 540 Q225 470 262 540Z" fill="#4a4152"/><path d="M204 540 Q225 492 246 540Z" fill="#1d1824"/><text x="226" y="532" font-size="10" text-anchor="middle" fill="#ffd54a">✦</text></g>
+  <path d="M225 470 C230 440 240 420 260 400" stroke="#fff3c4" stroke-width="5" stroke-dasharray="2 10" stroke-linecap="round" fill="none" opacity=".9"/>
   <path d="M100 420 C140 360 160 330 180 290 M200 420 C240 400 260 380 280 370 M180 290 C210 230 250 160 299 120 M180 290 C140 240 110 190 95 160" stroke="#fff3c4" stroke-width="5" stroke-dasharray="2 10" stroke-linecap="round" fill="none" opacity=".9"/>
 </svg>`;
 }

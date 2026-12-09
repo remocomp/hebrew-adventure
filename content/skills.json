@@ -1,5 +1,5 @@
 {
- "version": 2,
+ "version": 3,
  "sequence": [
   "L_MEM",
   "L_LAMED",
@@ -38,7 +38,19 @@
   "D_WORD_2",
   "W_BUILD_2",
   "R_SENTENCE_2",
-  "W_ARRANGE_2"
+  "W_ARRANGE_2",
+  "D_CV_SET3",
+  "L_VET",
+  "L_CHAF",
+  "L_FE",
+  "L_KAF_FINAL",
+  "L_PE_FINAL",
+  "L_TSADI_FINAL",
+  "D_WORD_3",
+  "W_BUILD_3",
+  "R_SENTENCE_3",
+  "W_ARRANGE_3",
+  "R_PASSAGE_3"
  ],
  "core": [
   "L_MEM",
@@ -413,6 +425,132 @@
    "label": "בניית משפט ארוך יותר",
    "prereqs": [
     "D_WORD_2"
+   ],
+   "intro": null
+  },
+  {
+   "id": "D_CV_SET3",
+   "domain": "V",
+   "stage": 3,
+   "label": "פענוח הברות: ב כ פ רכות, פּ, ח ט ז צ",
+   "prereqs": [
+    "D_CV_SET2"
+   ],
+   "intro": "vowel"
+  },
+  {
+   "id": "L_VET",
+   "domain": "L",
+   "stage": 3,
+   "label": "וית ב (בלי דגש)",
+   "glyph": "ב",
+   "prereqs": [
+    "L_BET"
+   ],
+   "intro": "letter"
+  },
+  {
+   "id": "L_CHAF",
+   "domain": "L",
+   "stage": 3,
+   "label": "כף כ (בלי דגש)",
+   "glyph": "כ",
+   "prereqs": [
+    "L_KAF"
+   ],
+   "intro": "letter"
+  },
+  {
+   "id": "L_FE",
+   "domain": "L",
+   "stage": 3,
+   "label": "פא פ (בלי דגש)",
+   "glyph": "פ",
+   "prereqs": [
+    "L_PE"
+   ],
+   "intro": "letter"
+  },
+  {
+   "id": "L_KAF_FINAL",
+   "domain": "L",
+   "stage": 3,
+   "label": "כף סופית ך",
+   "glyph": "ך",
+   "prereqs": [
+    "L_CHAF"
+   ],
+   "intro": "letter"
+  },
+  {
+   "id": "L_PE_FINAL",
+   "domain": "L",
+   "stage": 3,
+   "label": "פא סופית ף",
+   "glyph": "ף",
+   "prereqs": [
+    "L_FE"
+   ],
+   "intro": "letter"
+  },
+  {
+   "id": "L_TSADI_FINAL",
+   "domain": "L",
+   "stage": 3,
+   "label": "צדי סופית ץ",
+   "glyph": "ץ",
+   "prereqs": [
+    "L_TSADI"
+   ],
+   "intro": "letter"
+  },
+  {
+   "id": "D_WORD_3",
+   "domain": "D",
+   "stage": 3,
+   "label": "מילים עם שווא ואותיות רכות",
+   "prereqs": [
+    "D_CV_SET3"
+   ],
+   "intro": "word"
+  },
+  {
+   "id": "W_BUILD_3",
+   "domain": "W",
+   "stage": 3,
+   "label": "איות מילים ארוכות",
+   "prereqs": [
+    "D_CV_SET3"
+   ],
+   "intro": null
+  },
+  {
+   "id": "R_SENTENCE_3",
+   "domain": "R",
+   "stage": 3,
+   "label": "קריאת משפט והבנה (שלב 3)",
+   "prereqs": [
+    "D_WORD_3"
+   ],
+   "intro": null
+  },
+  {
+   "id": "W_ARRANGE_3",
+   "domain": "W",
+   "stage": 3,
+   "label": "בניית משפט ארוך",
+   "prereqs": [
+    "D_WORD_3"
+   ],
+   "intro": null
+  },
+  {
+   "id": "R_PASSAGE_3",
+   "domain": "R",
+   "stage": 3,
+   "label": "קריאת סיפור קצר והבנה",
+   "prereqs": [
+    "R_SENTENCE_3"
    ],
    "intro": null
   }

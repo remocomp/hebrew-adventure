@@ -150,10 +150,11 @@ export function eligibleItems(learner, items, skillId, audioOk, opts = {}) {
 const TEMPLATE_FITS = {
   findLetter: (id) => id.startsWith('L_'),
   syllable: (id) => id.startsWith('D_CV_'),
-  readMatch: (id) => id === 'D_SIMPLE_WORD' || id === 'D_WORD_2',
-  builder: (id) => id === 'W_BUILD_WORD' || id === 'W_BUILD_2',
-  sentencePick: (id) => id === 'R_SENTENCE' || id === 'R_SENTENCE_2',
-  arrange: (id) => id === 'W_ARRANGE_SENTENCE' || id === 'W_ARRANGE_2',
+  readMatch: (id) => ['D_SIMPLE_WORD', 'D_WORD_2', 'D_WORD_3'].includes(id),
+  builder: (id) => ['W_BUILD_WORD', 'W_BUILD_2', 'W_BUILD_3'].includes(id),
+  sentencePick: (id) => ['R_SENTENCE', 'R_SENTENCE_2', 'R_SENTENCE_3'].includes(id),
+  arrange: (id) => ['W_ARRANGE_SENTENCE', 'W_ARRANGE_2', 'W_ARRANGE_3'].includes(id),
+  story: (id) => id === 'R_PASSAGE_3',
 };
 
 export function templateFor(item, skillId, templateOk = () => true) {

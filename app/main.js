@@ -62,7 +62,7 @@ const REACT = {
 const BOSS_EVERY = 4;
 
 // Each game lives in a place on the island.
-const MISSION_OF = { findLetter: 'lake', syllable: 'lake', readMatch: 'forest', builder: 'river', sentencePick: 'tower', arrange: 'station' };
+const MISSION_OF = { findLetter: 'lake', syllable: 'lake', readMatch: 'forest', builder: 'river', sentencePick: 'tower', arrange: 'station', story: 'cave' };
 // Reaction moments per place, first recorded one wins. R* are stage 1 lines that still fit the scene.
 const MISSION_REACT = {
   lake: { intro: ['M4'], wrong: ['M6'], right: ['M5', 'R3'] },
@@ -70,6 +70,7 @@ const MISSION_REACT = {
   river: { intro: ['M10'], wrong: ['M11'], right: ['M12', 'R9'] },
   tower: { intro: ['M13'], wrong: ['M15', 'R11'], right: ['M14', 'R12'] },
   station: { wrong: ['R14'], right: ['R13'] },
+  cave: { intro: ['V2'], wrong: ['V4'], right: ['V3'] },
 };
 function missionOf(step) {
   if (step.type !== 'intro') return MISSION_OF[step.template] || 'lake';
@@ -77,7 +78,8 @@ function missionOf(step) {
   return sk && sk.intro === 'word' ? 'forest' : 'lake';
 }
 const firstSlot = (slots) => (slots || []).find((sl) => app.audio.has(sl)) || null;
-const isStage2 = (learner) => app.curriculum.skills.some((sk) => sk.stage === 2 && learner.skills[sk.id]?.introduced);
+const isStage = (n, learner) => app.curriculum.skills.some((sk) => sk.stage === n && learner.skills[sk.id]?.introduced);
+const isStage2 = (learner) => isStage(2, learner);
 
 // ---------- caption bubble (adult preview only) ----------
 function showCaption(c) {
@@ -346,6 +348,9 @@ function explorer(run) {
         return;
       } else if (run.boss) {
         // battle: straight into the fight
+      } else if (isStage(3, preview ? run.learner : s.learner) && !s.caveSeen && A.has('V1')) {
+        await A.playSlot('V1');
+        if (!preview) { s.caveSeen = true; persist(); }
       } else if (isStage2(preview ? run.learner : s.learner) && !s.forestSeen && A.has('M1')) {
         await A.playSlot('M1');
         if (!preview) { s.forestSeen = true; persist(); }
@@ -392,16 +397,20 @@ function sessionScreen(run, preview, { indices, mission }) {
   let rightTurn = 0;
   const introduced = new Set();
   const A = app.audio;
-  const forestBoss = run.boss && isStage2(preview ? run.learner : app.state.learner) && A.has('J1');
-  const B = forestBoss ? { start: ['J1', 'J2'], hit: 'J3', miss: 'J4', end: ['J5', 'J6'] } : { start: ['K1', 'K2'], hit: 'K3', miss: 'K4', end: ['K5', 'K6'] };
+  const who = preview ? run.learner : app.state.learner;
+  const caveBoss = run.boss && isStage(3, who) && A.has('W1');
+  const forestBoss = run.boss && !caveBoss && isStage2(who) && A.has('J1');
+  const B = caveBoss ? { start: ['W1', 'W2'], hit: 'W3', miss: 'W4', end: ['W5', 'W6'] }
+    : forestBoss ? { start: ['J1', 'J2'], hit: 'J3', miss: 'J4', end: ['J5', 'J6'] } : { start: ['K1', 'K2'], hit: 'K3', miss: 'K4', end: ['K5', 'K6'] };
   run.bossSlots = B;
   let castle = null;
   if (run.boss) {
     screen.classList.add('boss');
     if (forestBoss) screen.classList.add('forest-boss');
+    if (caveBoss) screen.classList.add('cave-boss');
     castle = el('div', 'castle');
     const parts = indices.filter((i) => run.steps[i].type !== 'intro').length || 6;
-    for (let i = 0; i < parts; i++) castle.append(el('span', 'brick', forestBoss ? (i % 3 === 1 ? '🛖' : '🪜') : (i % 3 === 1 ? '🏰' : '🧱')));
+    for (let i = 0; i < parts; i++) castle.append(el('span', 'brick', caveBoss ? '🔥' : forestBoss ? (i % 3 === 1 ? '🛖' : '🪜') : (i % 3 === 1 ? '🏰' : '🧱')));
     const wiz = el('div', 'boss-wizard');
     wiz.innerHTML = wizardSvg('smug');
     castle.append(wiz);
@@ -673,7 +682,7 @@ async function finish(run, preview) {
     await new Promise((r) => setTimeout(r, 650));
     chest.hidden = true; card.hidden = false;
     sfx.fanfare(); confetti({ count: creature.golden ? 140 : 80, spread: 1.3 });
-    const spoke = app.audio.has('S7') || app.audio.has('K6') || app.audio.has('J6');
+    const spoke = app.audio.has('S7') || app.audio.has('K6') || app.audio.has('J6') || app.audio.has('W6');
     await app.audio.sequence([app.audio.guideId('found'), app.audio.guideId('celebrate'), spoke ? null : app.audio.guideId('seeYou')]);
     back.hidden = false;
   };

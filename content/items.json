@@ -1,5 +1,5 @@
 {
- "version": 2,
+ "version": 3,
  "items": [
   {
    "id": "letter-L_ALEF",
@@ -1735,7 +1735,7 @@
    ],
    "consonant": "L_TAV",
    "vowel": "a",
-   "sound": "L_TAV",
+   "sound": "t",
    "reviewStatus": "approved",
    "source": "curated",
    "version": 1,
@@ -1761,7 +1761,7 @@
    ],
    "consonant": "L_TAV",
    "vowel": "i",
-   "sound": "L_TAV",
+   "sound": "t",
    "reviewStatus": "approved",
    "source": "curated",
    "version": 1,
@@ -1787,7 +1787,7 @@
    ],
    "consonant": "L_TAV",
    "vowel": "o",
-   "sound": "L_TAV",
+   "sound": "t",
    "reviewStatus": "approved",
    "source": "curated",
    "version": 1,
@@ -1813,7 +1813,7 @@
    ],
    "consonant": "L_TAV",
    "vowel": "u",
-   "sound": "L_TAV",
+   "sound": "t",
    "reviewStatus": "approved",
    "source": "curated",
    "version": 1,
@@ -1839,7 +1839,7 @@
    ],
    "consonant": "L_TAV",
    "vowel": "e",
-   "sound": "L_TAV",
+   "sound": "t",
    "reviewStatus": "approved",
    "source": "curated",
    "version": 1,
@@ -4056,6 +4056,3185 @@
     "עוּגָה!"
    ],
    "stage": 2,
+   "reviewStatus": "approved",
+   "source": "curated",
+   "version": 1,
+   "ageBands": [
+    "5-7",
+    "8-11"
+   ],
+   "oralVocabularyLevel": "common"
+  },
+  {
+   "id": "syl3-va-vet",
+   "kind": "syllable",
+   "pointedText": "בָ",
+   "targetSkillIds": [
+    "D_CV_SET3"
+   ],
+   "prerequisiteSkillIds": [
+    "L_VET"
+   ],
+   "audioAssetId": "N1",
+   "templates": [
+    "syllable"
+   ],
+   "consonant": "L_VET",
+   "vowel": "a",
+   "sound": "v",
+   "stage": 3,
+   "reviewStatus": "approved",
+   "source": "curated",
+   "version": 1,
+   "ageBands": [
+    "5-7",
+    "8-11"
+   ],
+   "oralVocabularyLevel": "common"
+  },
+  {
+   "id": "syl3-vi-vet",
+   "kind": "syllable",
+   "pointedText": "בִ",
+   "targetSkillIds": [
+    "D_CV_SET3"
+   ],
+   "prerequisiteSkillIds": [
+    "L_VET"
+   ],
+   "audioAssetId": "N2",
+   "templates": [
+    "syllable"
+   ],
+   "consonant": "L_VET",
+   "vowel": "i",
+   "sound": "v",
+   "stage": 3,
+   "reviewStatus": "approved",
+   "source": "curated",
+   "version": 1,
+   "ageBands": [
+    "5-7",
+    "8-11"
+   ],
+   "oralVocabularyLevel": "common"
+  },
+  {
+   "id": "syl3-vo-vet",
+   "kind": "syllable",
+   "pointedText": "בוֹ",
+   "targetSkillIds": [
+    "D_CV_SET3"
+   ],
+   "prerequisiteSkillIds": [
+    "L_VET"
+   ],
+   "audioAssetId": "N3",
+   "templates": [
+    "syllable"
+   ],
+   "consonant": "L_VET",
+   "vowel": "o",
+   "sound": "v",
+   "stage": 3,
+   "reviewStatus": "approved",
+   "source": "curated",
+   "version": 1,
+   "ageBands": [
+    "5-7",
+    "8-11"
+   ],
+   "oralVocabularyLevel": "common"
+  },
+  {
+   "id": "syl3-vu-vet",
+   "kind": "syllable",
+   "pointedText": "בוּ",
+   "targetSkillIds": [
+    "D_CV_SET3"
+   ],
+   "prerequisiteSkillIds": [
+    "L_VET"
+   ],
+   "audioAssetId": "N4",
+   "templates": [
+    "syllable"
+   ],
+   "consonant": "L_VET",
+   "vowel": "u",
+   "sound": "v",
+   "stage": 3,
+   "reviewStatus": "approved",
+   "source": "curated",
+   "version": 1,
+   "ageBands": [
+    "5-7",
+    "8-11"
+   ],
+   "oralVocabularyLevel": "common"
+  },
+  {
+   "id": "syl3-ve-vet",
+   "kind": "syllable",
+   "pointedText": "בֶ",
+   "targetSkillIds": [
+    "D_CV_SET3"
+   ],
+   "prerequisiteSkillIds": [
+    "L_VET"
+   ],
+   "audioAssetId": "N5",
+   "templates": [
+    "syllable"
+   ],
+   "consonant": "L_VET",
+   "vowel": "e",
+   "sound": "v",
+   "stage": 3,
+   "reviewStatus": "approved",
+   "source": "curated",
+   "version": 1,
+   "ageBands": [
+    "5-7",
+    "8-11"
+   ],
+   "oralVocabularyLevel": "common"
+  },
+  {
+   "id": "syl3-cha-chaf",
+   "kind": "syllable",
+   "pointedText": "כָ",
+   "targetSkillIds": [
+    "D_CV_SET3"
+   ],
+   "prerequisiteSkillIds": [
+    "L_CHAF"
+   ],
+   "audioAssetId": "N6",
+   "templates": [
+    "syllable"
+   ],
+   "consonant": "L_CHAF",
+   "vowel": "a",
+   "sound": "x",
+   "stage": 3,
+   "reviewStatus": "approved",
+   "source": "curated",
+   "version": 1,
+   "ageBands": [
+    "5-7",
+    "8-11"
+   ],
+   "oralVocabularyLevel": "common"
+  },
+  {
+   "id": "syl3-chi-chaf",
+   "kind": "syllable",
+   "pointedText": "כִ",
+   "targetSkillIds": [
+    "D_CV_SET3"
+   ],
+   "prerequisiteSkillIds": [
+    "L_CHAF"
+   ],
+   "audioAssetId": "N7",
+   "templates": [
+    "syllable"
+   ],
+   "consonant": "L_CHAF",
+   "vowel": "i",
+   "sound": "x",
+   "stage": 3,
+   "reviewStatus": "approved",
+   "source": "curated",
+   "version": 1,
+   "ageBands": [
+    "5-7",
+    "8-11"
+   ],
+   "oralVocabularyLevel": "common"
+  },
+  {
+   "id": "syl3-cho-chaf",
+   "kind": "syllable",
+   "pointedText": "כוֹ",
+   "targetSkillIds": [
+    "D_CV_SET3"
+   ],
+   "prerequisiteSkillIds": [
+    "L_CHAF"
+   ],
+   "audioAssetId": "N8",
+   "templates": [
+    "syllable"
+   ],
+   "consonant": "L_CHAF",
+   "vowel": "o",
+   "sound": "x",
+   "stage": 3,
+   "reviewStatus": "approved",
+   "source": "curated",
+   "version": 1,
+   "ageBands": [
+    "5-7",
+    "8-11"
+   ],
+   "oralVocabularyLevel": "common"
+  },
+  {
+   "id": "syl3-chu-chaf",
+   "kind": "syllable",
+   "pointedText": "כוּ",
+   "targetSkillIds": [
+    "D_CV_SET3"
+   ],
+   "prerequisiteSkillIds": [
+    "L_CHAF"
+   ],
+   "audioAssetId": "N9",
+   "templates": [
+    "syllable"
+   ],
+   "consonant": "L_CHAF",
+   "vowel": "u",
+   "sound": "x",
+   "stage": 3,
+   "reviewStatus": "approved",
+   "source": "curated",
+   "version": 1,
+   "ageBands": [
+    "5-7",
+    "8-11"
+   ],
+   "oralVocabularyLevel": "common"
+  },
+  {
+   "id": "syl3-che-chaf",
+   "kind": "syllable",
+   "pointedText": "כֶ",
+   "targetSkillIds": [
+    "D_CV_SET3"
+   ],
+   "prerequisiteSkillIds": [
+    "L_CHAF"
+   ],
+   "audioAssetId": "N10",
+   "templates": [
+    "syllable"
+   ],
+   "consonant": "L_CHAF",
+   "vowel": "e",
+   "sound": "x",
+   "stage": 3,
+   "reviewStatus": "approved",
+   "source": "curated",
+   "version": 1,
+   "ageBands": [
+    "5-7",
+    "8-11"
+   ],
+   "oralVocabularyLevel": "common"
+  },
+  {
+   "id": "syl3-pa-pe",
+   "kind": "syllable",
+   "pointedText": "פָּ",
+   "targetSkillIds": [
+    "D_CV_SET3"
+   ],
+   "prerequisiteSkillIds": [
+    "L_PE"
+   ],
+   "audioAssetId": "N11",
+   "templates": [
+    "syllable"
+   ],
+   "consonant": "L_PE",
+   "vowel": "a",
+   "sound": "L_PE",
+   "stage": 3,
+   "reviewStatus": "approved",
+   "source": "curated",
+   "version": 1,
+   "ageBands": [
+    "5-7",
+    "8-11"
+   ],
+   "oralVocabularyLevel": "common"
+  },
+  {
+   "id": "syl3-pi-pe",
+   "kind": "syllable",
+   "pointedText": "פִּ",
+   "targetSkillIds": [
+    "D_CV_SET3"
+   ],
+   "prerequisiteSkillIds": [
+    "L_PE"
+   ],
+   "audioAssetId": "N12",
+   "templates": [
+    "syllable"
+   ],
+   "consonant": "L_PE",
+   "vowel": "i",
+   "sound": "L_PE",
+   "stage": 3,
+   "reviewStatus": "approved",
+   "source": "curated",
+   "version": 1,
+   "ageBands": [
+    "5-7",
+    "8-11"
+   ],
+   "oralVocabularyLevel": "common"
+  },
+  {
+   "id": "syl3-po-pe",
+   "kind": "syllable",
+   "pointedText": "פּוֹ",
+   "targetSkillIds": [
+    "D_CV_SET3"
+   ],
+   "prerequisiteSkillIds": [
+    "L_PE"
+   ],
+   "audioAssetId": "N13",
+   "templates": [
+    "syllable"
+   ],
+   "consonant": "L_PE",
+   "vowel": "o",
+   "sound": "L_PE",
+   "stage": 3,
+   "reviewStatus": "approved",
+   "source": "curated",
+   "version": 1,
+   "ageBands": [
+    "5-7",
+    "8-11"
+   ],
+   "oralVocabularyLevel": "common"
+  },
+  {
+   "id": "syl3-pu-pe",
+   "kind": "syllable",
+   "pointedText": "פּוּ",
+   "targetSkillIds": [
+    "D_CV_SET3"
+   ],
+   "prerequisiteSkillIds": [
+    "L_PE"
+   ],
+   "audioAssetId": "N14",
+   "templates": [
+    "syllable"
+   ],
+   "consonant": "L_PE",
+   "vowel": "u",
+   "sound": "L_PE",
+   "stage": 3,
+   "reviewStatus": "approved",
+   "source": "curated",
+   "version": 1,
+   "ageBands": [
+    "5-7",
+    "8-11"
+   ],
+   "oralVocabularyLevel": "common"
+  },
+  {
+   "id": "syl3-pe-pe",
+   "kind": "syllable",
+   "pointedText": "פֶּ",
+   "targetSkillIds": [
+    "D_CV_SET3"
+   ],
+   "prerequisiteSkillIds": [
+    "L_PE"
+   ],
+   "audioAssetId": "N15",
+   "templates": [
+    "syllable"
+   ],
+   "consonant": "L_PE",
+   "vowel": "e",
+   "sound": "L_PE",
+   "stage": 3,
+   "reviewStatus": "approved",
+   "source": "curated",
+   "version": 1,
+   "ageBands": [
+    "5-7",
+    "8-11"
+   ],
+   "oralVocabularyLevel": "common"
+  },
+  {
+   "id": "syl3-fa-fe",
+   "kind": "syllable",
+   "pointedText": "פָ",
+   "targetSkillIds": [
+    "D_CV_SET3"
+   ],
+   "prerequisiteSkillIds": [
+    "L_FE"
+   ],
+   "audioAssetId": "N16",
+   "templates": [
+    "syllable"
+   ],
+   "consonant": "L_FE",
+   "vowel": "a",
+   "sound": "L_FE",
+   "stage": 3,
+   "reviewStatus": "approved",
+   "source": "curated",
+   "version": 1,
+   "ageBands": [
+    "5-7",
+    "8-11"
+   ],
+   "oralVocabularyLevel": "common"
+  },
+  {
+   "id": "syl3-fi-fe",
+   "kind": "syllable",
+   "pointedText": "פִ",
+   "targetSkillIds": [
+    "D_CV_SET3"
+   ],
+   "prerequisiteSkillIds": [
+    "L_FE"
+   ],
+   "audioAssetId": "N17",
+   "templates": [
+    "syllable"
+   ],
+   "consonant": "L_FE",
+   "vowel": "i",
+   "sound": "L_FE",
+   "stage": 3,
+   "reviewStatus": "approved",
+   "source": "curated",
+   "version": 1,
+   "ageBands": [
+    "5-7",
+    "8-11"
+   ],
+   "oralVocabularyLevel": "common"
+  },
+  {
+   "id": "syl3-fo-fe",
+   "kind": "syllable",
+   "pointedText": "פוֹ",
+   "targetSkillIds": [
+    "D_CV_SET3"
+   ],
+   "prerequisiteSkillIds": [
+    "L_FE"
+   ],
+   "audioAssetId": "N18",
+   "templates": [
+    "syllable"
+   ],
+   "consonant": "L_FE",
+   "vowel": "o",
+   "sound": "L_FE",
+   "stage": 3,
+   "reviewStatus": "approved",
+   "source": "curated",
+   "version": 1,
+   "ageBands": [
+    "5-7",
+    "8-11"
+   ],
+   "oralVocabularyLevel": "common"
+  },
+  {
+   "id": "syl3-fu-pe",
+   "kind": "syllable",
+   "pointedText": "פוּ",
+   "targetSkillIds": [
+    "D_CV_SET3"
+   ],
+   "prerequisiteSkillIds": [
+    "L_PE"
+   ],
+   "audioAssetId": "N19",
+   "templates": [
+    "syllable"
+   ],
+   "consonant": "L_PE",
+   "vowel": "u",
+   "sound": "L_PE",
+   "stage": 3,
+   "reviewStatus": "approved",
+   "source": "curated",
+   "version": 1,
+   "ageBands": [
+    "5-7",
+    "8-11"
+   ],
+   "oralVocabularyLevel": "common"
+  },
+  {
+   "id": "syl3-fe-fe",
+   "kind": "syllable",
+   "pointedText": "פֶ",
+   "targetSkillIds": [
+    "D_CV_SET3"
+   ],
+   "prerequisiteSkillIds": [
+    "L_FE"
+   ],
+   "audioAssetId": "N20",
+   "templates": [
+    "syllable"
+   ],
+   "consonant": "L_FE",
+   "vowel": "e",
+   "sound": "L_FE",
+   "stage": 3,
+   "reviewStatus": "approved",
+   "source": "curated",
+   "version": 1,
+   "ageBands": [
+    "5-7",
+    "8-11"
+   ],
+   "oralVocabularyLevel": "common"
+  },
+  {
+   "id": "syl3-cha-het",
+   "kind": "syllable",
+   "pointedText": "חָ",
+   "targetSkillIds": [
+    "D_CV_SET3"
+   ],
+   "prerequisiteSkillIds": [
+    "L_HET"
+   ],
+   "audioAssetId": "N21",
+   "templates": [
+    "syllable"
+   ],
+   "consonant": "L_HET",
+   "vowel": "a",
+   "sound": "x",
+   "stage": 3,
+   "reviewStatus": "approved",
+   "source": "curated",
+   "version": 1,
+   "ageBands": [
+    "5-7",
+    "8-11"
+   ],
+   "oralVocabularyLevel": "common"
+  },
+  {
+   "id": "syl3-chi-het",
+   "kind": "syllable",
+   "pointedText": "חִ",
+   "targetSkillIds": [
+    "D_CV_SET3"
+   ],
+   "prerequisiteSkillIds": [
+    "L_HET"
+   ],
+   "audioAssetId": "N22",
+   "templates": [
+    "syllable"
+   ],
+   "consonant": "L_HET",
+   "vowel": "i",
+   "sound": "x",
+   "stage": 3,
+   "reviewStatus": "approved",
+   "source": "curated",
+   "version": 1,
+   "ageBands": [
+    "5-7",
+    "8-11"
+   ],
+   "oralVocabularyLevel": "common"
+  },
+  {
+   "id": "syl3-cho-het",
+   "kind": "syllable",
+   "pointedText": "חוֹ",
+   "targetSkillIds": [
+    "D_CV_SET3"
+   ],
+   "prerequisiteSkillIds": [
+    "L_HET"
+   ],
+   "audioAssetId": "N23",
+   "templates": [
+    "syllable"
+   ],
+   "consonant": "L_HET",
+   "vowel": "o",
+   "sound": "x",
+   "stage": 3,
+   "reviewStatus": "approved",
+   "source": "curated",
+   "version": 1,
+   "ageBands": [
+    "5-7",
+    "8-11"
+   ],
+   "oralVocabularyLevel": "common"
+  },
+  {
+   "id": "syl3-chu-het",
+   "kind": "syllable",
+   "pointedText": "חוּ",
+   "targetSkillIds": [
+    "D_CV_SET3"
+   ],
+   "prerequisiteSkillIds": [
+    "L_HET"
+   ],
+   "audioAssetId": "N24",
+   "templates": [
+    "syllable"
+   ],
+   "consonant": "L_HET",
+   "vowel": "u",
+   "sound": "x",
+   "stage": 3,
+   "reviewStatus": "approved",
+   "source": "curated",
+   "version": 1,
+   "ageBands": [
+    "5-7",
+    "8-11"
+   ],
+   "oralVocabularyLevel": "common"
+  },
+  {
+   "id": "syl3-che-het",
+   "kind": "syllable",
+   "pointedText": "חֶ",
+   "targetSkillIds": [
+    "D_CV_SET3"
+   ],
+   "prerequisiteSkillIds": [
+    "L_HET"
+   ],
+   "audioAssetId": "N25",
+   "templates": [
+    "syllable"
+   ],
+   "consonant": "L_HET",
+   "vowel": "e",
+   "sound": "x",
+   "stage": 3,
+   "reviewStatus": "approved",
+   "source": "curated",
+   "version": 1,
+   "ageBands": [
+    "5-7",
+    "8-11"
+   ],
+   "oralVocabularyLevel": "common"
+  },
+  {
+   "id": "syl3-ta-tet",
+   "kind": "syllable",
+   "pointedText": "טָ",
+   "targetSkillIds": [
+    "D_CV_SET3"
+   ],
+   "prerequisiteSkillIds": [
+    "L_TET"
+   ],
+   "audioAssetId": "N26",
+   "templates": [
+    "syllable"
+   ],
+   "consonant": "L_TET",
+   "vowel": "a",
+   "sound": "t",
+   "stage": 3,
+   "reviewStatus": "approved",
+   "source": "curated",
+   "version": 1,
+   "ageBands": [
+    "5-7",
+    "8-11"
+   ],
+   "oralVocabularyLevel": "common"
+  },
+  {
+   "id": "syl3-ti-tet",
+   "kind": "syllable",
+   "pointedText": "טִ",
+   "targetSkillIds": [
+    "D_CV_SET3"
+   ],
+   "prerequisiteSkillIds": [
+    "L_TET"
+   ],
+   "audioAssetId": "N27",
+   "templates": [
+    "syllable"
+   ],
+   "consonant": "L_TET",
+   "vowel": "i",
+   "sound": "t",
+   "stage": 3,
+   "reviewStatus": "approved",
+   "source": "curated",
+   "version": 1,
+   "ageBands": [
+    "5-7",
+    "8-11"
+   ],
+   "oralVocabularyLevel": "common"
+  },
+  {
+   "id": "syl3-to-tet",
+   "kind": "syllable",
+   "pointedText": "טוֹ",
+   "targetSkillIds": [
+    "D_CV_SET3"
+   ],
+   "prerequisiteSkillIds": [
+    "L_TET"
+   ],
+   "audioAssetId": "N28",
+   "templates": [
+    "syllable"
+   ],
+   "consonant": "L_TET",
+   "vowel": "o",
+   "sound": "t",
+   "stage": 3,
+   "reviewStatus": "approved",
+   "source": "curated",
+   "version": 1,
+   "ageBands": [
+    "5-7",
+    "8-11"
+   ],
+   "oralVocabularyLevel": "common"
+  },
+  {
+   "id": "syl3-tu-tet",
+   "kind": "syllable",
+   "pointedText": "טוּ",
+   "targetSkillIds": [
+    "D_CV_SET3"
+   ],
+   "prerequisiteSkillIds": [
+    "L_TET"
+   ],
+   "audioAssetId": "N29",
+   "templates": [
+    "syllable"
+   ],
+   "consonant": "L_TET",
+   "vowel": "u",
+   "sound": "t",
+   "stage": 3,
+   "reviewStatus": "approved",
+   "source": "curated",
+   "version": 1,
+   "ageBands": [
+    "5-7",
+    "8-11"
+   ],
+   "oralVocabularyLevel": "common"
+  },
+  {
+   "id": "syl3-te-tet",
+   "kind": "syllable",
+   "pointedText": "טֶ",
+   "targetSkillIds": [
+    "D_CV_SET3"
+   ],
+   "prerequisiteSkillIds": [
+    "L_TET"
+   ],
+   "audioAssetId": "N30",
+   "templates": [
+    "syllable"
+   ],
+   "consonant": "L_TET",
+   "vowel": "e",
+   "sound": "t",
+   "stage": 3,
+   "reviewStatus": "approved",
+   "source": "curated",
+   "version": 1,
+   "ageBands": [
+    "5-7",
+    "8-11"
+   ],
+   "oralVocabularyLevel": "common"
+  },
+  {
+   "id": "syl3-za-zayin",
+   "kind": "syllable",
+   "pointedText": "זָ",
+   "targetSkillIds": [
+    "D_CV_SET3"
+   ],
+   "prerequisiteSkillIds": [
+    "L_ZAYIN"
+   ],
+   "audioAssetId": "N31",
+   "templates": [
+    "syllable"
+   ],
+   "consonant": "L_ZAYIN",
+   "vowel": "a",
+   "sound": "L_ZAYIN",
+   "stage": 3,
+   "reviewStatus": "approved",
+   "source": "curated",
+   "version": 1,
+   "ageBands": [
+    "5-7",
+    "8-11"
+   ],
+   "oralVocabularyLevel": "common"
+  },
+  {
+   "id": "syl3-zi-zayin",
+   "kind": "syllable",
+   "pointedText": "זִ",
+   "targetSkillIds": [
+    "D_CV_SET3"
+   ],
+   "prerequisiteSkillIds": [
+    "L_ZAYIN"
+   ],
+   "audioAssetId": "N32",
+   "templates": [
+    "syllable"
+   ],
+   "consonant": "L_ZAYIN",
+   "vowel": "i",
+   "sound": "L_ZAYIN",
+   "stage": 3,
+   "reviewStatus": "approved",
+   "source": "curated",
+   "version": 1,
+   "ageBands": [
+    "5-7",
+    "8-11"
+   ],
+   "oralVocabularyLevel": "common"
+  },
+  {
+   "id": "syl3-zo-zayin",
+   "kind": "syllable",
+   "pointedText": "זוֹ",
+   "targetSkillIds": [
+    "D_CV_SET3"
+   ],
+   "prerequisiteSkillIds": [
+    "L_ZAYIN"
+   ],
+   "audioAssetId": "N33",
+   "templates": [
+    "syllable"
+   ],
+   "consonant": "L_ZAYIN",
+   "vowel": "o",
+   "sound": "L_ZAYIN",
+   "stage": 3,
+   "reviewStatus": "approved",
+   "source": "curated",
+   "version": 1,
+   "ageBands": [
+    "5-7",
+    "8-11"
+   ],
+   "oralVocabularyLevel": "common"
+  },
+  {
+   "id": "syl3-zu-zayin",
+   "kind": "syllable",
+   "pointedText": "זוּ",
+   "targetSkillIds": [
+    "D_CV_SET3"
+   ],
+   "prerequisiteSkillIds": [
+    "L_ZAYIN"
+   ],
+   "audioAssetId": "N34",
+   "templates": [
+    "syllable"
+   ],
+   "consonant": "L_ZAYIN",
+   "vowel": "u",
+   "sound": "L_ZAYIN",
+   "stage": 3,
+   "reviewStatus": "approved",
+   "source": "curated",
+   "version": 1,
+   "ageBands": [
+    "5-7",
+    "8-11"
+   ],
+   "oralVocabularyLevel": "common"
+  },
+  {
+   "id": "syl3-ze-zayin",
+   "kind": "syllable",
+   "pointedText": "זֶ",
+   "targetSkillIds": [
+    "D_CV_SET3"
+   ],
+   "prerequisiteSkillIds": [
+    "L_ZAYIN"
+   ],
+   "audioAssetId": "N35",
+   "templates": [
+    "syllable"
+   ],
+   "consonant": "L_ZAYIN",
+   "vowel": "e",
+   "sound": "L_ZAYIN",
+   "stage": 3,
+   "reviewStatus": "approved",
+   "source": "curated",
+   "version": 1,
+   "ageBands": [
+    "5-7",
+    "8-11"
+   ],
+   "oralVocabularyLevel": "common"
+  },
+  {
+   "id": "syl3-tsa-tsadi",
+   "kind": "syllable",
+   "pointedText": "צָ",
+   "targetSkillIds": [
+    "D_CV_SET3"
+   ],
+   "prerequisiteSkillIds": [
+    "L_TSADI"
+   ],
+   "audioAssetId": "N36",
+   "templates": [
+    "syllable"
+   ],
+   "consonant": "L_TSADI",
+   "vowel": "a",
+   "sound": "L_TSADI",
+   "stage": 3,
+   "reviewStatus": "approved",
+   "source": "curated",
+   "version": 1,
+   "ageBands": [
+    "5-7",
+    "8-11"
+   ],
+   "oralVocabularyLevel": "common"
+  },
+  {
+   "id": "syl3-tsi-tsadi",
+   "kind": "syllable",
+   "pointedText": "צִ",
+   "targetSkillIds": [
+    "D_CV_SET3"
+   ],
+   "prerequisiteSkillIds": [
+    "L_TSADI"
+   ],
+   "audioAssetId": "N37",
+   "templates": [
+    "syllable"
+   ],
+   "consonant": "L_TSADI",
+   "vowel": "i",
+   "sound": "L_TSADI",
+   "stage": 3,
+   "reviewStatus": "approved",
+   "source": "curated",
+   "version": 1,
+   "ageBands": [
+    "5-7",
+    "8-11"
+   ],
+   "oralVocabularyLevel": "common"
+  },
+  {
+   "id": "syl3-tso-tsadi",
+   "kind": "syllable",
+   "pointedText": "צוֹ",
+   "targetSkillIds": [
+    "D_CV_SET3"
+   ],
+   "prerequisiteSkillIds": [
+    "L_TSADI"
+   ],
+   "audioAssetId": "N38",
+   "templates": [
+    "syllable"
+   ],
+   "consonant": "L_TSADI",
+   "vowel": "o",
+   "sound": "L_TSADI",
+   "stage": 3,
+   "reviewStatus": "approved",
+   "source": "curated",
+   "version": 1,
+   "ageBands": [
+    "5-7",
+    "8-11"
+   ],
+   "oralVocabularyLevel": "common"
+  },
+  {
+   "id": "syl3-tsu-tsadi",
+   "kind": "syllable",
+   "pointedText": "צוּ",
+   "targetSkillIds": [
+    "D_CV_SET3"
+   ],
+   "prerequisiteSkillIds": [
+    "L_TSADI"
+   ],
+   "audioAssetId": "N39",
+   "templates": [
+    "syllable"
+   ],
+   "consonant": "L_TSADI",
+   "vowel": "u",
+   "sound": "L_TSADI",
+   "stage": 3,
+   "reviewStatus": "approved",
+   "source": "curated",
+   "version": 1,
+   "ageBands": [
+    "5-7",
+    "8-11"
+   ],
+   "oralVocabularyLevel": "common"
+  },
+  {
+   "id": "syl3-tse-tsadi",
+   "kind": "syllable",
+   "pointedText": "צֶ",
+   "targetSkillIds": [
+    "D_CV_SET3"
+   ],
+   "prerequisiteSkillIds": [
+    "L_TSADI"
+   ],
+   "audioAssetId": "N40",
+   "templates": [
+    "syllable"
+   ],
+   "consonant": "L_TSADI",
+   "vowel": "e",
+   "sound": "L_TSADI",
+   "stage": 3,
+   "reviewStatus": "approved",
+   "source": "curated",
+   "version": 1,
+   "ageBands": [
+    "5-7",
+    "8-11"
+   ],
+   "oralVocabularyLevel": "common"
+  },
+  {
+   "id": "letter-L_VET",
+   "kind": "letter",
+   "pointedText": "ב",
+   "targetSkillIds": [
+    "L_VET"
+   ],
+   "prerequisiteSkillIds": [
+    "L_BET"
+   ],
+   "audioAssetId": "P1",
+   "templates": [
+    "findLetter"
+   ],
+   "stage": 3,
+   "reviewStatus": "approved",
+   "source": "curated",
+   "version": 1,
+   "ageBands": [
+    "5-7",
+    "8-11"
+   ],
+   "oralVocabularyLevel": "common"
+  },
+  {
+   "id": "letter-L_CHAF",
+   "kind": "letter",
+   "pointedText": "כ",
+   "targetSkillIds": [
+    "L_CHAF"
+   ],
+   "prerequisiteSkillIds": [
+    "L_KAF"
+   ],
+   "audioAssetId": "P2",
+   "templates": [
+    "findLetter"
+   ],
+   "stage": 3,
+   "reviewStatus": "approved",
+   "source": "curated",
+   "version": 1,
+   "ageBands": [
+    "5-7",
+    "8-11"
+   ],
+   "oralVocabularyLevel": "common"
+  },
+  {
+   "id": "letter-L_FE",
+   "kind": "letter",
+   "pointedText": "פ",
+   "targetSkillIds": [
+    "L_FE"
+   ],
+   "prerequisiteSkillIds": [
+    "L_PE"
+   ],
+   "audioAssetId": "P3",
+   "templates": [
+    "findLetter"
+   ],
+   "stage": 3,
+   "reviewStatus": "approved",
+   "source": "curated",
+   "version": 1,
+   "ageBands": [
+    "5-7",
+    "8-11"
+   ],
+   "oralVocabularyLevel": "common"
+  },
+  {
+   "id": "letter-L_KAF_FINAL",
+   "kind": "letter",
+   "pointedText": "ך",
+   "targetSkillIds": [
+    "L_KAF_FINAL"
+   ],
+   "prerequisiteSkillIds": [
+    "L_CHAF"
+   ],
+   "audioAssetId": "P4",
+   "templates": [
+    "findLetter"
+   ],
+   "stage": 3,
+   "reviewStatus": "approved",
+   "source": "curated",
+   "version": 1,
+   "ageBands": [
+    "5-7",
+    "8-11"
+   ],
+   "oralVocabularyLevel": "common"
+  },
+  {
+   "id": "letter-L_PE_FINAL",
+   "kind": "letter",
+   "pointedText": "ף",
+   "targetSkillIds": [
+    "L_PE_FINAL"
+   ],
+   "prerequisiteSkillIds": [
+    "L_FE"
+   ],
+   "audioAssetId": "P5",
+   "templates": [
+    "findLetter"
+   ],
+   "stage": 3,
+   "reviewStatus": "approved",
+   "source": "curated",
+   "version": 1,
+   "ageBands": [
+    "5-7",
+    "8-11"
+   ],
+   "oralVocabularyLevel": "common"
+  },
+  {
+   "id": "letter-L_TSADI_FINAL",
+   "kind": "letter",
+   "pointedText": "ץ",
+   "targetSkillIds": [
+    "L_TSADI_FINAL"
+   ],
+   "prerequisiteSkillIds": [
+    "L_TSADI"
+   ],
+   "audioAssetId": "P6",
+   "templates": [
+    "findLetter"
+   ],
+   "stage": 3,
+   "reviewStatus": "approved",
+   "source": "curated",
+   "version": 1,
+   "ageBands": [
+    "5-7",
+    "8-11"
+   ],
+   "oralVocabularyLevel": "common"
+  },
+  {
+   "id": "word3-P7",
+   "kind": "word",
+   "pointedText": "כֶּלֶב",
+   "targetSkillIds": [
+    "W_BUILD_3",
+    "D_WORD_3"
+   ],
+   "prerequisiteSkillIds": [
+    "D_CV_E",
+    "D_CV_SET2",
+    "D_CV_SET3",
+    "L_KAF",
+    "L_LAMED",
+    "L_VET"
+   ],
+   "audioAssetId": "P7",
+   "templates": [
+    "builder",
+    "readMatch"
+   ],
+   "picture": "🐕",
+   "meaning": "dog",
+   "stage": 3,
+   "reviewStatus": "approved",
+   "source": "curated",
+   "version": 1,
+   "ageBands": [
+    "5-7",
+    "8-11"
+   ],
+   "oralVocabularyLevel": "common"
+  },
+  {
+   "id": "word3-P8",
+   "kind": "word",
+   "pointedText": "דֹּב",
+   "targetSkillIds": [
+    "W_BUILD_3",
+    "D_WORD_3"
+   ],
+   "prerequisiteSkillIds": [
+    "D_CV_O",
+    "D_CV_SET3",
+    "L_DALET",
+    "L_VET"
+   ],
+   "audioAssetId": "P8",
+   "templates": [
+    "builder",
+    "readMatch"
+   ],
+   "picture": "🐻",
+   "meaning": "bear",
+   "stage": 3,
+   "reviewStatus": "approved",
+   "source": "curated",
+   "version": 1,
+   "ageBands": [
+    "5-7",
+    "8-11"
+   ],
+   "oralVocabularyLevel": "common"
+  },
+  {
+   "id": "word3-P9",
+   "kind": "word",
+   "pointedText": "זְאֵב",
+   "targetSkillIds": [
+    "W_BUILD_3",
+    "D_WORD_3"
+   ],
+   "prerequisiteSkillIds": [
+    "D_CV_E",
+    "D_CV_SET3",
+    "L_ALEF",
+    "L_VET",
+    "L_ZAYIN"
+   ],
+   "audioAssetId": "P9",
+   "templates": [
+    "builder",
+    "readMatch"
+   ],
+   "picture": "🐺",
+   "meaning": "wolf",
+   "stage": 3,
+   "reviewStatus": "approved",
+   "source": "curated",
+   "version": 1,
+   "ageBands": [
+    "5-7",
+    "8-11"
+   ],
+   "oralVocabularyLevel": "common"
+  },
+  {
+   "id": "word3-P10",
+   "kind": "word",
+   "pointedText": "פִּיל",
+   "targetSkillIds": [
+    "W_BUILD_3",
+    "D_WORD_3"
+   ],
+   "prerequisiteSkillIds": [
+    "D_CV_I",
+    "D_CV_SET3",
+    "L_LAMED",
+    "L_PE"
+   ],
+   "audioAssetId": "P10",
+   "templates": [
+    "builder",
+    "readMatch"
+   ],
+   "picture": "🐘",
+   "meaning": "elephant",
+   "stage": 3,
+   "reviewStatus": "approved",
+   "source": "curated",
+   "version": 1,
+   "ageBands": [
+    "5-7",
+    "8-11"
+   ],
+   "oralVocabularyLevel": "common"
+  },
+  {
+   "id": "word3-P11",
+   "kind": "word",
+   "pointedText": "פֶּרַח",
+   "targetSkillIds": [
+    "W_BUILD_3",
+    "D_WORD_3"
+   ],
+   "prerequisiteSkillIds": [
+    "D_CV_A",
+    "D_CV_E",
+    "D_CV_SET2",
+    "D_CV_SET3",
+    "L_HET",
+    "L_PE",
+    "L_RESH"
+   ],
+   "audioAssetId": "P11",
+   "templates": [
+    "builder",
+    "readMatch"
+   ],
+   "picture": "🌸",
+   "meaning": "flower",
+   "stage": 3,
+   "reviewStatus": "approved",
+   "source": "curated",
+   "version": 1,
+   "ageBands": [
+    "5-7",
+    "8-11"
+   ],
+   "oralVocabularyLevel": "common"
+  },
+  {
+   "id": "word3-P12",
+   "kind": "word",
+   "pointedText": "חָתוּל",
+   "targetSkillIds": [
+    "W_BUILD_3",
+    "D_WORD_3"
+   ],
+   "prerequisiteSkillIds": [
+    "D_CV_A",
+    "D_CV_SET2",
+    "D_CV_SET3",
+    "D_CV_U",
+    "L_HET",
+    "L_LAMED",
+    "L_TAV"
+   ],
+   "audioAssetId": "P12",
+   "templates": [
+    "builder",
+    "readMatch"
+   ],
+   "picture": "🐈",
+   "meaning": "cat",
+   "stage": 3,
+   "reviewStatus": "approved",
+   "source": "curated",
+   "version": 1,
+   "ageBands": [
+    "5-7",
+    "8-11"
+   ],
+   "oralVocabularyLevel": "common"
+  },
+  {
+   "id": "word3-P13",
+   "kind": "word",
+   "pointedText": "צָב",
+   "targetSkillIds": [
+    "W_BUILD_3",
+    "D_WORD_3"
+   ],
+   "prerequisiteSkillIds": [
+    "D_CV_A",
+    "D_CV_SET3",
+    "L_TSADI",
+    "L_VET"
+   ],
+   "audioAssetId": "P13",
+   "templates": [
+    "builder",
+    "readMatch"
+   ],
+   "picture": "🐢",
+   "meaning": "turtle",
+   "stage": 3,
+   "reviewStatus": "approved",
+   "source": "curated",
+   "version": 1,
+   "ageBands": [
+    "5-7",
+    "8-11"
+   ],
+   "oralVocabularyLevel": "common"
+  },
+  {
+   "id": "word3-P14",
+   "kind": "word",
+   "pointedText": "צִפּוֹר",
+   "targetSkillIds": [
+    "W_BUILD_3",
+    "D_WORD_3"
+   ],
+   "prerequisiteSkillIds": [
+    "D_CV_I",
+    "D_CV_O",
+    "D_CV_SET2",
+    "D_CV_SET3",
+    "L_PE",
+    "L_RESH",
+    "L_TSADI"
+   ],
+   "audioAssetId": "P14",
+   "templates": [
+    "builder",
+    "readMatch"
+   ],
+   "picture": "🐦",
+   "meaning": "bird",
+   "stage": 3,
+   "reviewStatus": "approved",
+   "source": "curated",
+   "version": 1,
+   "ageBands": [
+    "5-7",
+    "8-11"
+   ],
+   "oralVocabularyLevel": "common"
+  },
+  {
+   "id": "word3-P15",
+   "kind": "word",
+   "pointedText": "טִיל",
+   "targetSkillIds": [
+    "W_BUILD_3",
+    "D_WORD_3"
+   ],
+   "prerequisiteSkillIds": [
+    "D_CV_I",
+    "D_CV_SET3",
+    "L_LAMED",
+    "L_TET"
+   ],
+   "audioAssetId": "P15",
+   "templates": [
+    "builder",
+    "readMatch"
+   ],
+   "picture": "🚀",
+   "meaning": "rocket",
+   "stage": 3,
+   "reviewStatus": "approved",
+   "source": "curated",
+   "version": 1,
+   "ageBands": [
+    "5-7",
+    "8-11"
+   ],
+   "oralVocabularyLevel": "common"
+  },
+  {
+   "id": "word3-P16",
+   "kind": "word",
+   "pointedText": "מָטוֹס",
+   "targetSkillIds": [
+    "W_BUILD_3",
+    "D_WORD_3"
+   ],
+   "prerequisiteSkillIds": [
+    "D_CV_A",
+    "D_CV_O",
+    "D_CV_SET3",
+    "L_MEM",
+    "L_SAMEKH",
+    "L_TET"
+   ],
+   "audioAssetId": "P16",
+   "templates": [
+    "builder",
+    "readMatch"
+   ],
+   "picture": "✈️",
+   "meaning": "airplane",
+   "stage": 3,
+   "reviewStatus": "approved",
+   "source": "curated",
+   "version": 1,
+   "ageBands": [
+    "5-7",
+    "8-11"
+   ],
+   "oralVocabularyLevel": "common"
+  },
+  {
+   "id": "word3-P17",
+   "kind": "word",
+   "pointedText": "אוֹטוֹבּוּס",
+   "targetSkillIds": [
+    "W_BUILD_3",
+    "D_WORD_3"
+   ],
+   "prerequisiteSkillIds": [
+    "D_CV_O",
+    "D_CV_SET3",
+    "D_CV_U",
+    "L_ALEF",
+    "L_BET",
+    "L_SAMEKH",
+    "L_TET"
+   ],
+   "audioAssetId": "P17",
+   "templates": [
+    "builder",
+    "readMatch"
+   ],
+   "picture": "🚌",
+   "meaning": "bus",
+   "stage": 3,
+   "reviewStatus": "approved",
+   "source": "curated",
+   "version": 1,
+   "ageBands": [
+    "5-7",
+    "8-11"
+   ],
+   "oralVocabularyLevel": "common"
+  },
+  {
+   "id": "word3-P18",
+   "kind": "word",
+   "pointedText": "סַבְתָּא",
+   "targetSkillIds": [
+    "W_BUILD_3",
+    "D_WORD_3"
+   ],
+   "prerequisiteSkillIds": [
+    "D_CV_A",
+    "D_CV_SET2",
+    "D_CV_SET3",
+    "L_SAMEKH",
+    "L_TAV",
+    "L_VET"
+   ],
+   "audioAssetId": "P18",
+   "templates": [
+    "builder",
+    "readMatch"
+   ],
+   "picture": "👵",
+   "meaning": "grandma",
+   "stage": 3,
+   "reviewStatus": "approved",
+   "source": "curated",
+   "version": 1,
+   "ageBands": [
+    "5-7",
+    "8-11"
+   ],
+   "oralVocabularyLevel": "common"
+  },
+  {
+   "id": "word3-P19",
+   "kind": "word",
+   "pointedText": "בַּיִת",
+   "targetSkillIds": [
+    "W_BUILD_3",
+    "D_WORD_3"
+   ],
+   "prerequisiteSkillIds": [
+    "D_CV_A",
+    "D_CV_I",
+    "D_CV_SET2",
+    "L_BET",
+    "L_TAV",
+    "L_YUD"
+   ],
+   "audioAssetId": "P19",
+   "templates": [
+    "builder",
+    "readMatch"
+   ],
+   "picture": "🏠",
+   "meaning": "house",
+   "stage": 3,
+   "reviewStatus": "approved",
+   "source": "curated",
+   "version": 1,
+   "ageBands": [
+    "5-7",
+    "8-11"
+   ],
+   "oralVocabularyLevel": "common"
+  },
+  {
+   "id": "word3-P20",
+   "kind": "word",
+   "pointedText": "חַלּוֹן",
+   "targetSkillIds": [
+    "W_BUILD_3",
+    "D_WORD_3"
+   ],
+   "prerequisiteSkillIds": [
+    "D_CV_A",
+    "D_CV_O",
+    "D_CV_SET2",
+    "D_CV_SET3",
+    "L_HET",
+    "L_LAMED",
+    "L_NUN",
+    "L_NUN_FINAL"
+   ],
+   "audioAssetId": "P20",
+   "templates": [
+    "builder",
+    "readMatch"
+   ],
+   "picture": "🪟",
+   "meaning": "window",
+   "stage": 3,
+   "reviewStatus": "approved",
+   "source": "curated",
+   "version": 1,
+   "ageBands": [
+    "5-7",
+    "8-11"
+   ],
+   "oralVocabularyLevel": "common"
+  },
+  {
+   "id": "word3-P21",
+   "kind": "word",
+   "pointedText": "כּוֹבַע",
+   "targetSkillIds": [
+    "W_BUILD_3",
+    "D_WORD_3"
+   ],
+   "prerequisiteSkillIds": [
+    "D_CV_A",
+    "D_CV_O",
+    "D_CV_SET2",
+    "D_CV_SET3",
+    "L_AYIN",
+    "L_KAF",
+    "L_VET"
+   ],
+   "audioAssetId": "P21",
+   "templates": [
+    "builder",
+    "readMatch"
+   ],
+   "picture": "🎩",
+   "meaning": "hat",
+   "stage": 3,
+   "reviewStatus": "approved",
+   "source": "curated",
+   "version": 1,
+   "ageBands": [
+    "5-7",
+    "8-11"
+   ],
+   "oralVocabularyLevel": "common"
+  },
+  {
+   "id": "word3-P22",
+   "kind": "word",
+   "pointedText": "כַּף",
+   "targetSkillIds": [
+    "W_BUILD_3",
+    "D_WORD_3"
+   ],
+   "prerequisiteSkillIds": [
+    "D_CV_A",
+    "D_CV_SET2",
+    "D_CV_SET3",
+    "L_KAF",
+    "L_PE_FINAL"
+   ],
+   "audioAssetId": "P22",
+   "templates": [
+    "builder",
+    "readMatch"
+   ],
+   "picture": "🥄",
+   "meaning": "spoon",
+   "stage": 3,
+   "reviewStatus": "approved",
+   "source": "curated",
+   "version": 1,
+   "ageBands": [
+    "5-7",
+    "8-11"
+   ],
+   "oralVocabularyLevel": "common"
+  },
+  {
+   "id": "word3-P23",
+   "kind": "word",
+   "pointedText": "עֵץ",
+   "targetSkillIds": [
+    "W_BUILD_3",
+    "D_WORD_3"
+   ],
+   "prerequisiteSkillIds": [
+    "D_CV_E",
+    "D_CV_SET3",
+    "L_AYIN",
+    "L_TSADI_FINAL"
+   ],
+   "audioAssetId": "P23",
+   "templates": [
+    "builder",
+    "readMatch"
+   ],
+   "picture": "🌳",
+   "meaning": "tree",
+   "stage": 3,
+   "reviewStatus": "approved",
+   "source": "curated",
+   "version": 1,
+   "ageBands": [
+    "5-7",
+    "8-11"
+   ],
+   "oralVocabularyLevel": "common"
+  },
+  {
+   "id": "word3-P24",
+   "kind": "word",
+   "pointedText": "מֶלֶךְ",
+   "targetSkillIds": [
+    "W_BUILD_3",
+    "D_WORD_3"
+   ],
+   "prerequisiteSkillIds": [
+    "D_CV_E",
+    "D_CV_SET3",
+    "L_KAF_FINAL",
+    "L_LAMED",
+    "L_MEM"
+   ],
+   "audioAssetId": "P24",
+   "templates": [
+    "builder",
+    "readMatch"
+   ],
+   "picture": "👑",
+   "meaning": "king",
+   "stage": 3,
+   "reviewStatus": "approved",
+   "source": "curated",
+   "version": 1,
+   "ageBands": [
+    "5-7",
+    "8-11"
+   ],
+   "oralVocabularyLevel": "common"
+  },
+  {
+   "id": "word3-P25",
+   "kind": "word",
+   "pointedText": "אֶצְבַּע",
+   "targetSkillIds": [
+    "W_BUILD_3",
+    "D_WORD_3"
+   ],
+   "prerequisiteSkillIds": [
+    "D_CV_A",
+    "D_CV_E",
+    "D_CV_SET3",
+    "L_ALEF",
+    "L_AYIN",
+    "L_BET",
+    "L_TSADI"
+   ],
+   "audioAssetId": "P25",
+   "templates": [
+    "builder",
+    "readMatch"
+   ],
+   "picture": "☝️",
+   "meaning": "finger",
+   "stage": 3,
+   "reviewStatus": "approved",
+   "source": "curated",
+   "version": 1,
+   "ageBands": [
+    "5-7",
+    "8-11"
+   ],
+   "oralVocabularyLevel": "common"
+  },
+  {
+   "id": "word3-P26",
+   "kind": "word",
+   "pointedText": "זֶבְּרָה",
+   "targetSkillIds": [
+    "W_BUILD_3",
+    "D_WORD_3"
+   ],
+   "prerequisiteSkillIds": [
+    "D_CV_A",
+    "D_CV_E",
+    "D_CV_SET2",
+    "D_CV_SET3",
+    "L_BET",
+    "L_RESH",
+    "L_ZAYIN"
+   ],
+   "audioAssetId": "P26",
+   "templates": [
+    "builder",
+    "readMatch"
+   ],
+   "picture": "🦓",
+   "meaning": "zebra",
+   "stage": 3,
+   "reviewStatus": "approved",
+   "source": "curated",
+   "version": 1,
+   "ageBands": [
+    "5-7",
+    "8-11"
+   ],
+   "oralVocabularyLevel": "common"
+  },
+  {
+   "id": "word3-P27",
+   "kind": "word",
+   "pointedText": "פִּיצָה",
+   "targetSkillIds": [
+    "W_BUILD_3",
+    "D_WORD_3"
+   ],
+   "prerequisiteSkillIds": [
+    "D_CV_A",
+    "D_CV_I",
+    "D_CV_SET3",
+    "L_PE",
+    "L_TSADI"
+   ],
+   "audioAssetId": "P27",
+   "templates": [
+    "builder",
+    "readMatch"
+   ],
+   "picture": "🍕",
+   "meaning": "pizza",
+   "stage": 3,
+   "reviewStatus": "approved",
+   "source": "curated",
+   "version": 1,
+   "ageBands": [
+    "5-7",
+    "8-11"
+   ],
+   "oralVocabularyLevel": "common"
+  },
+  {
+   "id": "word3-P28",
+   "kind": "word",
+   "pointedText": "גְּלִידָה",
+   "targetSkillIds": [
+    "W_BUILD_3",
+    "D_WORD_3"
+   ],
+   "prerequisiteSkillIds": [
+    "D_CV_A",
+    "D_CV_I",
+    "D_CV_SET2",
+    "L_DALET",
+    "L_GIMEL",
+    "L_LAMED"
+   ],
+   "audioAssetId": "P28",
+   "templates": [
+    "builder",
+    "readMatch"
+   ],
+   "picture": "🍦",
+   "meaning": "ice cream",
+   "stage": 3,
+   "reviewStatus": "approved",
+   "source": "curated",
+   "version": 1,
+   "ageBands": [
+    "5-7",
+    "8-11"
+   ],
+   "oralVocabularyLevel": "common"
+  },
+  {
+   "id": "word3-P29",
+   "kind": "word",
+   "pointedText": "תַּפּוּחַ",
+   "targetSkillIds": [
+    "W_BUILD_3",
+    "D_WORD_3"
+   ],
+   "prerequisiteSkillIds": [
+    "D_CV_A",
+    "D_CV_SET2",
+    "D_CV_SET3",
+    "D_CV_U",
+    "L_HET",
+    "L_PE",
+    "L_TAV"
+   ],
+   "audioAssetId": "P29",
+   "templates": [
+    "builder",
+    "readMatch"
+   ],
+   "picture": "🍎",
+   "meaning": "apple",
+   "stage": 3,
+   "reviewStatus": "approved",
+   "source": "curated",
+   "version": 1,
+   "ageBands": [
+    "5-7",
+    "8-11"
+   ],
+   "oralVocabularyLevel": "common"
+  },
+  {
+   "id": "word3-P30",
+   "kind": "word",
+   "pointedText": "שׁוֹעֵר",
+   "targetSkillIds": [
+    "W_BUILD_3",
+    "D_WORD_3"
+   ],
+   "prerequisiteSkillIds": [
+    "D_CV_E",
+    "D_CV_O",
+    "D_CV_SET2",
+    "L_AYIN",
+    "L_RESH",
+    "L_SHIN"
+   ],
+   "audioAssetId": "P30",
+   "templates": [
+    "builder",
+    "readMatch"
+   ],
+   "picture": "🧤",
+   "meaning": "goalkeeper",
+   "stage": 3,
+   "reviewStatus": "approved",
+   "source": "curated",
+   "version": 1,
+   "ageBands": [
+    "5-7",
+    "8-11"
+   ],
+   "oralVocabularyLevel": "common"
+  },
+  {
+   "id": "word3-P31",
+   "kind": "word",
+   "pointedText": "נִצָּחוֹן",
+   "targetSkillIds": [
+    "W_BUILD_3",
+    "D_WORD_3"
+   ],
+   "prerequisiteSkillIds": [
+    "D_CV_A",
+    "D_CV_I",
+    "D_CV_O",
+    "D_CV_SET2",
+    "D_CV_SET3",
+    "L_HET",
+    "L_NUN",
+    "L_NUN_FINAL",
+    "L_TSADI"
+   ],
+   "audioAssetId": "P31",
+   "templates": [
+    "builder",
+    "readMatch"
+   ],
+   "picture": "🏆",
+   "meaning": "victory",
+   "stage": 3,
+   "reviewStatus": "approved",
+   "source": "curated",
+   "version": 1,
+   "ageBands": [
+    "5-7",
+    "8-11"
+   ],
+   "oralVocabularyLevel": "common"
+  },
+  {
+   "id": "word3-P32",
+   "kind": "word",
+   "pointedText": "קְפִיצָה",
+   "targetSkillIds": [
+    "W_BUILD_3",
+    "D_WORD_3"
+   ],
+   "prerequisiteSkillIds": [
+    "D_CV_A",
+    "D_CV_I",
+    "D_CV_SET2",
+    "D_CV_SET3",
+    "L_FE",
+    "L_QOF",
+    "L_TSADI"
+   ],
+   "audioAssetId": "P32",
+   "templates": [
+    "builder",
+    "readMatch"
+   ],
+   "picture": "🤸",
+   "meaning": "jump",
+   "stage": 3,
+   "reviewStatus": "approved",
+   "source": "curated",
+   "version": 1,
+   "ageBands": [
+    "5-7",
+    "8-11"
+   ],
+   "oralVocabularyLevel": "common"
+  },
+  {
+   "id": "word3-P33",
+   "kind": "word",
+   "pointedText": "גַּלְגַּל",
+   "targetSkillIds": [
+    "W_BUILD_3",
+    "D_WORD_3"
+   ],
+   "prerequisiteSkillIds": [
+    "D_CV_A",
+    "D_CV_SET2",
+    "L_GIMEL",
+    "L_LAMED"
+   ],
+   "audioAssetId": "P33",
+   "templates": [
+    "builder",
+    "readMatch"
+   ],
+   "picture": "🛞",
+   "meaning": "wheel / cartwheel",
+   "stage": 3,
+   "reviewStatus": "approved",
+   "source": "curated",
+   "version": 1,
+   "ageBands": [
+    "5-7",
+    "8-11"
+   ],
+   "oralVocabularyLevel": "common"
+  },
+  {
+   "id": "word3-P34",
+   "kind": "word",
+   "pointedText": "מִזְרָן",
+   "targetSkillIds": [
+    "W_BUILD_3"
+   ],
+   "prerequisiteSkillIds": [
+    "D_CV_A",
+    "D_CV_I",
+    "D_CV_SET2",
+    "D_CV_SET3",
+    "L_MEM",
+    "L_NUN",
+    "L_NUN_FINAL",
+    "L_RESH",
+    "L_ZAYIN"
+   ],
+   "audioAssetId": "P34",
+   "templates": [
+    "builder"
+   ],
+   "picture": null,
+   "meaning": "mattress",
+   "stage": 3,
+   "reviewStatus": "approved",
+   "source": "curated",
+   "version": 1,
+   "ageBands": [
+    "5-7",
+    "8-11"
+   ],
+   "oralVocabularyLevel": "common"
+  },
+  {
+   "id": "word3-P35",
+   "kind": "word",
+   "pointedText": "כּוֹכָב",
+   "targetSkillIds": [
+    "W_BUILD_3",
+    "D_WORD_3"
+   ],
+   "prerequisiteSkillIds": [
+    "D_CV_A",
+    "D_CV_O",
+    "D_CV_SET2",
+    "D_CV_SET3",
+    "L_CHAF",
+    "L_KAF",
+    "L_VET"
+   ],
+   "audioAssetId": "P35",
+   "templates": [
+    "builder",
+    "readMatch"
+   ],
+   "picture": "⭐",
+   "meaning": "star",
+   "stage": 3,
+   "reviewStatus": "approved",
+   "source": "curated",
+   "version": 1,
+   "ageBands": [
+    "5-7",
+    "8-11"
+   ],
+   "oralVocabularyLevel": "common"
+  },
+  {
+   "id": "word3-P36",
+   "kind": "word",
+   "pointedText": "יָרֵחַ",
+   "targetSkillIds": [
+    "W_BUILD_3",
+    "D_WORD_3"
+   ],
+   "prerequisiteSkillIds": [
+    "D_CV_A",
+    "D_CV_E",
+    "D_CV_SET2",
+    "D_CV_SET3",
+    "L_HET",
+    "L_RESH",
+    "L_YUD"
+   ],
+   "audioAssetId": "P36",
+   "templates": [
+    "builder",
+    "readMatch"
+   ],
+   "picture": "🌙",
+   "meaning": "moon",
+   "stage": 3,
+   "reviewStatus": "approved",
+   "source": "curated",
+   "version": 1,
+   "ageBands": [
+    "5-7",
+    "8-11"
+   ],
+   "oralVocabularyLevel": "common"
+  },
+  {
+   "id": "word3-P37",
+   "kind": "word",
+   "pointedText": "שֻׁלְחָן",
+   "targetSkillIds": [
+    "W_BUILD_3"
+   ],
+   "prerequisiteSkillIds": [
+    "D_CV_A",
+    "D_CV_SET2",
+    "D_CV_SET3",
+    "D_CV_U",
+    "L_HET",
+    "L_LAMED",
+    "L_NUN",
+    "L_NUN_FINAL",
+    "L_SHIN"
+   ],
+   "audioAssetId": "P37",
+   "templates": [
+    "builder"
+   ],
+   "picture": null,
+   "meaning": "table",
+   "stage": 3,
+   "reviewStatus": "approved",
+   "source": "curated",
+   "version": 1,
+   "ageBands": [
+    "5-7",
+    "8-11"
+   ],
+   "oralVocabularyLevel": "common"
+  },
+  {
+   "id": "word3-P38",
+   "kind": "word",
+   "pointedText": "מִגְרָשׁ",
+   "targetSkillIds": [
+    "W_BUILD_3"
+   ],
+   "prerequisiteSkillIds": [
+    "D_CV_A",
+    "D_CV_I",
+    "D_CV_SET2",
+    "L_GIMEL",
+    "L_MEM",
+    "L_RESH",
+    "L_SHIN"
+   ],
+   "audioAssetId": "P38",
+   "templates": [
+    "builder"
+   ],
+   "picture": null,
+   "meaning": "field / pitch",
+   "stage": 3,
+   "reviewStatus": "approved",
+   "source": "curated",
+   "version": 1,
+   "ageBands": [
+    "5-7",
+    "8-11"
+   ],
+   "oralVocabularyLevel": "common"
+  },
+  {
+   "id": "sent3-Q1",
+   "kind": "sentence",
+   "pointedText": "הֶחָתוּל עַל הַכִּסֵּא.",
+   "targetSkillIds": [
+    "W_ARRANGE_3",
+    "R_SENTENCE_3"
+   ],
+   "prerequisiteSkillIds": [
+    "D_CV_A",
+    "D_CV_E",
+    "D_CV_I",
+    "D_CV_SET2",
+    "D_CV_SET3",
+    "D_CV_U",
+    "L_AYIN",
+    "L_HE",
+    "L_HET",
+    "L_KAF",
+    "L_LAMED",
+    "L_SAMEKH",
+    "L_TAV",
+    "D_WORD_3"
+   ],
+   "audioAssetId": "Q1",
+   "templates": [
+    "arrange",
+    "sentencePick"
+   ],
+   "picture": "🐈|on|🪑",
+   "meaning": "The cat is on the chair.",
+   "words": [
+    "הֶחָתוּל",
+    "עַל",
+    "הַכִּסֵּא."
+   ],
+   "stage": 3,
+   "reviewStatus": "approved",
+   "source": "curated",
+   "version": 1,
+   "ageBands": [
+    "5-7",
+    "8-11"
+   ],
+   "oralVocabularyLevel": "common"
+  },
+  {
+   "id": "sent3-Q2",
+   "kind": "sentence",
+   "pointedText": "הַכֶּלֶב בַּבַּיִת.",
+   "targetSkillIds": [
+    "W_ARRANGE_3",
+    "R_SENTENCE_3"
+   ],
+   "prerequisiteSkillIds": [
+    "D_CV_A",
+    "D_CV_E",
+    "D_CV_I",
+    "D_CV_SET2",
+    "D_CV_SET3",
+    "L_BET",
+    "L_HE",
+    "L_KAF",
+    "L_LAMED",
+    "L_TAV",
+    "L_VET",
+    "L_YUD",
+    "D_WORD_3"
+   ],
+   "audioAssetId": "Q2",
+   "templates": [
+    "arrange",
+    "sentencePick"
+   ],
+   "picture": "🐕|in|🏠",
+   "meaning": "The dog is in the house.",
+   "words": [
+    "הַכֶּלֶב",
+    "בַּבַּיִת."
+   ],
+   "stage": 3,
+   "reviewStatus": "approved",
+   "source": "curated",
+   "version": 1,
+   "ageBands": [
+    "5-7",
+    "8-11"
+   ],
+   "oralVocabularyLevel": "common"
+  },
+  {
+   "id": "sent3-Q3",
+   "kind": "sentence",
+   "pointedText": "הַצִּפּוֹר עַל הָעֵץ.",
+   "targetSkillIds": [
+    "W_ARRANGE_3",
+    "R_SENTENCE_3"
+   ],
+   "prerequisiteSkillIds": [
+    "D_CV_A",
+    "D_CV_E",
+    "D_CV_I",
+    "D_CV_O",
+    "D_CV_SET2",
+    "D_CV_SET3",
+    "L_AYIN",
+    "L_HE",
+    "L_LAMED",
+    "L_PE",
+    "L_RESH",
+    "L_TSADI",
+    "L_TSADI_FINAL",
+    "D_WORD_3"
+   ],
+   "audioAssetId": "Q3",
+   "templates": [
+    "arrange",
+    "sentencePick"
+   ],
+   "picture": "🐦|on|🌳",
+   "meaning": "The bird is on the tree.",
+   "words": [
+    "הַצִּפּוֹר",
+    "עַל",
+    "הָעֵץ."
+   ],
+   "stage": 3,
+   "reviewStatus": "approved",
+   "source": "curated",
+   "version": 1,
+   "ageBands": [
+    "5-7",
+    "8-11"
+   ],
+   "oralVocabularyLevel": "common"
+  },
+  {
+   "id": "sent3-Q4",
+   "kind": "sentence",
+   "pointedText": "הַצִּפּוֹר בַּבַּיִת.",
+   "targetSkillIds": [
+    "W_ARRANGE_3",
+    "R_SENTENCE_3"
+   ],
+   "prerequisiteSkillIds": [
+    "D_CV_A",
+    "D_CV_I",
+    "D_CV_O",
+    "D_CV_SET2",
+    "D_CV_SET3",
+    "L_BET",
+    "L_HE",
+    "L_PE",
+    "L_RESH",
+    "L_TAV",
+    "L_TSADI",
+    "L_YUD",
+    "D_WORD_3"
+   ],
+   "audioAssetId": "Q4",
+   "templates": [
+    "arrange",
+    "sentencePick"
+   ],
+   "picture": "🐦|in|🏠",
+   "meaning": "The bird is in the house.",
+   "words": [
+    "הַצִּפּוֹר",
+    "בַּבַּיִת."
+   ],
+   "stage": 3,
+   "reviewStatus": "approved",
+   "source": "curated",
+   "version": 1,
+   "ageBands": [
+    "5-7",
+    "8-11"
+   ],
+   "oralVocabularyLevel": "common"
+  },
+  {
+   "id": "sent3-Q5",
+   "kind": "sentence",
+   "pointedText": "הֶחָתוּל עַל הָעֵץ.",
+   "targetSkillIds": [
+    "W_ARRANGE_3",
+    "R_SENTENCE_3"
+   ],
+   "prerequisiteSkillIds": [
+    "D_CV_A",
+    "D_CV_E",
+    "D_CV_SET2",
+    "D_CV_SET3",
+    "D_CV_U",
+    "L_AYIN",
+    "L_HE",
+    "L_HET",
+    "L_LAMED",
+    "L_TAV",
+    "L_TSADI_FINAL",
+    "D_WORD_3"
+   ],
+   "audioAssetId": "Q5",
+   "templates": [
+    "arrange",
+    "sentencePick"
+   ],
+   "picture": "🐈|on|🌳",
+   "meaning": "The cat is on the tree.",
+   "words": [
+    "הֶחָתוּל",
+    "עַל",
+    "הָעֵץ."
+   ],
+   "stage": 3,
+   "reviewStatus": "approved",
+   "source": "curated",
+   "version": 1,
+   "ageBands": [
+    "5-7",
+    "8-11"
+   ],
+   "oralVocabularyLevel": "common"
+  },
+  {
+   "id": "sent3-Q6",
+   "kind": "sentence",
+   "pointedText": "הַכּוֹבַע עַל הַפִּיל.",
+   "targetSkillIds": [
+    "W_ARRANGE_3",
+    "R_SENTENCE_3"
+   ],
+   "prerequisiteSkillIds": [
+    "D_CV_A",
+    "D_CV_I",
+    "D_CV_O",
+    "D_CV_SET2",
+    "D_CV_SET3",
+    "L_AYIN",
+    "L_HE",
+    "L_KAF",
+    "L_LAMED",
+    "L_PE",
+    "L_VET",
+    "D_WORD_3"
+   ],
+   "audioAssetId": "Q6",
+   "templates": [
+    "arrange",
+    "sentencePick"
+   ],
+   "picture": "🎩|on|🐘",
+   "meaning": "The hat is on the elephant.",
+   "words": [
+    "הַכּוֹבַע",
+    "עַל",
+    "הַפִּיל."
+   ],
+   "stage": 3,
+   "reviewStatus": "approved",
+   "source": "curated",
+   "version": 1,
+   "ageBands": [
+    "5-7",
+    "8-11"
+   ],
+   "oralVocabularyLevel": "common"
+  },
+  {
+   "id": "sent3-Q7",
+   "kind": "sentence",
+   "pointedText": "הַפֶּרַח בַּכּוֹס.",
+   "targetSkillIds": [
+    "W_ARRANGE_3",
+    "R_SENTENCE_3"
+   ],
+   "prerequisiteSkillIds": [
+    "D_CV_A",
+    "D_CV_E",
+    "D_CV_O",
+    "D_CV_SET2",
+    "D_CV_SET3",
+    "L_BET",
+    "L_HE",
+    "L_HET",
+    "L_KAF",
+    "L_PE",
+    "L_RESH",
+    "L_SAMEKH",
+    "D_WORD_3"
+   ],
+   "audioAssetId": "Q7",
+   "templates": [
+    "arrange",
+    "sentencePick"
+   ],
+   "picture": "🌸|in|🥤",
+   "meaning": "The flower is in the cup.",
+   "words": [
+    "הַפֶּרַח",
+    "בַּכּוֹס."
+   ],
+   "stage": 3,
+   "reviewStatus": "approved",
+   "source": "curated",
+   "version": 1,
+   "ageBands": [
+    "5-7",
+    "8-11"
+   ],
+   "oralVocabularyLevel": "common"
+  },
+  {
+   "id": "sent3-Q8",
+   "kind": "sentence",
+   "pointedText": "הַזְּאֵב בַּמָּטוֹס.",
+   "targetSkillIds": [
+    "W_ARRANGE_3",
+    "R_SENTENCE_3"
+   ],
+   "prerequisiteSkillIds": [
+    "D_CV_A",
+    "D_CV_E",
+    "D_CV_O",
+    "D_CV_SET3",
+    "L_ALEF",
+    "L_BET",
+    "L_HE",
+    "L_MEM",
+    "L_SAMEKH",
+    "L_TET",
+    "L_VET",
+    "L_ZAYIN",
+    "D_WORD_3"
+   ],
+   "audioAssetId": "Q8",
+   "templates": [
+    "arrange",
+    "sentencePick"
+   ],
+   "picture": "🐺|in|✈️",
+   "meaning": "The wolf is in the airplane.",
+   "words": [
+    "הַזְּאֵב",
+    "בַּמָּטוֹס."
+   ],
+   "stage": 3,
+   "reviewStatus": "approved",
+   "source": "curated",
+   "version": 1,
+   "ageBands": [
+    "5-7",
+    "8-11"
+   ],
+   "oralVocabularyLevel": "common"
+  },
+  {
+   "id": "sent3-Q9",
+   "kind": "sentence",
+   "pointedText": "הַפִּיל בָּאוֹטוֹבּוּס.",
+   "targetSkillIds": [
+    "W_ARRANGE_3",
+    "R_SENTENCE_3"
+   ],
+   "prerequisiteSkillIds": [
+    "D_CV_A",
+    "D_CV_I",
+    "D_CV_O",
+    "D_CV_SET3",
+    "D_CV_U",
+    "L_ALEF",
+    "L_BET",
+    "L_HE",
+    "L_LAMED",
+    "L_PE",
+    "L_SAMEKH",
+    "L_TET",
+    "D_WORD_3"
+   ],
+   "audioAssetId": "Q9",
+   "templates": [
+    "arrange",
+    "sentencePick"
+   ],
+   "picture": "🐘|in|🚌",
+   "meaning": "The elephant is on the bus.",
+   "words": [
+    "הַפִּיל",
+    "בָּאוֹטוֹבּוּס."
+   ],
+   "stage": 3,
+   "reviewStatus": "approved",
+   "source": "curated",
+   "version": 1,
+   "ageBands": [
+    "5-7",
+    "8-11"
+   ],
+   "oralVocabularyLevel": "common"
+  },
+  {
+   "id": "sent3-Q10",
+   "kind": "sentence",
+   "pointedText": "הַדֹּב עַל הַגֶּשֶׁר.",
+   "targetSkillIds": [
+    "W_ARRANGE_3",
+    "R_SENTENCE_3"
+   ],
+   "prerequisiteSkillIds": [
+    "D_CV_A",
+    "D_CV_E",
+    "D_CV_O",
+    "D_CV_SET2",
+    "D_CV_SET3",
+    "L_AYIN",
+    "L_DALET",
+    "L_GIMEL",
+    "L_HE",
+    "L_LAMED",
+    "L_RESH",
+    "L_SHIN",
+    "L_VET",
+    "D_WORD_3"
+   ],
+   "audioAssetId": "Q10",
+   "templates": [
+    "arrange",
+    "sentencePick"
+   ],
+   "picture": "🐻|on|🌉",
+   "meaning": "The bear is on the bridge.",
+   "words": [
+    "הַדֹּב",
+    "עַל",
+    "הַגֶּשֶׁר."
+   ],
+   "stage": 3,
+   "reviewStatus": "approved",
+   "source": "curated",
+   "version": 1,
+   "ageBands": [
+    "5-7",
+    "8-11"
+   ],
+   "oralVocabularyLevel": "common"
+  },
+  {
+   "id": "sent3-Q11",
+   "kind": "sentence",
+   "pointedText": "הַשּׁוֹעֵר תָּפַס אֶת הַכַּדּוּר.",
+   "targetSkillIds": [
+    "W_ARRANGE_3"
+   ],
+   "prerequisiteSkillIds": [
+    "D_CV_A",
+    "D_CV_E",
+    "D_CV_O",
+    "D_CV_SET2",
+    "D_CV_SET3",
+    "D_CV_U",
+    "L_ALEF",
+    "L_AYIN",
+    "L_DALET",
+    "L_FE",
+    "L_HE",
+    "L_KAF",
+    "L_RESH",
+    "L_SAMEKH",
+    "L_SHIN",
+    "L_TAV",
+    "D_WORD_3"
+   ],
+   "audioAssetId": "Q11",
+   "templates": [
+    "arrange"
+   ],
+   "picture": null,
+   "meaning": "The goalkeeper caught the ball.",
+   "words": [
+    "הַשּׁוֹעֵר",
+    "תָּפַס",
+    "אֶת",
+    "הַכַּדּוּר."
+   ],
+   "stage": 3,
+   "reviewStatus": "approved",
+   "source": "curated",
+   "version": 1,
+   "ageBands": [
+    "5-7",
+    "8-11"
+   ],
+   "oralVocabularyLevel": "common"
+  },
+  {
+   "id": "sent3-Q12",
+   "kind": "sentence",
+   "pointedText": "סַבְתָּא אוֹכֶלֶת פִּיצָה.",
+   "targetSkillIds": [
+    "W_ARRANGE_3"
+   ],
+   "prerequisiteSkillIds": [
+    "D_CV_A",
+    "D_CV_E",
+    "D_CV_I",
+    "D_CV_O",
+    "D_CV_SET2",
+    "D_CV_SET3",
+    "L_ALEF",
+    "L_CHAF",
+    "L_LAMED",
+    "L_PE",
+    "L_SAMEKH",
+    "L_TAV",
+    "L_TSADI",
+    "L_VET",
+    "D_WORD_3"
+   ],
+   "audioAssetId": "Q12",
+   "templates": [
+    "arrange"
+   ],
+   "picture": null,
+   "meaning": "Grandma is eating pizza.",
+   "words": [
+    "סַבְתָּא",
+    "אוֹכֶלֶת",
+    "פִּיצָה."
+   ],
+   "stage": 3,
+   "reviewStatus": "approved",
+   "source": "curated",
+   "version": 1,
+   "ageBands": [
+    "5-7",
+    "8-11"
+   ],
+   "oralVocabularyLevel": "common"
+  },
+  {
+   "id": "sent3-Q13",
+   "kind": "sentence",
+   "pointedText": "הַכֶּלֶב רָץ אֶל הַבַּיִת.",
+   "targetSkillIds": [
+    "W_ARRANGE_3"
+   ],
+   "prerequisiteSkillIds": [
+    "D_CV_A",
+    "D_CV_E",
+    "D_CV_I",
+    "D_CV_SET2",
+    "D_CV_SET3",
+    "L_ALEF",
+    "L_BET",
+    "L_HE",
+    "L_KAF",
+    "L_LAMED",
+    "L_RESH",
+    "L_TAV",
+    "L_TSADI_FINAL",
+    "L_VET",
+    "L_YUD",
+    "D_WORD_3"
+   ],
+   "audioAssetId": "Q13",
+   "templates": [
+    "arrange"
+   ],
+   "picture": null,
+   "meaning": "The dog runs to the house.",
+   "words": [
+    "הַכֶּלֶב",
+    "רָץ",
+    "אֶל",
+    "הַבַּיִת."
+   ],
+   "stage": 3,
+   "reviewStatus": "approved",
+   "source": "curated",
+   "version": 1,
+   "ageBands": [
+    "5-7",
+    "8-11"
+   ],
+   "oralVocabularyLevel": "common"
+  },
+  {
+   "id": "sent3-Q14",
+   "kind": "sentence",
+   "pointedText": "יֵשׁ לִי גְּלִידָה גְּדוֹלָה.",
+   "targetSkillIds": [
+    "W_ARRANGE_3"
+   ],
+   "prerequisiteSkillIds": [
+    "D_CV_A",
+    "D_CV_E",
+    "D_CV_I",
+    "D_CV_O",
+    "D_CV_SET2",
+    "L_DALET",
+    "L_GIMEL",
+    "L_HE",
+    "L_LAMED",
+    "L_SHIN",
+    "L_YUD",
+    "D_WORD_3"
+   ],
+   "audioAssetId": "Q14",
+   "templates": [
+    "arrange"
+   ],
+   "picture": null,
+   "meaning": "I have a big ice cream.",
+   "words": [
+    "יֵשׁ",
+    "לִי",
+    "גְּלִידָה",
+    "גְּדוֹלָה."
+   ],
+   "stage": 3,
+   "reviewStatus": "approved",
+   "source": "curated",
+   "version": 1,
+   "ageBands": [
+    "5-7",
+    "8-11"
+   ],
+   "oralVocabularyLevel": "common"
+  },
+  {
+   "id": "sent3-Q15",
+   "kind": "sentence",
+   "pointedText": "הַמֶּלֶךְ אוֹהֵב תַּפּוּחַ.",
+   "targetSkillIds": [
+    "W_ARRANGE_3"
+   ],
+   "prerequisiteSkillIds": [
+    "D_CV_A",
+    "D_CV_E",
+    "D_CV_O",
+    "D_CV_SET2",
+    "D_CV_SET3",
+    "D_CV_U",
+    "L_ALEF",
+    "L_HE",
+    "L_HET",
+    "L_KAF_FINAL",
+    "L_LAMED",
+    "L_MEM",
+    "L_PE",
+    "L_TAV",
+    "L_VET",
+    "D_WORD_3"
+   ],
+   "audioAssetId": "Q15",
+   "templates": [
+    "arrange"
+   ],
+   "picture": null,
+   "meaning": "The king likes apples.",
+   "words": [
+    "הַמֶּלֶךְ",
+    "אוֹהֵב",
+    "תַּפּוּחַ."
+   ],
+   "stage": 3,
+   "reviewStatus": "approved",
+   "source": "curated",
+   "version": 1,
+   "ageBands": [
+    "5-7",
+    "8-11"
+   ],
+   "oralVocabularyLevel": "common"
+  },
+  {
+   "id": "story3-U1",
+   "kind": "passage",
+   "pointedText": "דָּן הוּא שׁוֹעֵר. הַכַּדּוּר טָס אֶל הַשַּׁעַר. דָּן תָּפַס אֶת הַכַּדּוּר!",
+   "question": "מָה דָּן תָּפַס?",
+   "answerKind": "pictures",
+   "answerSet": [
+    "⚽"
+   ],
+   "distractors": [
+    "🍕",
+    "🎩"
+   ],
+   "targetSkillIds": [
+    "R_PASSAGE_3"
+   ],
+   "prerequisiteSkillIds": [
+    "D_CV_A",
+    "D_CV_E",
+    "D_CV_O",
+    "D_CV_SET2",
+    "D_CV_SET3",
+    "D_CV_U",
+    "D_WORD_3",
+    "L_ALEF",
+    "L_AYIN",
+    "L_DALET",
+    "L_FE",
+    "L_HE",
+    "L_KAF",
+    "L_LAMED",
+    "L_MEM",
+    "L_NUN",
+    "L_NUN_FINAL",
+    "L_RESH",
+    "L_SAMEKH",
+    "L_SHIN",
+    "L_TAV",
+    "L_TET"
+   ],
+   "audioAssetId": "U1",
+   "templates": [
+    "story"
+   ],
+   "meaning": "Dan is a goalkeeper. The ball flies to the goal. Dan caught the ball!",
+   "stage": 3,
+   "reviewStatus": "approved",
+   "source": "curated",
+   "version": 1,
+   "ageBands": [
+    "5-7",
+    "8-11"
+   ],
+   "oralVocabularyLevel": "common"
+  },
+  {
+   "id": "story3-U2",
+   "kind": "passage",
+   "pointedText": "לְנוֹגָה יֵשׁ חָתוּל. הֶחָתוּל עַל הָעֵץ. נוֹגָה עוֹזֶרֶת לוֹ לָרֶדֶת.",
+   "question": "אֵיפֹה הֶחָתוּל?",
+   "answerKind": "scenes",
+   "answerSet": [
+    "🐈|on|🌳"
+   ],
+   "distractors": [
+    "🐈|in|🏠",
+    "🐈|on|🪑"
+   ],
+   "targetSkillIds": [
+    "R_PASSAGE_3"
+   ],
+   "prerequisiteSkillIds": [
+    "D_CV_A",
+    "D_CV_E",
+    "D_CV_O",
+    "D_CV_SET2",
+    "D_CV_SET3",
+    "D_CV_U",
+    "D_WORD_3",
+    "L_ALEF",
+    "L_AYIN",
+    "L_DALET",
+    "L_FE",
+    "L_GIMEL",
+    "L_HE",
+    "L_HET",
+    "L_LAMED",
+    "L_NUN",
+    "L_RESH",
+    "L_SHIN",
+    "L_TAV",
+    "L_TSADI_FINAL",
+    "L_YUD",
+    "L_ZAYIN"
+   ],
+   "audioAssetId": "U2",
+   "templates": [
+    "story"
+   ],
+   "meaning": "Noga has a cat. The cat is on the tree. Noga helps it get down.",
+   "stage": 3,
+   "reviewStatus": "approved",
+   "source": "curated",
+   "version": 1,
+   "ageBands": [
+    "5-7",
+    "8-11"
+   ],
+   "oralVocabularyLevel": "common"
+  },
+  {
+   "id": "story3-U3",
+   "kind": "passage",
+   "pointedText": "סַבְתָּא אָפְתָה עוּגָה. עַל הָעוּגָה יֵשׁ תּוּת. כֻּלָּם אוֹכְלִים.",
+   "question": "מָה יֵשׁ עַל הָעוּגָה?",
+   "answerKind": "pictures",
+   "answerSet": [
+    "🍓"
+   ],
+   "distractors": [
+    "🍋",
+    "🍌"
+   ],
+   "targetSkillIds": [
+    "R_PASSAGE_3"
+   ],
+   "prerequisiteSkillIds": [
+    "D_CV_A",
+    "D_CV_E",
+    "D_CV_I",
+    "D_CV_O",
+    "D_CV_SET2",
+    "D_CV_SET3",
+    "D_CV_U",
+    "D_WORD_3",
+    "L_ALEF",
+    "L_AYIN",
+    "L_CHAF",
+    "L_FE",
+    "L_GIMEL",
+    "L_HE",
+    "L_KAF",
+    "L_LAMED",
+    "L_MEM",
+    "L_MEM_FINAL",
+    "L_SAMEKH",
+    "L_SHIN",
+    "L_TAV",
+    "L_VET",
+    "L_YUD"
+   ],
+   "audioAssetId": "U3",
+   "templates": [
+    "story"
+   ],
+   "meaning": "Grandma baked a cake. There is a strawberry on the cake. Everyone eats.",
+   "stage": 3,
+   "reviewStatus": "approved",
+   "source": "curated",
+   "version": 1,
+   "ageBands": [
+    "5-7",
+    "8-11"
+   ],
+   "oralVocabularyLevel": "common"
+  },
+  {
+   "id": "story3-U4",
+   "kind": "passage",
+   "pointedText": "תָּמָר בְּחוּג הִתְעַמְּלוּת. הִיא עוֹלָה עַל הַקּוֹרָה. הִיא לֹא נוֹפֶלֶת!",
+   "question": "עַל מָה תָּמָר עוֹלָה?",
+   "answerKind": "words",
+   "answerSet": [
+    "קוֹרָה"
+   ],
+   "distractors": [
+    "עֵץ",
+    "אוֹטוֹבּוּס"
+   ],
+   "targetSkillIds": [
+    "R_PASSAGE_3"
+   ],
+   "prerequisiteSkillIds": [
+    "D_CV_A",
+    "D_CV_E",
+    "D_CV_I",
+    "D_CV_O",
+    "D_CV_SET2",
+    "D_CV_SET3",
+    "D_CV_U",
+    "D_WORD_3",
+    "L_ALEF",
+    "L_AYIN",
+    "L_BET",
+    "L_FE",
+    "L_GIMEL",
+    "L_HE",
+    "L_HET",
+    "L_LAMED",
+    "L_MEM",
+    "L_NUN",
+    "L_QOF",
+    "L_RESH",
+    "L_SAMEKH",
+    "L_TAV",
+    "L_TET",
+    "L_TSADI_FINAL"
+   ],
+   "audioAssetId": "U4",
+   "templates": [
+    "story"
+   ],
+   "meaning": "Tamar is at gymnastics class. She climbs on the beam. She doesn't fall!",
+   "stage": 3,
    "reviewStatus": "approved",
    "source": "curated",
    "version": 1,
