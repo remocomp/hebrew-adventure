@@ -84,11 +84,19 @@ function letterOptions(item, ctx) {
   return [item, ...picks].map((i) => ({ key: i.id, label: i.pointedText, correct: i.id === item.id }));
 }
 
+const SOUND_OF_SKILL = { L_KAF: 'k', L_QOF: 'k', L_TAV: 't', L_TET: 't', L_ALEF: '0', L_AYIN: '0' };
+const SOUND_OF_LETTER = { 'כ': 'k', 'ך': 'k', 'ק': 'k', 'ת': 't', 'ט': 't', 'א': '0', 'ע': '0', 'ס': 's', 'מ': 'm', 'ם': 'm', 'נ': 'n', 'ן': 'n', 'צ': 'ts', 'ץ': 'ts', 'פ': 'p', 'ף': 'p' };
+const soundOfLetter = (b) => SOUND_OF_LETTER[b] || b;
+
 function syllableOptions(item, ctx) {
   const syl = ctx.items.filter((i) => i.kind === 'syllable' && i.id !== item.id);
   const introducedVowel = (v) => ctx.learner.skills['D_CV_' + v.toUpperCase()]?.introduced;
-  const sameC = syl.filter((i) => i.consonant === item.consonant).sort((a, b) => Number(!!introducedVowel(b.vowel)) - Number(!!introducedVowel(a.vowel)));
-  const sameV = syl.filter((i) => i.vowel === item.vowel && i.consonant !== item.consonant);
+  // never offer a second syllable that sounds the same (כָּ and קָ, תָּ and טָ, אָ and עָ)
+  const soundOf = (i) => i.sound || SOUND_OF_SKILL[i.consonant] || i.consonant;
+  const sameSound = (i) => soundOf(i) === soundOf(item) && i.vowel === item.vowel;
+  const fresh = syl.filter((i) => !sameSound(i));
+  const sameC = fresh.filter((i) => i.consonant === item.consonant).sort((a, b) => Number(!!introducedVowel(b.vowel)) - Number(!!introducedVowel(a.vowel)));
+  const sameV = fresh.filter((i) => i.vowel === item.vowel && soundOf(i) !== soundOf(item));
   const n = ctx.ageBand === '5-7' ? 2 : 3;
   const picks = [];
   const a = seededShuffle(sameC.slice(0, 3), ctx.seed);
@@ -100,10 +108,93 @@ function syllableOptions(item, ctx) {
   return [item, ...picks].map((i) => ({ key: i.id, label: i.pointedText, correct: i.id === item.id }));
 }
 
-function pictureOptions(item, ctx, pool) {
-  const others = seededShuffle(pool.filter((p) => p !== item.picture), ctx.seed).slice(0, 2);
-  return [item.picture, ...others].map((p) => ({ key: p, label: p, picture: true, correct: p === item.picture }));
+const NATURE = ['🍄', '🐿️', '🌰', '🪵', '🐞', '🦋', '🐌', '🪨', '🦔', '🍂'];
+
+function pictureOptions(item, ctx, pool, n = 2) {
+  const extra = n > 3 ? NATURE : [];
+  const others = seededShuffle([...new Set(pool.filter((p) => p !== item.picture))], ctx.seed).slice(0, Math.min(n, 5));
+  const fill = seededShuffle(extra, ctx.seed + 1).slice(0, Math.max(0, n - others.length));
+  return [item.picture, ...others, ...fill].map((p) => ({ key: p, label: p, picture: true, correct: p === item.picture }));
 }
+
+// "🐟|in|🧺": the same things in a different arrangement are the distractors, so the whole sentence must be read.
+function compositeOptions(item, ctx) {
+  const [s, rel, o] = item.picture.split('|');
+  const all = ctx.items.filter((i) => i.picture && i.picture.includes('|')).map((i) => i.picture);
+  const subjects = [...new Set(all.map((p) => p.split('|')[0]))];
+  const objects = [...new Set(all.map((p) => p.split('|')[2]))];
+  const cands = new Set([
+    `${s}|${rel === 'in' ? 'on' : 'in'}|${o}`,
+    ...objects.filter((x) => x !== o).map((x) => `${s}|${rel}|${x}`),
+    ...subjects.filter((x) => x !== s).map((x) => `${x}|${rel}|${o}`),
+  ]);
+  cands.delete(item.picture);
+  const n = ctx.ageBand === '5-7' ? 2 : 3;
+  const picks = seededShuffle([...cands], ctx.seed).slice(0, n);
+  return [item.picture, ...picks].map((p) => ({ key: p, label: p, picture: true, composite: true, correct: p === item.picture }));
+}
+
+function compositeNode(p) {
+  const [s, rel, o] = p.split('|');
+  const box = el('span', 'composite rel-' + rel);
+  box.append(el('span', 'c-obj', o), el('span', 'c-subj', s));
+  return box;
+}
+
+// ---------- island missions: the reading is the action ----------
+const MISSIONS = {
+  // the lake: hear it, then fish the right fish
+  lake: {
+    skin: 'fish', grid: 'pond',
+    place(b, i, n, ctx) {
+      b.style.setProperty('--row', String(i));
+      b.style.setProperty('--dur', (7 + ((i * 3 + (ctx.seed % 5)) % 5)) + 's');
+      b.style.setProperty('--delay', (-(i * 1.7 + (ctx.seed % 3))) + 's');
+    },
+    setup(root, ctx) {
+      const bucket = el('div', 'bucket', '🪣');
+      root.append(bucket);
+      ctx.bucket = bucket;
+    },
+    async launch(b) {
+      const r = b.getBoundingClientRect();
+      b.classList.add('hooked');
+      sfx.whoosh();
+      await fly('🪝', { x: r.left + r.width / 2, y: 40 }, centerOf(b), { arc: 0, duration: 380, size: 40 }).then((e) => e.remove());
+      return null;
+    },
+    right(b, flyer, ctx) { sfx.splash(); fly(b.textContent, centerOf(b), centerOf(ctx.bucket), { arc: 120, size: 40, cls: 'fish-fly' }).then((e) => e.remove()); b.classList.add('caught'); },
+    wrong(b) { sfx.splash(); b.classList.remove('hooked'); b.classList.add('flee'); setTimeout(() => b.classList.remove('flee'), 1600); },
+  },
+  // the forest: read the sign, find the thing hidden among the trees
+  forest: {
+    skin: 'hidden', grid: 'woods', sign: true,
+    place(b, i, n, ctx) {
+      const cols = n > 6 ? 4 : 3;
+      const row = Math.floor(i / cols), col = i % cols;
+      const jx = ((ctx.seed >> (i % 8)) % 9) - 4, jy = ((ctx.seed >> ((i + 3) % 8)) % 7) - 3;
+      b.style.left = `calc(${(col + 0.5) * (100 / cols)}% + ${jx}% - 38px)`;
+      b.style.top = `calc(${(row + 0.5) * (100 / Math.ceil(n / cols))}% + ${jy}% - 38px)`;
+    },
+    setup(root, ctx) {
+      const woods = root.querySelector('.woods');
+      ['🌳', '🌲', '🌳', '🌴', '🌲', '🌳'].forEach((t, k) => {
+        const d = el('span', 'tree', t);
+        d.style.left = ((k * 17 + (ctx.seed % 11)) % 92) + '%';
+        d.style.top = ((k * 29 + 7) % 80) + '%';
+        woods.prepend(d);
+      });
+      const bag = el('div', 'bucket', '🎒');
+      root.append(bag);
+      ctx.bucket = bag;
+    },
+    async launch(b) { sfx.tap(); return null; },
+    right(b, flyer, ctx) { sfx.pop(); fly(b.textContent, centerOf(b), centerOf(ctx.bucket), { arc: 120, size: 48 }).then((e) => e.remove()); b.classList.add('found'); },
+    wrong(b) { sfx.boing(); b.classList.add('wiggle'); setTimeout(() => b.classList.remove('wiggle'), 600); },
+  },
+  // the wizard's letters: read a whole sentence, pick the matching picture
+  tower: { skin: 'frame', scroll: true, async launch(b) { sfx.tap(); return null; } },
+};
 
 // ---------- shared choice exercise ----------
 
@@ -129,7 +220,8 @@ function choiceExercise(root, ctx, { prompt, options, after }) {
   const order = seededShuffle(options, ctx.seed + 7);
   const buttons = order.map((o) => {
     const b = el('button', 'option' + (o.picture ? ' picture' : '') + ' skin-' + (ctx.theme || 'none'));
-    b.append(el('span', 'opt-label', o.label));
+    if (o.composite) b.append(compositeNode(o.label)); else b.append(el('span', 'opt-label', o.label));
+    b.setAttribute('aria-label', o.composite ? 'תמונה' : o.label);
     b.type = 'button';
     b.lang = 'he';
     b.dataset.key = o.key;
@@ -137,9 +229,12 @@ function choiceExercise(root, ctx, { prompt, options, after }) {
     grid.append(b);
     return { o, b };
   });
-  const scene = SCENES[ctx.template] || {};
+  const scene = (ctx.mission && MISSIONS[ctx.mission]) || SCENES[ctx.template] || {};
   if (scene.sign) promptEl.classList.add('signpost');
   if (scene.skin) buttons.forEach(({ b }) => b.classList.add('skin-' + scene.skin));
+  if (scene.grid) grid.classList.add(scene.grid);
+  if (scene.place) buttons.forEach(({ b }, i) => scene.place(b, i, buttons.length, ctx));
+  if (scene.scroll) promptEl.classList.add('scroll');
   root.replaceChildren(promptEl, grid);
   if (scene.setup) scene.setup(root, ctx);
 
@@ -229,10 +324,11 @@ function sequenceExercise(root, ctx, { target, distractors, wordTiles }) {
   ear.type = 'button';
   ear.setAttribute('aria-label', 'שמע שוב');
   ear.addEventListener('click', () => ctx.replay());
-  const scene = el('div', 'scene ' + (wordTiles ? 'train' : 'bridge'));
+  const river = ctx.mission === 'river' && !wordTiles;
+  const scene = el('div', 'scene ' + (wordTiles ? 'train' : river ? 'river-bank' : 'bridge'));
   const slots = el('div', 'slots' + (wordTiles ? ' words' : ''));
   const slotEls = target.map(() => { const s = el('div', 'slot'); slots.append(s); return s; });
-  const tray = el('div', 'tray' + (wordTiles ? ' words' : ''));
+  const tray = el('div', 'tray' + (wordTiles ? ' words' : '') + (river ? ' stones' : ''));
   const tiles = seededShuffle([...target.map((t, i) => ({ t, i })), ...distractors.map((t) => ({ t, i: -1 }))], ctx.seed + 3)
     .map((x) => {
       const b = el('button', 'tile', x.t);
@@ -241,8 +337,16 @@ function sequenceExercise(root, ctx, { target, distractors, wordTiles }) {
       tray.append(b);
       return { ...x, b };
     });
+  let hopper = null;
   if (wordTiles) {
     scene.append(el('div', 'engine', '🚂'), slots);
+  } else if (river) {
+    // far bank shows the word as it is built; the stones are in the river below
+    scene.append(el('div', 'flag', '🏁'), slots);
+    hopper = el('div', 'hopper');
+    hopper.innerHTML = '<span>🦉</span>';
+    tray.append(hopper);
+    tiles.forEach((x, k) => { x.b.classList.add('stone'); x.b.style.setProperty('--bob', (k % 3) * 0.4 + 's'); });
   } else {
     const walker = el('div', 'walker', ctx.theme === 'gymnastics' ? '🤸' : ctx.theme === 'football' ? '⚽' : '🦉');
     scene.append(el('div', 'bank bank-start'), slots, el('div', 'bank bank-end', '🏁'), walker);
@@ -259,7 +363,15 @@ function sequenceExercise(root, ctx, { target, distractors, wordTiles }) {
     if (x.t === target[pos]) {
       x.used = true;
       const slot = slotEls[pos];
-      b.classList.add('placed'); b.disabled = true; b.classList.remove('glow');
+      if (hopper) {
+        const tr = tray.getBoundingClientRect(), br = b.getBoundingClientRect();
+        hopper.style.transform = `translate(${br.left - tr.left + br.width / 2 - 22}px, ${br.top - tr.top - 34}px)`;
+        hopper.classList.remove('hop'); void hopper.offsetWidth; hopper.classList.add('hop');
+        b.classList.add('stepped');
+      } else {
+        b.classList.add('placed');
+      }
+      b.disabled = true; b.classList.remove('glow');
       sfx.whoosh();
       fly(x.t, centerOf(b), centerOf(slot), { arc: 40, duration: 320, size: wordTiles ? 34 : 48, cls: 'tile-fly' }).then((e) => {
         e.remove();
@@ -273,6 +385,7 @@ function sequenceExercise(root, ctx, { target, distractors, wordTiles }) {
         res.correctFirst = errors === 0 && res.hintMax === 0 && !res.revealed;
         await new Promise((r) => setTimeout(r, 380));
         root.classList.add('complete');
+        if (hopper) { hopper.style.transform = 'translate(0, -160px)'; hopper.classList.add('hop'); }
         sfx.correct();
         ctx.onResult?.(res.correctFirst);
         ctx.setMood('happy');
@@ -288,11 +401,12 @@ function sequenceExercise(root, ctx, { target, distractors, wordTiles }) {
     }
     errors++; res.retries++;
     sfx.soft();
+    if (hopper) { b.classList.add('sink'); sfx.splash(); setTimeout(() => b.classList.remove('sink'), 1500); }
     ctx.onResult?.(false);
     b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 500);
     if (errors === 1) {
       const r = ctx.react ? ctx.react('wrong') : null;
-      if (!wordTiles && r) mudFall(root);
+      if (!wordTiles && !river && r) mudFall(root);
       if (r) await r.done; else await audio.guide('almost');
     } else if (errors === 2) { await audio.guide('together'); res.hintMax = Math.max(res.hintMax, 1); dropDistractors(); }
     else if (errors >= 3) { if (errors === 3) await audio.guide('answer'); glowNext(); }
@@ -336,7 +450,7 @@ export const TEMPLATES = {
       const pool = ctx.items.filter((i) => i.kind === 'word' && i.picture).map((i) => i.picture);
       choiceExercise(root, ctx, {
         prompt: { text: ctx.item.pointedText, revealClip: ctx.item.audioAssetId },
-        options: pictureOptions(ctx.item, ctx, pool),
+        options: pictureOptions(ctx.item, ctx, pool, ctx.mission === 'forest' ? (ctx.ageBand === '5-7' ? 5 : 7) : ctx.ageBand === '5-7' ? 2 : 3),
         after: () => ctx.audio.play(ctx.item.audioAssetId),
       });
     },
@@ -347,7 +461,7 @@ export const TEMPLATES = {
       const pool = ['👨', '👴', '👩', '🐴'];
       choiceExercise(root, ctx, {
         prompt: { text: ctx.item.pointedText, revealClip: ctx.item.audioAssetId },
-        options: pictureOptions(ctx.item, ctx, pool),
+        options: ctx.item.picture.includes('|') ? compositeOptions(ctx.item, ctx) : pictureOptions(ctx.item, ctx, pool),
         after: () => ctx.audio.play(ctx.item.audioAssetId),
       });
     },
@@ -356,13 +470,13 @@ export const TEMPLATES = {
     promptIds: (item) => [item.audioAssetId],
     render(root, ctx) {
       const target = spellingTiles(ctx.item.pointedText);
-      const bases = new Set(target.map(baseLetter));
+      const bases = new Set(target.map((t) => soundOfLetter(baseLetter(t))));
       const vowelLetters = new Set(['א', 'ה', 'ו', 'י']);
       const candidates = [];
       for (const w of ctx.items.filter((i) => i.kind === 'word' && i.id !== ctx.item.id)) {
         for (const t of spellingTiles(w.pointedText)) {
           const b = baseLetter(t);
-          if (!bases.has(b) && !vowelLetters.has(b) && !candidates.includes(t)) candidates.push(t);
+          if (!bases.has(soundOfLetter(b)) && !vowelLetters.has(b) && !candidates.includes(t)) candidates.push(t);
         }
       }
       const distractors = seededShuffle(candidates, ctx.seed).slice(0, ctx.ageBand === '5-7' ? 1 : 2);

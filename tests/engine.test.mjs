@@ -134,3 +134,30 @@ test('stage is complete only when every playable skill is mastered', async () =>
   for (let i = 0; i < 5; i++) attempt(L, 'W_BUILD_WORD', 'word-E7', T0 + 2 * H + i, 'sx', { correct: false });
   assert.equal(stageProgress(L, curriculum, items, allAudio, T0 + 3 * H).complete, false);
 });
+
+test('a probe of the next new skill is added without a lesson', async () => {
+  const L = newLearner();
+  applyKnownSkills(L, ['L_MEM'], T0);
+  const plan = planSession(L, curriculum, items, allAudio, T0 + H);
+  const probe = plan.steps.find((s) => s.role === 'probe');
+  assert.ok(probe, 'has a probe');
+  assert.ok(!plan.intros.includes(probe.skillId), 'probe skill has no intro');
+  assert.ok(!plan.objectives.includes(probe.skillId));
+});
+
+test('fast-track children skip letter lessons', async () => {
+  const { isFastTrack } = await import('../app/engine.js');
+  const L = newLearner();
+  for (let i = 0; i < 12; i++) attempt(L, 'L_MEM', 'letter-L_MEM', T0 + i * 60e3, 's1');
+  assert.equal(isFastTrack(L), true);
+  const plan = planSession(L, curriculum, items, allAudio, T0 + H, { fastTrack: true });
+  assert.ok(plan.intros.every((id) => !id.startsWith('L_')), plan.intros.join());
+});
+
+test('stage 2 stays closed until stage 1 is learned, and its words need their letters', () => {
+  const L = newLearner();
+  const plan = planSession(L, curriculum, items, allAudio, T0);
+  assert.ok(plan.steps.every((s) => !items.find((i) => i.id === s.itemId).stage), 'no stage 2 items for a beginner');
+  const kadur = items.find((i) => i.id === 'word2-G4');
+  assert.ok(kadur.prerequisiteSkillIds.includes('L_KAF') && kadur.prerequisiteSkillIds.includes('D_CV_SET2'));
+});

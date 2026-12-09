@@ -119,3 +119,31 @@ export function monsterSvg(state = 'open') {
   <circle cx="22" cy="62" r="5" fill="#f19aa6" opacity=".6"/><circle cx="78" cy="62" r="5" fill="#f19aa6" opacity=".6"/>
 </svg>`;
 }
+
+// The explorable island (stage map). Hotspots are placed over it in % of this 400x600 box.
+export const PLACES = {
+  station: { x: 22, y: 25, icon: '🚂' },
+  tower: { x: 76, y: 17, icon: '📜' },
+  river: { x: 45, y: 46, icon: '🪨' },
+  forest: { x: 74, y: 62, icon: '🔍' },
+  lake: { x: 24, y: 72, icon: '🎣' },
+};
+
+export function islandSvg(older) {
+  const p = older
+    ? { sea: '#1f5662', sand: '#cdb88f', grass: '#5d8a4e', dark: '#3b6634', water: '#3f8fb0', rock: '#8a8478' }
+    : { sea: '#55b8c8', sand: '#f2d8a4', grass: '#7cc276', dark: '#4f9a52', water: '#69c3e6', rock: '#b8b0a2' };
+  return `<svg viewBox="0 0 400 600" class="island-svg" aria-hidden="true">
+  <rect width="400" height="600" fill="${p.sea}"/>
+  <g opacity=".25" stroke="#fff" stroke-width="2" fill="none"><path d="M20 40 q10 -6 20 0 t20 0"/><path d="M330 560 q10 -6 20 0 t20 0"/><path d="M350 90 q10 -6 20 0 t20 0"/></g>
+  <path d="M60 80 C120 20 300 20 350 90 C400 170 380 300 360 380 C340 480 300 560 200 570 C90 580 30 520 30 420 C30 320 10 160 60 80Z" fill="${p.sand}"/>
+  <path d="M80 100 C130 50 290 50 330 110 C370 180 350 300 335 370 C315 460 280 530 200 540 C110 548 60 500 58 420 C56 330 40 170 80 100Z" fill="${p.grass}"/>
+  <path d="M150 150 C190 210 140 250 180 290 C220 330 170 360 200 420" stroke="${p.water}" stroke-width="22" fill="none" stroke-linecap="round"/>
+  <ellipse cx="100" cy="440" rx="62" ry="40" fill="${p.water}"/><ellipse cx="88" cy="432" rx="18" ry="6" fill="#fff" opacity=".35"/>
+  <g fill="${p.dark}">${[[270, 330], [300, 360], [320, 400], [260, 395], [295, 430], [330, 345]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="20"/><rect x="${x - 3}" y="${y + 14}" width="6" height="12" fill="#7a5530"/>`).join('')}</g>
+  <g><rect x="282" y="60" width="34" height="70" fill="${p.rock}"/><path d="M276 62 L299 22 L322 62Z" fill="#6c4bb6"/><rect x="293" y="95" width="12" height="18" rx="6" fill="#3b2a1a"/><text x="292" y="45" font-size="10" fill="#ffd54a">★</text></g>
+  <g stroke="#7a5530" stroke-width="3"><line x1="50" y1="170" x2="140" y2="130"/><line x1="56" y1="180" x2="146" y2="140"/></g>
+  <g fill="#7a5530">${[0, 1, 2, 3, 4].map((k) => `<rect x="${62 + k * 18}" y="${158 - k * 8}" width="4" height="16" transform="rotate(-24 ${62 + k * 18} ${158 - k * 8})"/>`).join('')}</g>
+  <path d="M100 420 C140 360 160 330 180 290 M200 420 C240 400 260 380 280 370 M180 290 C210 230 250 160 299 120 M180 290 C140 240 110 190 95 160" stroke="#fff3c4" stroke-width="5" stroke-dasharray="2 10" stroke-linecap="round" fill="none" opacity=".9"/>
+</svg>`;
+}

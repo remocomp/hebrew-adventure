@@ -1,5 +1,5 @@
 {
- "version": 1,
+ "version": 2,
  "sequence": [
   "L_MEM",
   "L_LAMED",
@@ -31,7 +31,14 @@
   "L_QOF",
   "L_RESH",
   "L_SHIN",
-  "L_TAV"
+  "L_TAV",
+  "D_CV_SET2",
+  "L_MEM_FINAL",
+  "L_NUN_FINAL",
+  "D_WORD_2",
+  "W_BUILD_2",
+  "R_SENTENCE_2",
+  "W_ARRANGE_2"
  ],
  "core": [
   "L_MEM",
@@ -47,7 +54,8 @@
    "label": "שם האות א (אָלֶף)",
    "glyph": "א",
    "prereqs": [],
-   "intro": "letter"
+   "intro": "letter",
+   "stage": 1
   },
   {
    "id": "L_BET",
@@ -55,7 +63,8 @@
    "label": "שם האות בּ (בֵּית)",
    "glyph": "בּ",
    "prereqs": [],
-   "intro": "letter"
+   "intro": "letter",
+   "stage": 1
   },
   {
    "id": "L_GIMEL",
@@ -63,7 +72,8 @@
    "label": "שם האות ג (גִּימֶל)",
    "glyph": "ג",
    "prereqs": [],
-   "intro": "letter"
+   "intro": "letter",
+   "stage": 1
   },
   {
    "id": "L_DALET",
@@ -71,7 +81,8 @@
    "label": "שם האות ד (דָּלֶת)",
    "glyph": "ד",
    "prereqs": [],
-   "intro": "letter"
+   "intro": "letter",
+   "stage": 1
   },
   {
    "id": "L_HE",
@@ -79,7 +90,8 @@
    "label": "שם האות ה (הֵא)",
    "glyph": "ה",
    "prereqs": [],
-   "intro": "letter"
+   "intro": "letter",
+   "stage": 1
   },
   {
    "id": "L_VAV",
@@ -87,7 +99,8 @@
    "label": "שם האות ו (וָו)",
    "glyph": "ו",
    "prereqs": [],
-   "intro": "letter"
+   "intro": "letter",
+   "stage": 1
   },
   {
    "id": "L_ZAYIN",
@@ -95,7 +108,8 @@
    "label": "שם האות ז (זַיִן)",
    "glyph": "ז",
    "prereqs": [],
-   "intro": "letter"
+   "intro": "letter",
+   "stage": 1
   },
   {
    "id": "L_HET",
@@ -103,7 +117,8 @@
    "label": "שם האות ח (חֵית)",
    "glyph": "ח",
    "prereqs": [],
-   "intro": "letter"
+   "intro": "letter",
+   "stage": 1
   },
   {
    "id": "L_TET",
@@ -111,7 +126,8 @@
    "label": "שם האות ט (טֵית)",
    "glyph": "ט",
    "prereqs": [],
-   "intro": "letter"
+   "intro": "letter",
+   "stage": 1
   },
   {
    "id": "L_YUD",
@@ -119,7 +135,8 @@
    "label": "שם האות י (יוּד)",
    "glyph": "י",
    "prereqs": [],
-   "intro": "letter"
+   "intro": "letter",
+   "stage": 1
   },
   {
    "id": "L_KAF",
@@ -127,7 +144,8 @@
    "label": "שם האות כּ (כַּף)",
    "glyph": "כּ",
    "prereqs": [],
-   "intro": "letter"
+   "intro": "letter",
+   "stage": 1
   },
   {
    "id": "L_LAMED",
@@ -135,7 +153,8 @@
    "label": "שם האות ל (לָמֶד)",
    "glyph": "ל",
    "prereqs": [],
-   "intro": "letter"
+   "intro": "letter",
+   "stage": 1
   },
   {
    "id": "L_MEM",
@@ -143,7 +162,8 @@
    "label": "שם האות מ (מֵם)",
    "glyph": "מ",
    "prereqs": [],
-   "intro": "letter"
+   "intro": "letter",
+   "stage": 1
   },
   {
    "id": "L_NUN",
@@ -151,7 +171,8 @@
    "label": "שם האות נ (נוּן)",
    "glyph": "נ",
    "prereqs": [],
-   "intro": "letter"
+   "intro": "letter",
+   "stage": 1
   },
   {
    "id": "L_SAMEKH",
@@ -159,7 +180,8 @@
    "label": "שם האות ס (סָמֶךְ)",
    "glyph": "ס",
    "prereqs": [],
-   "intro": "letter"
+   "intro": "letter",
+   "stage": 1
   },
   {
    "id": "L_AYIN",
@@ -167,7 +189,8 @@
    "label": "שם האות ע (עַיִן)",
    "glyph": "ע",
    "prereqs": [],
-   "intro": "letter"
+   "intro": "letter",
+   "stage": 1
   },
   {
    "id": "L_PE",
@@ -175,7 +198,8 @@
    "label": "שם האות פּ (פֵּא)",
    "glyph": "פּ",
    "prereqs": [],
-   "intro": "letter"
+   "intro": "letter",
+   "stage": 1
   },
   {
    "id": "L_TSADI",
@@ -183,7 +207,8 @@
    "label": "שם האות צ (צָדִי)",
    "glyph": "צ",
    "prereqs": [],
-   "intro": "letter"
+   "intro": "letter",
+   "stage": 1
   },
   {
    "id": "L_QOF",
@@ -191,7 +216,8 @@
    "label": "שם האות ק (קוֹף)",
    "glyph": "ק",
    "prereqs": [],
-   "intro": "letter"
+   "intro": "letter",
+   "stage": 1
   },
   {
    "id": "L_RESH",
@@ -199,7 +225,8 @@
    "label": "שם האות ר (רֵישׁ)",
    "glyph": "ר",
    "prereqs": [],
-   "intro": "letter"
+   "intro": "letter",
+   "stage": 1
   },
   {
    "id": "L_SHIN",
@@ -207,7 +234,8 @@
    "label": "שם האות שׁ (שִׁין)",
    "glyph": "שׁ",
    "prereqs": [],
-   "intro": "letter"
+   "intro": "letter",
+   "stage": 1
   },
   {
    "id": "L_TAV",
@@ -215,7 +243,8 @@
    "label": "שם האות ת (תָּו)",
    "glyph": "ת",
    "prereqs": [],
-   "intro": "letter"
+   "intro": "letter",
+   "stage": 1
   },
   {
    "id": "D_CV_A",
@@ -225,7 +254,8 @@
     "L_MEM"
    ],
    "intro": "vowel",
-   "vowel": "a"
+   "vowel": "a",
+   "stage": 1
   },
   {
    "id": "D_CV_I",
@@ -235,7 +265,8 @@
     "L_MEM"
    ],
    "intro": "vowel",
-   "vowel": "i"
+   "vowel": "i",
+   "stage": 1
   },
   {
    "id": "D_CV_O",
@@ -245,7 +276,8 @@
     "L_MEM"
    ],
    "intro": "vowel",
-   "vowel": "o"
+   "vowel": "o",
+   "stage": 1
   },
   {
    "id": "D_CV_U",
@@ -255,7 +287,8 @@
     "L_MEM"
    ],
    "intro": "vowel",
-   "vowel": "u"
+   "vowel": "u",
+   "stage": 1
   },
   {
    "id": "D_CV_E",
@@ -265,7 +298,8 @@
     "L_MEM"
    ],
    "intro": "vowel",
-   "vowel": "e"
+   "vowel": "e",
+   "stage": 1
   },
   {
    "id": "D_SIMPLE_WORD",
@@ -275,7 +309,8 @@
     "D_CV_A",
     "D_CV_U"
    ],
-   "intro": "word"
+   "intro": "word",
+   "stage": 1
   },
   {
    "id": "W_BUILD_WORD",
@@ -285,7 +320,8 @@
     "D_CV_A",
     "D_CV_O"
    ],
-   "intro": null
+   "intro": null,
+   "stage": 1
   },
   {
    "id": "R_SENTENCE",
@@ -294,7 +330,8 @@
    "prereqs": [
     "D_SIMPLE_WORD"
    ],
-   "intro": "word"
+   "intro": "word",
+   "stage": 1
   },
   {
    "id": "W_ARRANGE_SENTENCE",
@@ -302,6 +339,80 @@
    "label": "סידור מילים למשפט ששמע",
    "prereqs": [
     "D_SIMPLE_WORD"
+   ],
+   "intro": null,
+   "stage": 1
+  },
+  {
+   "id": "D_CV_SET2",
+   "domain": "V",
+   "stage": 2,
+   "label": "פענוח הברות עם ת ר נ ג שׁ כּ ק",
+   "prereqs": [
+    "D_CV_A",
+    "D_CV_I"
+   ],
+   "intro": "vowel"
+  },
+  {
+   "id": "L_MEM_FINAL",
+   "domain": "L",
+   "stage": 2,
+   "label": "מם סופית ם",
+   "glyph": "ם",
+   "prereqs": [
+    "L_MEM"
+   ],
+   "intro": "letter"
+  },
+  {
+   "id": "L_NUN_FINAL",
+   "domain": "L",
+   "stage": 2,
+   "label": "נון סופית ן",
+   "glyph": "ן",
+   "prereqs": [
+    "L_NUN"
+   ],
+   "intro": "letter"
+  },
+  {
+   "id": "D_WORD_2",
+   "domain": "D",
+   "stage": 2,
+   "label": "קריאת מילים קשות יותר והתאמה לתמונה",
+   "prereqs": [
+    "D_CV_SET2"
+   ],
+   "intro": "word"
+  },
+  {
+   "id": "W_BUILD_2",
+   "domain": "W",
+   "stage": 2,
+   "label": "איות מילים קשות יותר",
+   "prereqs": [
+    "D_CV_SET2"
+   ],
+   "intro": null
+  },
+  {
+   "id": "R_SENTENCE_2",
+   "domain": "R",
+   "stage": 2,
+   "label": "קריאת משפט שלם והבנה (תמונות דומות)",
+   "prereqs": [
+    "D_WORD_2"
+   ],
+   "intro": null
+  },
+  {
+   "id": "W_ARRANGE_2",
+   "domain": "W",
+   "stage": 2,
+   "label": "בניית משפט ארוך יותר",
+   "prereqs": [
+    "D_WORD_2"
    ],
    "intro": null
   }

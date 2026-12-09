@@ -1,8 +1,8 @@
 import { AudioBank } from './audio.js';
 import { load, save, askPersistence } from './store.js';
-import { planSession, recordAttempt, markIntroduced, itemCountsBySkill, stageProgress } from './engine.js';
+import { planSession, recordAttempt, markIntroduced, itemCountsBySkill, stageProgress, isFastTrack } from './engine.js';
 import { TEMPLATES, instructionKey, stepSeed } from './exercises.js';
-import { guideSvg, mapSvg, CREATURES, AREAS, nextCreature, wizardSvg } from './world.js';
+import { guideSvg, mapSvg, CREATURES, AREAS, nextCreature, wizardSvg, islandSvg, PLACES } from './world.js';
 import { openParent, runSetup } from './parent.js';
 import { sfx } from './sfx.js';
 import { confetti, burst, centerOf } from './fx.js';
@@ -61,6 +61,24 @@ const REACT = {
 };
 const BOSS_EVERY = 4;
 
+// Each game lives in a place on the island.
+const MISSION_OF = { findLetter: 'lake', syllable: 'lake', readMatch: 'forest', builder: 'river', sentencePick: 'tower', arrange: 'station' };
+// Reaction moments per place, first recorded one wins. R* are stage 1 lines that still fit the scene.
+const MISSION_REACT = {
+  lake: { intro: ['M4'], wrong: ['M6'], right: ['M5', 'R3'] },
+  forest: { intro: ['M7'], wrong: ['M9', 'R11'], right: ['M8', 'R12'] },
+  river: { intro: ['M10'], wrong: ['M11'], right: ['M12', 'R9'] },
+  tower: { intro: ['M13'], wrong: ['M15', 'R11'], right: ['M14', 'R12'] },
+  station: { wrong: ['R14'], right: ['R13'] },
+};
+function missionOf(step) {
+  if (step.type !== 'intro') return MISSION_OF[step.template] || 'lake';
+  const sk = app.curriculum.skills.find((x) => x.id === step.skillId);
+  return sk && sk.intro === 'word' ? 'forest' : 'lake';
+}
+const firstSlot = (slots) => (slots || []).find((sl) => app.audio.has(sl)) || null;
+const isStage2 = (learner) => app.curriculum.skills.some((sk) => sk.stage === 2 && learner.skills[sk.id]?.introduced);
+
 // ---------- caption bubble (adult preview only) ----------
 function showCaption(c) {
   let b = $('#caption');
@@ -116,7 +134,10 @@ function home() {
     screen.append(gate);
     if (app.audio.has('X7') && !app.gateSaid) { app.gateSaid = true; setTimeout(() => app.audio.playSlot('X7').catch(() => {}), 700); }
     confetti({ count: 30 });
-  } else if (!plan.steps.length && !plan.intros.length) {
+  } else if (plan.steps.length || plan.intros.length) {
+    const run = ensureRun(false);
+    if (run) return explorer(run);
+  } else {
     play.disabled = true;
     const note = el('div', 'adult-note');
     note.append(el('strong', '', '🔇 עוד אין הקלטות מאושרות לשחק איתן.'), el('span', '', ' מבוגר: פתח את אזור ההורים ⚙ כדי לראות מה חסר.'));
@@ -148,7 +169,7 @@ function makePlan(learner, audioOk) {
     return id && audioOk(id);
   };
   const plan = planSession(learner, app.curriculum, app.items, audioOk, Date.now(), {
-    templateOk, ageBand: app.state.profile.ageBand,
+    templateOk, ageBand: app.state.profile.ageBand, fastTrack: isFastTrack(learner),
   });
   plan.intros = plan.intros.filter((id) => introAvailable(id, learner, audioOk));
   return plan;
@@ -167,36 +188,135 @@ function introClips(skillId, learner) {
 }
 
 // ---------- session ----------
-export function startSession(opts = {}) {
+// A session is a set of tasks spread over places on the island; the child chooses where to go.
+function ensureRun(preview) {
   const s = app.state;
-  const preview = !!opts.preview;
-  app.audio.preview = preview;
+  app.audio.preview = !!preview;
   let run;
   if (preview) {
-    const learner = JSON.parse(JSON.stringify(s.learner));
-    run = { id: 'preview-' + Date.now(), plan: makePlan(learner, (id) => app.audio.ok(id)), index: 0, startedAt: Date.now(), learner, preview: true };
+    if (!app.previewRun) {
+      const learner = JSON.parse(JSON.stringify(s.learner));
+      app.previewRun = { id: 'preview-' + Date.now(), plan: makePlan(learner, (id) => app.audio.ok(id)), startedAt: Date.now(), learner, preview: true };
+    }
+    run = app.previewRun;
   } else {
+    if (s.current && Date.now() - s.current.startedAt > 12 * 3600e3) s.current = null;
     if (!s.current) {
-      if (stageStatus().locked) return home();
+      if (stageStatus().locked) return null;
       const plan = makePlan(s.learner, (id) => app.audio.ok(id));
-      if (!plan.steps.length) return home();
-      s.current = { id: 's' + Date.now(), plan, index: 0, startedAt: Date.now(), first: s.sessions.length === 0 };
-      persist();
+      if (!plan.steps.length) return null;
+      s.current = { id: 's' + Date.now(), plan, startedAt: Date.now(), first: s.sessions.length === 0 };
     }
     run = s.current;
   }
-  const steps = [...run.plan.intros.map((skillId) => ({ type: 'intro', skillId })), ...run.plan.steps];
-  run.steps = steps;
-  sessionScreen(run, preview);
+  if (!run.steps) run.steps = [...run.plan.intros.map((skillId) => ({ type: 'intro', skillId })), ...run.plan.steps];
+  if (!run.done) run.done = run.steps.map((_, i) => i < (run.index || 0));
+  if (run.boss === undefined) {
+    const A = app.audio;
+    run.boss = !preview && (s.sessions.length % BOSS_EVERY === BOSS_EVERY - 1) && (A.has('K1') || A.has('J1'));
+  }
+  if (!preview) persist();
+  return run;
 }
 
-function sessionScreen(run, preview) {
+export function startSession(opts = {}) {
+  if (opts.preview) app.previewRun = null;
+  const run = ensureRun(!!opts.preview);
+  if (!run) return home();
+  explorer(run);
+}
+
+function pendingIn(run, mission) {
+  return run.steps.map((st, i) => i).filter((i) => !run.done[i] && (!mission || missionOf(run.steps[i]) === mission));
+}
+
+function explorer(run) {
+  const s = app.state;
+  const A = app.audio;
+  const preview = !!run.preview;
+  A.preview = preview;
+  A.stop();
+  const older = s.profile.ageBand === '8-11';
+  const screen = el('section', 'explorer');
+  if (preview) screen.append(el('div', 'preview-banner', 'תצוגה מקדימה למבוגר · לא נשמר'));
+  const box = el('div', 'island-box');
+  box.innerHTML = islandSvg(older);
+  s.discovered = s.discovered || [];
+  const here = run.pos || { x: 50, y: 52 };
+  const avatar = el('div', 'island-avatar');
+  avatar.innerHTML = guideSvg('idle');
+  avatar.style.left = here.x + '%'; avatar.style.top = here.y + '%';
+  const places = run.boss ? ['tower'] : Object.keys(PLACES);
+  // in a battle every task is fought at the tower
+  const filt = (m) => (run.boss ? null : m);
+  for (const m of places) {
+    const pend = pendingIn(run, filt(m)).length;
+    const total = run.boss ? run.steps.length : run.steps.filter((st) => missionOf(st) === m).length;
+    const known = s.discovered.includes(m) || preview;
+    const spot = el('button', 'spot' + (pend ? ' open' : total ? ' done' : ' closed') + (run.boss ? ' battle' : ''));
+    spot.type = 'button';
+    spot.style.left = PLACES[m].x + '%'; spot.style.top = PLACES[m].y + '%';
+    spot.setAttribute('aria-label', m);
+    spot.append(el('span', 'spot-icon', run.boss ? '⚔️' : (pend || total || known) ? PLACES[m].icon : '❔'));
+    if (pend) spot.append(el('span', 'spot-badge', String(pend)));
+    else if (total) spot.append(el('span', 'spot-badge ok', '✓'));
+    if (pend && !known && !preview) { spot.classList.add('new-place'); s.discovered.push(m); }
+    spot.addEventListener('click', () => {
+      sfx.unlock();
+      if (!pendingIn(run, filt(m)).length) { sfx.boing(); spot.classList.remove('wiggle'); void spot.offsetWidth; spot.classList.add('wiggle'); if (A.has('M3') && !total) A.playSlot('M3'); return; }
+      A.stop(); sfx.step();
+      run.pos = { x: PLACES[m].x, y: PLACES[m].y + 6 };
+      avatar.style.left = run.pos.x + '%'; avatar.style.top = run.pos.y + '%';
+      avatar.classList.add('walking');
+      setTimeout(() => sessionScreen(run, preview, { indices: pendingIn(run, filt(m)), mission: run.boss ? null : m }), 900);
+    });
+    box.append(spot);
+  }
+  box.append(avatar);
+  const gear = button('gear-btn', preview ? '✕' : '⚙', preview ? 'חזרה' : 'אזור הורים', () => { A.stop(); preview ? openParent(app) : openParent(app); });
+  const album = button('round-btn album-btn', '📖', 'האלבום', () => { sfx.unlock(); sfx.tap(); showAlbum(); });
+  const count = el('div', 'reward-count');
+  count.append(el('span', '', String(s.rewards.length)), el('span', 'icon', '✦'));
+  const left = pendingIn(run).length;
+  const prog = el('div', 'explore-progress');
+  const missionsAll = new Set(run.steps.map((st) => missionOf(st))).size;
+  const missionsLeft = new Set(pendingIn(run).map((i) => missionOf(run.steps[i]))).size;
+  prog.append(el('span', '', '🗺️'), el('span', 'prog-dots', '●'.repeat(Math.max(0, missionsAll - missionsLeft)) + '○'.repeat(missionsLeft)));
+  screen.append(box, gear, count, album, prog);
+  $('#root').replaceChildren(screen);
+  if (!preview) persist();
+  if (!left) return; // nothing left: finale runs from the last mission
+
+  // spoken arrival: story opening once, forest welcome once, then "where to?"
+  if (!run.opened) {
+    run.opened = true;
+    (async () => {
+      if ((preview || !s.storySeen) && A.has('S1') && !run.boss) {
+        const layer = el('div', 'overlay-stage');
+        screen.append(layer);
+        await storyOpening(layer);
+        layer.remove();
+        if (!preview) { s.storySeen = true; persist(); }
+      } else if (run.boss) {
+        // battle: straight into the fight
+      } else if (isStage2(preview ? run.learner : s.learner) && !s.forestSeen && A.has('M1')) {
+        await A.playSlot('M1');
+        if (!preview) { s.forestSeen = true; persist(); }
+      } else if (A.has('S8')) {
+        await A.playSlot('S8');
+      }
+      if (A.has('M2') && document.contains(screen)) A.playSlot('M2');
+    })();
+  }
+}
+
+function sessionScreen(run, preview, { indices, mission }) {
   const root = $('#root');
   const theme = app.state.profile.theme;
-  const screen = el('section', 'session bg-' + theme);
+  const screen = el('section', 'session ' + (mission ? 'mission-' + mission : 'bg-' + theme));
   if (preview) screen.append(el('div', 'preview-banner', 'תצוגה מקדימה למבוגר · לא נשמר'));
   const top = el('div', 'session-top');
-  const exit = button('round-btn exit-btn', '✕', 'יציאה למפה', () => { app.audio.stop(); preview ? openParent(app) : home(); });
+  const exit = button('round-btn exit-btn', '✕', 'חזרה למפה', () => { app.audio.stop(); explorer(run); });
   const track = el('div', 'track');
   const rail = el('div', 'rail');
   const fill = el('div', 'rail-fill');
@@ -225,13 +345,16 @@ function sessionScreen(run, preview) {
   let rightTurn = 0;
   const introduced = new Set();
   const A = app.audio;
-  run.boss = run.boss ?? (!preview && (app.state.sessions.length % BOSS_EVERY === BOSS_EVERY - 1) && A.has('K1'));
+  const forestBoss = run.boss && isStage2(preview ? run.learner : app.state.learner) && A.has('J1');
+  const B = forestBoss ? { start: ['J1', 'J2'], hit: 'J3', miss: 'J4', end: ['J5', 'J6'] } : { start: ['K1', 'K2'], hit: 'K3', miss: 'K4', end: ['K5', 'K6'] };
+  run.bossSlots = B;
   let castle = null;
   if (run.boss) {
     screen.classList.add('boss');
+    if (forestBoss) screen.classList.add('forest-boss');
     castle = el('div', 'castle');
-    const parts = run.steps.filter((x) => x.type !== 'intro').length || 6;
-    for (let i = 0; i < parts; i++) castle.append(el('span', 'brick', i % 3 === 1 ? '🏰' : '🧱'));
+    const parts = indices.filter((i) => run.steps[i].type !== 'intro').length || 6;
+    for (let i = 0; i < parts; i++) castle.append(el('span', 'brick', forestBoss ? (i % 3 === 1 ? '🛖' : '🪜') : (i % 3 === 1 ? '🏰' : '🧱')));
     const wiz = el('div', 'boss-wizard');
     wiz.innerHTML = wizardSvg('smug');
     castle.append(wiz);
@@ -239,7 +362,8 @@ function sessionScreen(run, preview) {
   }
   // Spoken reaction for this game: a recorded story take if there is one.
   const react = (template) => (kind) => {
-    const slot = run.boss ? (kind === 'right' ? 'K3' : kind === 'wrong' ? 'K4' : null) : REACT[template]?.[kind];
+    const slot = run.boss ? (kind === 'right' ? B.hit : kind === 'wrong' ? B.miss : null)
+      : mission ? firstSlot(MISSION_REACT[mission]?.[kind]) : REACT[template]?.[kind];
     if (!slot || !A.has(slot)) return null;
     if (kind === 'right' && !run.boss && rightTurn++ % 2 === 1) return null; // alternate with the short "נכון!"
     const id = A.pick(slot);
@@ -273,8 +397,9 @@ function sessionScreen(run, preview) {
   };
   const learner = preview ? run.learner : app.state.learner;
 
+  let k = 0;
   function moveTrack() {
-    const frac = run.steps.length ? Math.min(1, run.index / run.steps.length) : 0;
+    const frac = indices.length ? Math.min(1, k / indices.length) : 0;
     fill.style.width = (frac * 100) + '%';
     walker.style.insetInlineStart = `calc(${frac * 100}% - ${frac * 34}px)`;
   }
@@ -282,29 +407,24 @@ function sessionScreen(run, preview) {
   async function next() {
     hintFn = null;
     moveTrack();
-    if (run.index >= run.steps.length) {
-      await bonusRound(stage, run, learner, () => replay, (r) => (replay = r));
-      await sessionEnding(stage, run);
-      return finish(run, preview);
-    }
-    const step = run.steps[run.index];
-    // opening plays once, at the start of a session, before the first step's own audio
-    if (run.index === 0 && !run.opened) {
-      run.opened = true;
-      if (run.boss) lead = [A.pick('K1'), A.pick('K2')].filter(Boolean);
-      else if ((preview || !app.state.storySeen) && A.has('S1')) {
-        // the opening plays once per child, even for kids who played before the story existed
-        await storyOpening(stage);
-        if (!preview) { app.state.storySeen = true; persist(); }
+    if (k >= indices.length) {
+      if (run.done.every(Boolean)) {
+        await bonusRound(stage, run, learner, () => replay, (r) => (replay = r));
+        await sessionEnding(stage, run);
+        return finish(run, preview);
       }
-      else if (A.has('S8')) lead = [A.pick('S8')];
-      else if (!preview) lead = [A.guideId(run.first ? 'welcome' : 'glad'), A.guideId('start')];
+      // place done: back to the map
+      confetti({ count: 50 }); sfx.combo();
+      if (A.has('M16')) await A.playSlot('M16'); else await new Promise((r) => setTimeout(r, 900));
+      return explorer(run);
     }
+    const step = run.steps[indices[k]];
+    if (k === 0 && run.boss && !run.bossOpened) { run.bossOpened = true; lead = B.start.map((sl) => A.has(sl) ? A.pick(sl) : null).filter(Boolean); }
     if (step.type === 'intro') return intro(step);
     exercise(step);
   }
 
-  function advance() { run.index++; if (!preview) persist(); sfx.step(); next(); }
+  function advance() { run.done[indices[k]] = true; k++; if (!preview) persist(); sfx.step(); next(); }
 
   function intro(step) {
     hint.disabled = true;
@@ -348,15 +468,16 @@ function sessionScreen(run, preview) {
     const instr = app.audio.guideId(instructionKey(step.template));
     const promptClips = [instr, ...tpl.promptIds(item)];
     replay = () => app.audio.sequence(promptClips);
-    const introSlot = !run.boss && REACT[step.template]?.intro;
+    const introSlot = !run.boss && (mission ? firstSlot(MISSION_REACT[mission]?.intro) : REACT[step.template]?.intro);
     let firstClips = promptClips;
-    if (introSlot && !introduced.has(step.template) && A.has(introSlot)) { introduced.add(step.template); firstClips = [A.pick(introSlot), ...promptClips]; }
+    const introKey = mission || step.template;
+    if (introSlot && !run.saidIntro?.[introKey] && A.has(introSlot)) { run.saidIntro = { ...run.saidIntro, [introKey]: true }; firstClips = [A.pick(introSlot), ...promptClips]; }
     const box = el('div', 'exercise t-' + step.template);
     stage.replaceChildren(box);
     let done = false;
     tpl.render(box, {
       audio: app.audio, item, items: app.items, learner, template: step.template, theme,
-      ageBand: app.state.profile.ageBand, seed: stepSeed(run.id, run.index, item.id),
+      ageBand: app.state.profile.ageBand, seed: stepSeed(run.id, indices[k], item.id), mission,
       replay: () => replay(), setMood, onHint: (fn) => (hintFn = fn), launchPoint, onResult, react: react(step.template),
       done: (res) => {
         if (done) return; done = true;
@@ -406,7 +527,7 @@ async function storyOpening(stage) {
 // End of a session: the wizard comes back to grumble (or loses the battle).
 async function sessionEnding(stage, run) {
   const A = app.audio;
-  const lines = run.boss ? ['K5', 'K6'] : ['S6', 'S7'];
+  const lines = run.boss ? (run.bossSlots?.end || ['K5', 'K6']) : ['S6', 'S7'];
   if (!lines.some((l) => A.has(l))) return;
   const box = el('div', 'cutscene ending');
   const wiz = el('div', 'cs-wizard'); wiz.innerHTML = wizardSvg(run.boss ? 'wet' : 'angry');
@@ -505,7 +626,7 @@ async function finish(run, preview) {
     await new Promise((r) => setTimeout(r, 650));
     chest.hidden = true; card.hidden = false;
     sfx.fanfare(); confetti({ count: creature.golden ? 140 : 80, spread: 1.3 });
-    const spoke = app.audio.has('S7') || app.audio.has('K6');
+    const spoke = app.audio.has('S7') || app.audio.has('K6') || app.audio.has('J6');
     await app.audio.sequence([app.audio.guideId('found'), app.audio.guideId('celebrate'), spoke ? null : app.audio.guideId('seeYou')]);
     back.hidden = false;
   };

@@ -84,6 +84,12 @@ export function skillState(skill, now, itemCount = 2) {
   return m.accuracy >= 0.5 ? 'practicing' : 'emerging';
 }
 
+// A child who gets most things right on the first try, alone, does not need a lesson before every new letter.
+export function isFastTrack(learner) {
+  const all = Object.values(learner.skills).flatMap((s) => s.attempts).sort((a, b) => a.t - b.t).slice(-15);
+  return all.length >= 10 && all.filter(isIndependentCorrect).length / all.length >= 0.85;
+}
+
 export function readyToAdvance(skill) {
   const last = skill.attempts.slice(-CONFIG.advanceWindow);
   return last.length >= CONFIG.advanceWindow && last.filter(isIndependentCorrect).length >= CONFIG.advanceMinCorrect;
@@ -144,10 +150,10 @@ export function eligibleItems(learner, items, skillId, audioOk, opts = {}) {
 const TEMPLATE_FITS = {
   findLetter: (id) => id.startsWith('L_'),
   syllable: (id) => id.startsWith('D_CV_'),
-  readMatch: (id) => id === 'D_SIMPLE_WORD',
-  builder: (id) => id === 'W_BUILD_WORD',
-  sentencePick: (id) => id === 'R_SENTENCE',
-  arrange: (id) => id === 'W_ARRANGE_SENTENCE',
+  readMatch: (id) => id === 'D_SIMPLE_WORD' || id === 'D_WORD_2',
+  builder: (id) => id === 'W_BUILD_WORD' || id === 'W_BUILD_2',
+  sentencePick: (id) => id === 'R_SENTENCE' || id === 'R_SENTENCE_2',
+  arrange: (id) => id === 'W_ARRANGE_SENTENCE' || id === 'W_ARRANGE_2',
 };
 
 export function templateFor(item, skillId, templateOk = () => true) {
@@ -202,7 +208,7 @@ export function planSession(learner, curriculum, items, audioOk, now, opts = {})
     // a second new skill: from another domain (a different kind of game), or when the first has little material
     if (objectives.length && skillById[objectives[0]].domain === s.domain && firstCount >= 3) continue;
     if (!introduced(id)) {
-      if (s.intro && !opts.noIntro) intros.push(id);
+      if (s.intro && !opts.noIntro && !(opts.fastTrack && s.intro === 'letter')) intros.push(id);
       else markIntroduced(learner, id, now);
     }
     if (!objectives.length) firstCount = withAudio.length;
@@ -218,7 +224,9 @@ export function planSession(learner, curriculum, items, audioOk, now, opts = {})
   const steps = [];
   const used = {};
   const take = (skillId, n, role) => {
-    const list = rotate(pool(skillId), seed + steps.length);
+    // mixed order (deterministic per session) so one session is not all the same letter
+    const h = (str) => { let x = 2166136261; for (let i = 0; i < str.length; i++) { x ^= str.charCodeAt(i); x = Math.imul(x, 16777619) >>> 0; } return x; };
+    const list = pool(skillId).map((it) => [h(it.id + ':' + seed), it]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
     let added = 0;
     const maxRep = skillId.startsWith('L_') ? CONFIG.maxRepeatsLetter : CONFIG.maxRepeatsPerItem;
     for (let pass = 0; pass < maxRep && added < n; pass++) {
@@ -251,6 +259,21 @@ export function planSession(learner, curriculum, items, audioOk, now, opts = {})
     for (const id of appl) { if (left <= 0) break; left -= take(id, 1, 'application'); }
   }
   for (const id of objectives) if (left > 0) left -= take(id, left, 'objective');
+
+  // probe: one item from the next new skill, without a lesson first. A child who already knows it
+  // gets independent evidence at once and moves on faster; one who does not just sees a harder item.
+  const nextNew = curriculum.sequence.find((id) => !objectives.includes(id) && !introduced(id)
+    && skillById[id].prereqs.every((p) => introduced(p) || objectives.includes(p)));
+  if (nextNew && steps.length >= 4) {
+    for (const id of objectives) markIntroduced(ghost, id, now);
+    markIntroduced(ghost, nextNew, now);
+    const cand = eligibleItems(ghost, items, nextNew, audioOk, opts).filter((it) => templateFor(it, nextNew, opts.templateOk));
+    if (cand.length) {
+      const it = cand[seed % cand.length];
+      if (steps.length >= len) steps.pop();
+      steps.splice(steps.length - 1, 0, { type: 'exercise', role: 'probe', skillId: nextNew, itemId: it.id, template: templateFor(it, nextNew, opts.templateOk) });
+    }
+  }
 
   // never two identical items in a row; mix templates
   interleave(steps);

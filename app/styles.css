@@ -354,3 +354,95 @@ body[data-age="8-11"] .session.bg-football { background: repeating-linear-gradie
 .option.skin-door .opt-label { display: inline-block; margin-top: -8%; }
 .option.skin-door.door-open:not(.right) .opt-label { visibility: hidden; }
 .option.skin-door.door-open:not(.right)::before, .option.skin-door.door-open:not(.right)::after { display: none; }
+
+/* ================= explorable island ================= */
+.explorer { position: relative; height: 100dvh; overflow: hidden; background: #55b8c8; display: grid; place-items: center; }
+body[data-age="8-11"] .explorer { background: #1f5662; }
+.island-box { position: relative; height: 100dvh; aspect-ratio: 2 / 3; max-width: 100vw; }
+.island-svg { width: 100%; height: 100%; display: block; }
+.spot { position: absolute; transform: translate(-50%, -50%); width: 76px; height: 76px; border-radius: 50%; background: #fff; box-shadow: 0 6px 0 rgba(0,0,0,.2), 0 0 0 5px rgba(255,255,255,.5);
+  display: grid; place-items: center; z-index: 2; }
+.spot-icon { font-size: 40px; }
+.spot.open { animation: spotPulse 1.8s ease-in-out infinite; background: #fff6cf; }
+@keyframes spotPulse { 50% { box-shadow: 0 6px 0 rgba(0,0,0,.2), 0 0 0 14px rgba(233,185,73,.45); } }
+.spot.done { opacity: .85; }
+.spot.closed { background: rgba(255,255,255,.55); filter: grayscale(.6); }
+.spot.battle { width: 110px; height: 110px; background: #ffd6d6; }
+.spot.battle .spot-icon { font-size: 56px; }
+.spot.new-place::after { content: "✨"; position: absolute; top: -14px; inset-inline-end: -10px; font-size: 26px; animation: pop .6s ease; }
+.spot.wiggle { animation: shake .4s; }
+.spot-badge { position: absolute; top: -6px; inset-inline-start: -6px; background: var(--coral); color: #fff; font-weight: 800; border-radius: 999px; min-width: 28px; height: 28px; display: grid; place-items: center; font-size: 16px; }
+.spot-badge.ok { background: var(--ok); }
+.island-avatar { position: absolute; width: 58px; height: 64px; transform: translate(-50%, -50%); transition: left .85s ease-in-out, top .85s ease-in-out; z-index: 3; pointer-events: none; }
+.island-avatar svg { width: 100%; height: 100%; }
+.island-avatar.walking svg { animation: hop .3s ease 3; }
+.explore-progress { position: absolute; bottom: max(18px, env(safe-area-inset-bottom)); right: 50%; transform: translateX(50%); background: rgba(255,255,255,.85); border-radius: 999px; padding: 6px 16px; font-size: 20px; display: flex; gap: 8px; align-items: center; }
+.prog-dots { letter-spacing: 4px; color: var(--gold); }
+.explorer .album-btn { bottom: max(14px, env(safe-area-inset-bottom)); left: 14px; position: absolute; }
+.overlay-stage { position: absolute; inset: 0; background: rgba(23,58,53,.55); z-index: 10; display: flex; align-items: flex-end; }
+
+/* mission backgrounds */
+.session.mission-lake { background: linear-gradient(#bfe8f5 0 22%, #5bb6d8 22% 100%); }
+.session.mission-forest { background: linear-gradient(#d8f0c8, #7fbf6a); }
+.session.mission-river { background: linear-gradient(#cfe9c3 0 30%, #5fb3d6 30% 100%); }
+.session.mission-tower { background: linear-gradient(#e8def5, #b9a6d6); }
+.session.mission-station { background: linear-gradient(#f3e7cf, #d9c49a); }
+body[data-age="8-11"] .session.mission-lake { background: linear-gradient(#9cc6d3 0 22%, #2f7d9e 22% 100%); }
+body[data-age="8-11"] .session.mission-forest { background: linear-gradient(#a8c79a, #4f7d43); }
+
+/* lake: fish swimming with letters on them */
+.options.pond { display: block; position: relative; height: min(46vh, 380px); max-width: 720px; }
+.option.skin-fish { position: absolute; left: 0; top: calc(var(--row) * 24% + 4%); width: 150px; min-height: 0; height: 78px; padding: 0 22px 0 10px;
+  border-radius: 50% 60% 60% 50% / 60% 50% 50% 60%; background: linear-gradient(#ffb36b, #f08a3c); color: #3a1c06; box-shadow: none; font-size: 44px;
+  animation: swim var(--dur, 8s) linear var(--delay, 0s) infinite alternate; border: 0; }
+.option.skin-fish::after { content: ""; position: absolute; right: -26px; top: 50%; transform: translateY(-50%); border: 22px solid transparent; border-left: 30px solid #f08a3c; }
+.option.skin-fish .opt-label { position: relative; z-index: 1; }
+@keyframes swim { from { left: 2%; } to { left: calc(98% - 150px); } }
+.option.skin-fish.hooked { animation-play-state: paused; }
+.option.skin-fish.caught { opacity: 0; transition: opacity .3s .2s; }
+.option.skin-fish.flee { animation: flee 1.5s ease-in; }
+.option.skin-fish.gone { opacity: .15; }
+.bucket { position: absolute; bottom: 110px; inset-inline-end: 16px; font-size: 56px; z-index: 2; }
+.fx-fly.fish-fly { background: linear-gradient(#ffb36b, #f08a3c); border-radius: 40%; padding: 4px 12px; font-family: var(--heb); }
+
+/* forest: things hidden among the trees */
+.options.woods { display: block; position: relative; height: min(52vh, 440px); max-width: 720px; background: rgba(255,255,255,.12); border-radius: 24px; }
+.woods .tree { position: absolute; font-size: 66px; pointer-events: none; opacity: .9; }
+.option.skin-hidden { position: absolute; width: 76px; height: 76px; min-height: 0; padding: 0; background: transparent; box-shadow: none; font-size: 50px; z-index: 1; border: 0; }
+.option.skin-hidden.found { animation: popOut .4s ease forwards; }
+.option.skin-hidden.wiggle { animation: shake .4s; }
+.option.skin-hidden.gone { opacity: .2; }
+.option.skin-hidden.glow { background: rgba(255,246,207,.8); border-radius: 50%; }
+
+/* river: stepping stones */
+.scene.river-bank { background: #8bc36a; border-radius: 18px; padding: 14px; align-items: center; gap: 10px; }
+.scene.river-bank .flag { font-size: 34px; }
+.tray.stones { position: relative; background: #5fb3d6; border-radius: 26px; padding: 54px 18px 20px; max-width: 620px; gap: 18px;
+  background-image: repeating-linear-gradient(170deg, rgba(255,255,255,.18) 0 4px, transparent 4px 26px); }
+.tile.stone { border-radius: 46% 54% 42% 58% / 55% 45% 55% 45%; background: radial-gradient(circle at 35% 30%, #e3ded3, #9d958a); box-shadow: 0 8px 0 #6f6960; animation: bob 2.4s ease-in-out var(--bob, 0s) infinite; }
+.tile.stone.stepped { background: radial-gradient(circle at 35% 30%, #fff6cf, #e9b949); box-shadow: 0 8px 0 #b48a2c; }
+.tile.stone.sink { animation: sink 1.4s ease; }
+@keyframes sink { 40% { transform: translateY(24px) scale(.85); opacity: .3; } }
+.hopper { position: absolute; top: 0; left: 0; width: 44px; height: 44px; font-size: 38px; transition: transform .45s cubic-bezier(.3,.6,.4,1); z-index: 2; pointer-events: none; transform: translate(12px, 4px); }
+.hopper.hop span { display: inline-block; animation: hopUp .45s ease; }
+@keyframes hopUp { 50% { transform: translateY(-26px); } }
+
+/* tower: the wizard's letter, and pictures in frames */
+.prompt.scroll .target-text { background: linear-gradient(#fbf1d6, #f1dfb0); border-radius: 6px; box-shadow: 0 6px 0 #c9b07a, inset 0 0 0 3px #e2c98f; font-size: clamp(36px, 8vw, 64px); }
+.option.skin-frame { background: #fff; border: 8px solid #c9a24a; border-radius: 10px; box-shadow: 0 6px 0 #8a6a24; }
+.composite { position: relative; display: inline-block; width: 1.4em; height: 1.4em; font-size: clamp(54px, 12vw, 80px); line-height: 1; }
+.composite .c-obj { position: absolute; inset: 0; display: grid; place-items: center; }
+.composite.rel-in .c-subj { position: absolute; left: 50%; top: 58%; transform: translate(-50%, -50%); font-size: .45em; }
+.composite.rel-on .c-subj { position: absolute; left: 50%; top: -6%; transform: translateX(-50%); font-size: .5em; }
+.composite.rel-on .c-obj { top: 18%; }
+
+/* forest battle */
+.session.forest-boss { background: linear-gradient(#cfe8c0, #5d8a4e); }
+.session.forest-boss .brick { filter: none; }
+
+.t-readMatch .bucket { bottom: auto; top: 70px; }
+.composite .c-subj { filter: drop-shadow(0 0 4px #fff) drop-shadow(0 0 2px #fff); }
+.composite.rel-in .c-subj { font-size: .58em; top: 55%; }
+.composite.rel-on .c-subj { font-size: .6em; }
+.scene.river-bank .slots { flex-wrap: nowrap; }
+.scene.river-bank .slot { min-width: 54px; height: 72px; font-size: 44px; }
