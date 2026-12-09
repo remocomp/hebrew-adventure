@@ -292,7 +292,11 @@ function sessionScreen(run, preview) {
     if (run.index === 0 && !run.opened) {
       run.opened = true;
       if (run.boss) lead = [A.pick('K1'), A.pick('K2')].filter(Boolean);
-      else if (run.first && A.has('S1')) { await storyOpening(stage); }
+      else if ((preview || !app.state.storySeen) && A.has('S1')) {
+        // the opening plays once per child, even for kids who played before the story existed
+        await storyOpening(stage);
+        if (!preview) { app.state.storySeen = true; persist(); }
+      }
       else if (A.has('S8')) lead = [A.pick('S8')];
       else if (!preview) lead = [A.guideId(run.first ? 'welcome' : 'glad'), A.guideId('start')];
     }
