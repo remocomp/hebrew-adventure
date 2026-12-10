@@ -80,6 +80,8 @@ function missionOf(step) {
 const firstSlot = (slots) => (slots || []).find((sl) => app.audio.has(sl)) || null;
 const isStage = (n, learner) => app.curriculum.skills.some((sk) => sk.stage === n && learner.skills[sk.id]?.introduced);
 const isStage2 = (learner) => isStage(2, learner);
+// the stage this session is about: the highest stage among the skills it teaches or practises
+const runStage = (run) => Math.max(1, ...run.steps.map((st) => app.curriculum.skills.find((x) => x.id === st.skillId)?.stage || 1));
 
 // ---------- caption bubble (adult preview only) ----------
 function showCaption(c) {
@@ -348,10 +350,10 @@ function explorer(run) {
         return;
       } else if (run.boss) {
         // battle: straight into the fight
-      } else if (isStage(3, preview ? run.learner : s.learner) && !s.caveSeen && A.has('V1')) {
+      } else if (runStage(run) >= 3 && !s.caveSeen && A.has('V1')) {
         await A.playSlot('V1');
         if (!preview) { s.caveSeen = true; persist(); }
-      } else if (isStage2(preview ? run.learner : s.learner) && !s.forestSeen && A.has('M1')) {
+      } else if (runStage(run) >= 2 && !s.forestSeen && A.has('M1')) {
         await A.playSlot('M1');
         if (!preview) { s.forestSeen = true; persist(); }
       } else if (A.has('S8')) {
