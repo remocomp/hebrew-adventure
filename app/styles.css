@@ -466,3 +466,8 @@ body[data-age="8-11"] .session.mission-forest { background: linear-gradient(#a8c
 .session.cave-boss .brick.fallen { filter: none; transform: scale(1.2); opacity: 1; }
 .explorer.sleeping { background: #12303a; }
 .prompt.story-prompt { flex-direction: column; align-items: center; width: 100%; }
+
+/* no pinch zoom in the game: a zoomed island hides the open places */
+.explorer, .session, .reward, .album { touch-action: pan-x pan-y; }
+.spot.open.nudge { animation: nudge .5s ease 3; }
+@keyframes nudge { 0%, 100% { transform: translate(-50%, -50%) scale(1); } 50% { transform: translate(-50%, -62%) scale(1.25); } }

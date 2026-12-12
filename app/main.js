@@ -311,7 +311,13 @@ function explorer(run) {
     if (pend && !known && !preview) { spot.classList.add('new-place'); s.discovered.push(m); }
     spot.addEventListener('click', () => {
       sfx.unlock();
-      if (!pendingIn(run, filt(m)).length) { sfx.boing(); spot.classList.remove('wiggle'); void spot.offsetWidth; spot.classList.add('wiggle'); if (A.has('M3') && !total) A.playSlot('M3'); return; }
+      if (!pendingIn(run, filt(m)).length) {
+        sfx.boing(); spot.classList.remove('wiggle'); void spot.offsetWidth; spot.classList.add('wiggle');
+        // point at the places that still have tasks, so a finished place never feels like a dead end
+        box.querySelectorAll('.spot.open').forEach((o) => { o.classList.remove('nudge'); void o.offsetWidth; o.classList.add('nudge'); });
+        if (A.idle()) { if (!total && A.has('M3')) A.playSlot('M3'); else if (A.has('M2')) A.playSlot('M2'); }
+        return;
+      }
       A.stop(); sfx.step();
       run.pos = { x: PLACES[m].x, y: PLACES[m].y + 6 };
       avatar.style.left = run.pos.x + '%'; avatar.style.top = run.pos.y + '%';
