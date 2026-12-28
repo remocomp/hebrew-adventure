@@ -157,11 +157,13 @@ export function eligibleItems(learner, items, skillId, audioOk, opts = {}) {
 const TEMPLATE_FITS = {
   findLetter: (id) => id.startsWith('L_'),
   syllable: (id) => id.startsWith('D_CV_'),
-  readMatch: (id) => ['D_SIMPLE_WORD', 'D_WORD_2', 'D_WORD_3'].includes(id),
+  readMatch: (id) => ['D_SIMPLE_WORD', 'D_WORD_2', 'D_WORD_3', 'D_WORD_4'].includes(id),
   builder: (id) => ['W_BUILD_WORD', 'W_BUILD_2', 'W_BUILD_3'].includes(id),
-  sentencePick: (id) => ['R_SENTENCE', 'R_SENTENCE_2', 'R_SENTENCE_3'].includes(id),
-  arrange: (id) => ['W_ARRANGE_SENTENCE', 'W_ARRANGE_2', 'W_ARRANGE_3'].includes(id),
-  story: (id) => id === 'R_PASSAGE_3',
+  sentencePick: (id) => ['R_SENTENCE', 'R_SENTENCE_2', 'R_SENTENCE_3', 'R_SENTENCE_4', 'R_PLAIN_SENT_4'].includes(id),
+  arrange: (id) => ['W_ARRANGE_SENTENCE', 'W_ARRANGE_2', 'W_ARRANGE_3', 'W_ARRANGE_4'].includes(id),
+  story: (id) => ['R_PASSAGE_3', 'R_PASSAGE_4', 'R_PLAIN_PASSAGE_4'].includes(id),
+  penalty: (id) => id === 'R_COMMAND_4',
+  command: (id) => id === 'R_DO_4',
 };
 
 export function templateFor(item, skillId, templateOk = () => true) {

@@ -303,8 +303,122 @@ for cid, (q, kind, opts) in STORIES.items():
          prerequisiteSkillIds=sorted(set(prereqs_for(l["text"] + " " + q + " " + " ".join(o for o in opts if kind == "words")) + ["D_WORD_3"])),
          audioAssetId=cid, templates=["story"], meaning=l["meaning"], stage=3)
 
+
+# ======================= stage 4 =======================
+import re as _re
+b4 = json.loads((ROOT / "content/script/batch4.json").read_text(encoding="utf-8"))
+lines4 = {l["id"]: l for f in b4["files"] for l in f["lines"]}
+lines.update(lines4)
+# Without niqqud Hebrew is written in full spelling (an added י or ו), so plain stripping is not enough.
+FULL = {"מספרים": "מספריים", "אופנים": "אופניים", "פינגוין": "פינגווין", "צפור": "ציפור", "הצפור": "הציפור",
+        "הכסא": "הכיסא", "בגנה": "בגינה", "מטריה": "מטרייה"}
+def plain(t):  # the same text without niqqud, the way Israeli kids read most of the time
+    out = _re.sub("[\u0591-\u05C7]", "", t)
+    return " ".join(FULL.get(w.strip(".,!?"), w.strip(".,!?")) + w[len(w.rstrip(".,!?")):] for w in out.split(" "))
+skills += [
+    {"id": "D_WORD_4", "domain": "D", "stage": 4, "label": "קריאת מילים בלי ניקוד", "prereqs": ["D_WORD_3"], "intro": None},
+    {"id": "R_SENTENCE_4", "domain": "R", "stage": 4, "label": "משפטים ארוכים והבנה", "prereqs": ["R_SENTENCE_3"], "intro": None},
+    {"id": "W_ARRANGE_4", "domain": "W", "stage": 4, "label": "בניית משפט ארוך (שלב 4)", "prereqs": ["W_ARRANGE_3"], "intro": None},
+    {"id": "R_COMMAND_4", "domain": "R", "stage": 4, "label": "פנדלים: קריאת פקודה וביצוע", "prereqs": ["R_SENTENCE_3"], "intro": None},
+    {"id": "R_DO_4", "domain": "R", "stage": 4, "label": "עשה מה שכתוב: קריאת הוראה וגרירה", "prereqs": ["R_SENTENCE_3"], "intro": None},
+    {"id": "R_PLAIN_SENT_4", "domain": "R", "stage": 4, "label": "משפטים בלי ניקוד", "prereqs": ["D_WORD_4"], "intro": None},
+    {"id": "R_PASSAGE_4", "domain": "R", "stage": 4, "label": "סיפורים ארוכים והבנה", "prereqs": ["R_PASSAGE_3"], "intro": None},
+    {"id": "R_PLAIN_PASSAGE_4", "domain": "R", "stage": 4, "label": "סיפור בלי ניקוד", "prereqs": ["R_PLAIN_SENT_4", "R_PASSAGE_4"], "intro": None},
+]
+for s_ in skills:
+    s_.setdefault("stage", 1)
+sequence += ["D_WORD_4", "R_COMMAND_4", "R_SENTENCE_4", "W_ARRANGE_4", "R_DO_4", "R_PLAIN_SENT_4", "R_PASSAGE_4", "R_PLAIN_PASSAGE_4"]
+
+# words without niqqud: the new ones, and words already recorded (their clip is reused)
+PICS4 = {"T1": "📖", "T2": "🚗", "T3": "🚂", "T4": "👟", "T5": "⏰", "T6": "🔑", "T7": "☂️", "T8": "📱", "T9": "🦁", "T10": "🐍",
+         "T11": "☁️", "T12": "🌧️", "T13": "❤️", "T14": "🎁", "T15": "🎈", "T16": "💻", "T17": "✂️", "T18": "🚲", "T19": "🐓",
+         "T20": "🐸", "T21": "🦉", "T22": "🐊", "T23": "🦖", "T24": "🐧"}
+OLD = {"P7": "🐕", "P12": "🐈", "P19": "🏠", "G10": "☀️", "P36": "🌙", "G4": "⚽", "P29": "🍎", "G14": "🍌", "P28": "🍦", "P27": "🍕",
+       "G20": "🎂", "P17": "🚌", "P16": "✈️", "G12": "🐟", "P14": "🐦", "P11": "🌸", "P23": "🌳", "P21": "🎩", "C19": "🐒", "P10": "🐘", "P35": "⭐"}
+for cid, pic in list(PICS4.items()) + list(OLD.items()):
+    t = lines[cid]["text"]
+    item(id=f"plain4-{cid}", kind="word", pointedText=plain(t), voweled=t, unpointed=True, targetSkillIds=["D_WORD_4"],
+         prerequisiteSkillIds=sorted(set(prereqs_for(t) + ["D_WORD_3"])), audioAssetId=cid, templates=["readMatch"],
+         picture=pic, meaning=lines[cid].get("meaning", ""), stage=4)
+
+SCENE4 = {"L1": "🐘|on|🪑", "L2": "🐒|on|🌳", "L3": "🐟|in|🎩", "L4": "🐈|on|🚗", "L5": "🦁|in|🚌", "L6": "🐕|in|👟", "L7": "🐦|on|⏰",
+          "L8": "🐍|on|🎂", "L11": "🐈|in|🏠", "L12": "⚽|on|🪑", "L13": "🐘|in|🚗", "L14": "🐒|on|🐘", "L15": "🐕|in|✈️", "L16": "🐦|on|🎩"}
+for i in range(1, 17):
+    cid = f"L{i}"
+    l = lines4[cid]
+    unp = i >= 11
+    text = plain(l["text"]) if unp else l["text"]
+    pic = SCENE4.get(cid)
+    targets = (["R_PLAIN_SENT_4"] if unp else ["W_ARRANGE_4"] + (["R_SENTENCE_4"] if pic else []))
+    item(id=f"sent4-{cid}", kind="sentence", pointedText=text, voweled=l["text"], unpointed=unp, targetSkillIds=targets,
+         prerequisiteSkillIds=sorted(set(prereqs_for(l["text"]) + ["D_WORD_3"] + (["D_WORD_4"] if unp else []))), audioAssetId=cid,
+         templates=(["sentencePick"] if unp else ["arrange"] + (["sentencePick"] if pic else [])), picture=pic, meaning=l["meaning"],
+         words=text.split(" "), stage=4)
+
+# penalties: read the command, kick at the right target. Positions: TL TR C BL BR (as the child sees the goal).
+FILL = ["🍕", "🎩", "🐈", "⏰", "⭐", "🎈", "🍦", "👟", "🔑"]
+PEN = {
+    "K101": (["🎩"], ["🍕", "🐈", "⏰", "⭐"]), "K102": (["🍕"], ["🎩", "🐈", "⏰", "⭐"]), "K103": (["⏰"], ["🐈", "🍕", "🎩", "⭐"]),
+    "K104": (["⭐"], ["🎈", "🍕", "🎩", "🐈"]), "K105": (["🎈:s"], ["🎈:b", "🍕", "🎩", "⏰"]), "K106": (["🎈:b"], ["🎈:s", "🍕", "🎩", "⏰"]),
+    "K107": ("C", None), "K108": ("TR", None), "K109": ("BL", None), "K110": ("TL", None), "K111": ("BR", None),
+    "K112": (["🐈"], ["🍕", "🎩", "⏰", "⭐"]), "K113": (["🍦"], ["🍕", "🎩", "⏰", "⭐"]),
+    "K114": (["🍕"], ["🎩", "⏰", "👟", "🔑"]), "K115": (["🐦"], ["🍕", "🎩", "👟", "🔑"]), "K116": (["⏰"], ["🍕", "🎩", "👟", "🔑"]),
+}
+for cid, (ans, others) in PEN.items():
+    t = lines4[cid]["text"]
+    if isinstance(ans, str):   # a direction: any targets, the place is what counts
+        spec = {"answerPos": ans, "targets": FILL[:5]}
+    else:
+        spec = {"answer": ans[0], "targets": ans + others}
+    item(id=f"pen4-{cid}", kind="command", pointedText=t, targetSkillIds=["R_COMMAND_4"],
+         prerequisiteSkillIds=sorted(set(prereqs_for(t) + ["R_SENTENCE_3"])), audioAssetId=cid, templates=["penalty"], stage=4, **spec)
+
+# do what it says: drag things to places. Places: hat box bucket chair tree head.
+DO = {
+    "L101": [("🐟", "hat")], "L102": [("🐈", "tree")], "L103": [("🎂", "head")], "L104": [("🐸", "box")], "L105": [("🐘", "chair")],
+    "L106": [("🐍", "bucket")], "L107": [("⚽", "hat")], "L108": [("🍦", "chair")], "L109": [("🐒", "head")], "L110": [("⏰", "bucket")],
+    "L111": [("🐟", "bucket"), ("🐈", "tree")], "L112": [("🍕", "box"), ("🎩", "head")], "L113": [("🐍", "box")],
+    "L114": [("🍕", "head")], "L115": [("🍦", "box")], "L116": [("🐘", "bucket")],
+}
+OBJ_FILL = ["🐟", "🐈", "🎂", "🐸", "🐘", "🐍", "⚽", "🍦", "🐒", "⏰", "🍕"]
+PLACE_ALL = ["hat", "box", "bucket", "chair", "tree", "head"]
+for n, (cid, moves) in enumerate(DO.items()):
+    t = lines4[cid]["text"]
+    objs = [m[0] for m in moves]
+    extra = [o for o in OBJ_FILL if o not in objs]
+    objs = objs + [extra[(n * 3 + k) % len(extra)] for k in range(2)]
+    places = [m[1] for m in moves]
+    if "הַכּוֹבַע" in t and "hat" not in places and "🎩" not in objs: places.append("hat")   # a place the sentence names stays on the board
+    rest = [p_ for p_ in PLACE_ALL if p_ not in places and not (p_ == "hat" and "🎩" in objs)]
+    rot = n % len(rest)
+    places = (places + rest[rot:] + rest[:rot])[:4]
+    item(id=f"do4-{cid}", kind="command", pointedText=t, targetSkillIds=["R_DO_4"],
+         prerequisiteSkillIds=sorted(set(prereqs_for(t) + ["R_SENTENCE_3"])), audioAssetId=cid, templates=["command"],
+         moves=[list(m) for m in moves], objects=objs, places=places, ordered=cid == "L111", stage=4)
+
+# stories: two questions each, the same recording
+STORIES4 = {
+    "Z1": [("לְאָן עָף הַכַּדּוּר?", "words", ["לַגַּג", "לַיָּם", "לָעֵץ"]), ("מִי הִבְקִיעַ אֶת הַגּוֹל?", "pictures", ["🐈", "🐕", "🐦"])],
+    "Z2": [("מָה מָאיָה עוֹשָׂה בָּאִימוּן?", "words", ["גַּלְגַּל", "שִׁיר", "צִיּוּר"]), ("מָה מָאיָה אָכְלָה בַּסּוֹף?", "pictures", ["🍪", "🍎", "🍕"])],
+    "Z3": [("לְמָה הַקּוֹסֵם רָצָה לַהֲפוֹךְ אֶת הַצְּפַרְדֵּעַ?", "words", ["לְנָסִיךְ", "לְכֶלֶב", "לְעוּגָה"]), ("מָה יֵשׁ לַצְּפַרְדֵּעַ בַּסּוֹף?", "pictures", ["👑", "🎩", "🧤"])],
+    "Z4": [("מָה בַּלָּגָן גָּנַב?", "pictures", ["🍦", "🍕", "🍎"]), ("לְאָן בַּלָּגָן הִתְגַּלְגֵּל?", "words", ["לַיָּם", "לַמְּעָרָה", "לַמִּגְדָּל"])],
+    "Z5": [("אֵיפֹה הַכֶּלֶב מִתְחַבֵּא?", "words", ["מִתַּחַת לַמִּטָּה", "עַל הַגַּג", "בַּמְּכוֹנִית"]), ("מָה גָּרַם לַכֶּלֶב לָרוּץ?", "pictures", ["🌭", "⚽", "🐈"])],
+    "Z6": [("מִמָּה דָּנִי בָּנָה אֶת הַחֲלָלִית?", "words", ["קַרְטוֹן", "עֵץ", "בַּרְזֶל"]), ("לְאָן דָּנִי רָצָה לָטוּס?", "pictures", ["🌙", "☀️", "⭐"])],
+    "Z7": [("מה הכלב אוהב?", "pictures", ["⚽", "🍕", "🐈"]), ("איפה הם משחקים?", "words", ["בגינה", "בים", "בבית"])],
+    "Z8": [("מה סבתא אפתה?", "pictures", ["🎂", "🍕", "🍦"]), ("מי אכל חצי עוגה?", "pictures", ["🐕", "🐈", "🐦"])],
+}
+for cid, qs in STORIES4.items():
+    l = lines4[cid]
+    unp = cid in ("Z7", "Z8")
+    text = plain(l["text"]) if unp else l["text"]
+    for k, (q, kind, opts) in enumerate(qs):
+        item(id=f"story4-{cid}-{k + 1}", kind="passage", pointedText=text, voweled=l["text"], unpointed=unp, question=q, answerKind=kind,
+             answerSet=[opts[0]], distractors=opts[1:], targetSkillIds=["R_PLAIN_PASSAGE_4" if unp else "R_PASSAGE_4"],
+             prerequisiteSkillIds=sorted(set(prereqs_for(l["text"]) + ["R_SENTENCE_3"] + (["D_WORD_4"] if unp else []))),
+             audioAssetId=cid, templates=["story"], meaning=l["meaning"], stage=4)
+
 (ROOT / "content/skills.json").write_text(json.dumps(
     {"version": 3, "sequence": sequence, "core": CORE, "skills": skills}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 (ROOT / "content/items.json").write_text(json.dumps(
     {"version": 3, "items": items}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-print("with stages 2 and 3:", len(skills), "skills,", len(items), "items")
+print("with stages 2 to 4:", len(skills), "skills,", len(items), "items")

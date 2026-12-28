@@ -62,7 +62,7 @@ const REACT = {
 const BOSS_EVERY = 4;
 
 // Each game lives in a place on the island.
-const MISSION_OF = { runner: 'track', findLetter: 'lake', syllable: 'lake', readMatch: 'forest', builder: 'river', sentencePick: 'tower', arrange: 'station', story: 'cave' };
+const MISSION_OF = { penalty: 'pitch', command: 'yard', runner: 'track', findLetter: 'lake', syllable: 'lake', readMatch: 'forest', builder: 'river', sentencePick: 'tower', arrange: 'station', story: 'cave' };
 // Reaction moments per place, first recorded one wins. R* are stage 1 lines that still fit the scene.
 const MISSION_REACT = {
   lake: { intro: ['M4'], wrong: ['M6'], right: ['M5', 'R3'] },
@@ -72,9 +72,15 @@ const MISSION_REACT = {
   station: { wrong: ['R14'], right: ['R13'] },
   cave: { intro: ['V2'], wrong: ['V4'], right: ['V3'] },
   track: { intro: ['O11'], wrong: ['O13'], right: [], record: ['O12'] },
+  pitch: { intro: ['O6'], wrong: ['O8'], right: ['O7'] },
+  yard: { intro: ['O9'], wrong: [], right: ['O10'] },
+  beach: { intro: ['O2'], wrong: ['O4'], right: ['O3'] },
 };
 function missionOf(step) {
-  if (step.type !== 'intro') return MISSION_OF[step.template] || 'lake';
+  if (step.type !== 'intro') {
+    if (step.template === 'readMatch' && app.items.find((i) => i.id === step.itemId)?.unpointed) return 'beach';
+    return MISSION_OF[step.template] || 'lake';
+  }
   const sk = app.curriculum.skills.find((x) => x.id === step.skillId);
   return sk && sk.intro === 'word' ? 'forest' : 'lake';
 }
@@ -216,7 +222,8 @@ function makePlan(learner, audioOk, extra = {}) {
   });
   plan.intros = plan.intros.filter((id) => introAvailable(id, learner, audioOk));
   // words the child has met run on the track: same reading, against the clock
-  const runnable = plan.steps.filter((st) => st.template === 'readMatch' && st.role !== 'probe' && learner.skills[st.skillId]?.introduced);
+  const runnable = plan.steps.filter((st) => st.template === 'readMatch' && st.role !== 'probe'
+    && (st.role !== 'objective' || (learner.skills[st.skillId]?.attempts.length || 0) >= 4));
   if (runnable.length >= 3 && templateOk('runner')) runnable.forEach((st) => (st.template = 'runner'));
   return plan;
 }
@@ -361,6 +368,9 @@ function explorer(run) {
         return;
       } else if (run.boss) {
         // battle: straight into the fight
+      } else if (runStage(run) >= 4 && !s.beachSeen && A.has('O1')) {
+        await A.playSlot('O1');
+        if (!preview) { s.beachSeen = true; persist(); }
       } else if (runStage(run) >= 3 && !s.caveSeen && A.has('V1')) {
         await A.playSlot('V1');
         if (!preview) { s.caveSeen = true; persist(); }
@@ -411,9 +421,11 @@ function sessionScreen(run, preview, { indices, mission }) {
   const introduced = new Set();
   const A = app.audio;
   const who = preview ? run.learner : app.state.learner;
-  const caveBoss = run.boss && isStage(3, who) && A.has('W1');
+  const shipBoss = run.boss && isStage(4, who) && A.has('I1');
+  const caveBoss = run.boss && !shipBoss && isStage(3, who) && A.has('W1');
   const forestBoss = run.boss && !caveBoss && isStage2(who) && A.has('J1');
-  const B = caveBoss ? { start: ['W1', 'W2'], hit: 'W3', miss: 'W4', end: ['W5', 'W6'] }
+  const B = shipBoss ? { start: ['I1', 'I2'], hit: 'I3', miss: 'I4', end: ['I5', 'I6'] }
+    : caveBoss ? { start: ['W1', 'W2'], hit: 'W3', miss: 'W4', end: ['W5', 'W6'] }
     : forestBoss ? { start: ['J1', 'J2'], hit: 'J3', miss: 'J4', end: ['J5', 'J6'] } : { start: ['K1', 'K2'], hit: 'K3', miss: 'K4', end: ['K5', 'K6'] };
   run.bossSlots = B;
   let castle = null;
@@ -421,9 +433,10 @@ function sessionScreen(run, preview, { indices, mission }) {
     screen.classList.add('boss');
     if (forestBoss) screen.classList.add('forest-boss');
     if (caveBoss) screen.classList.add('cave-boss');
+    if (shipBoss) screen.classList.add('ship-boss');
     castle = el('div', 'castle');
     const parts = indices.filter((i) => run.steps[i].type !== 'intro').length || 6;
-    for (let i = 0; i < parts; i++) castle.append(el('span', 'brick', caveBoss ? '🔥' : forestBoss ? (i % 3 === 1 ? '🛖' : '🪜') : (i % 3 === 1 ? '🏰' : '🧱')));
+    for (let i = 0; i < parts; i++) castle.append(el('span', 'brick', shipBoss ? (i % 3 === 1 ? '🏴\u200d☠️' : '⛵') : caveBoss ? '🔥' : forestBoss ? (i % 3 === 1 ? '🛖' : '🪜') : (i % 3 === 1 ? '🏰' : '🧱')));
     const wiz = el('div', 'boss-wizard');
     wiz.innerHTML = wizardSvg('smug');
     castle.append(wiz);

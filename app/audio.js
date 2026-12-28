@@ -136,5 +136,5 @@ export class AudioBank {
 
 export const INSTRUCTION = {
   findLetter: 'tapLetter', syllable: 'listen', readMatch: 'readPick', builder: 'build',
-  sentencePick: 'readSentence', arrange: 'listen', story: 'readSentence', runner: 'readPick',
+  sentencePick: 'readSentence', arrange: 'listen', story: 'readSentence', runner: 'readPick', penalty: 'readSentence', command: 'readSentence',
 };

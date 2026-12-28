@@ -6,8 +6,8 @@
 import { INSTRUCTION } from './audio.js';
 import { seededShuffle, hashString, spellingTiles, baseLetter } from './hebrew.js';
 import { sfx } from './sfx.js';
-import { fly, bounceBack, burst, centerOf } from './fx.js';
-import { monsterSvg } from './world.js';
+import { fly, bounceBack, burst, centerOf, confetti } from './fx.js';
+import { monsterSvg, wizardSvg } from './world.js';
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const ANIMALS = ['🐄', '🐻', '🐓', '🐐', '🦆'];
@@ -62,7 +62,7 @@ const PROJECTILE = { football: { g: '⚽', spin: 720 }, gymnastics: { g: '🤸',
 const CONFUSABLE = { L_BET: 'L_KAF', L_KAF: 'L_BET', L_DALET: 'L_RESH', L_RESH: 'L_DALET', L_HE: 'L_HET', L_HET: 'L_HE',
   L_VAV: 'L_ZAYIN', L_ZAYIN: 'L_VAV', L_GIMEL: 'L_NUN', L_NUN: 'L_GIMEL', L_AYIN: 'L_TSADI', L_TSADI: 'L_AYIN', L_MEM: 'L_TET', L_TET: 'L_MEM',
   L_VET: 'L_BET', L_CHAF: 'L_KAF', L_FE: 'L_PE', L_KAF_FINAL: 'L_NUN_FINAL', L_PE_FINAL: 'L_TSADI_FINAL', L_TSADI_FINAL: 'L_PE_FINAL' };
-const READ_TASKS = new Set(['readMatch', 'sentencePick', 'story']);
+const READ_TASKS = new Set(['readMatch', 'sentencePick', 'story', 'penalty']);
 
 function el(tag, cls, text) {
   const e = document.createElement(tag);
@@ -207,6 +207,8 @@ const MISSIONS = {
   tower: { skin: 'frame', scroll: true, async launch(b) { sfx.tap(); return null; } },
   // the cave: the wizard's story book
   cave: { skin: 'frame', async launch(b) { sfx.tap(); return null; } },
+  // the beach: a message in a bottle, without niqqud
+  beach: { skin: 'shell', sign: true, promptCls: 'bottle-note', async launch(b) { sfx.splash(); return null; } },
 };
 
 // ---------- shared choice exercise ----------
@@ -239,7 +241,7 @@ function choiceExercise(root, ctx, { prompt, options, after }) {
   const grid = el('div', `options n${options.length}`);
   const order = seededShuffle(options, ctx.seed + 7);
   const buttons = order.map((o) => {
-    const b = el('button', 'option' + (o.picture ? ' picture' : '') + ' skin-' + (ctx.theme || 'none'));
+    const b = el('button', 'option' + (o.picture ? ' picture' : '') + ' skin-' + (ctx.theme || 'none') + (o.cls ? ' ' + o.cls : ''));
     if (o.composite) b.append(compositeNode(o.label)); else b.append(el('span', 'opt-label', o.label));
     b.setAttribute('aria-label', o.composite ? 'תמונה' : o.label);
     b.type = 'button';
@@ -249,12 +251,13 @@ function choiceExercise(root, ctx, { prompt, options, after }) {
     grid.append(b);
     return { o, b };
   });
-  const scene = (ctx.mission && MISSIONS[ctx.mission]) || SCENES[ctx.template] || {};
+  const scene = (ctx.template === 'penalty' && PITCH) || (ctx.mission && MISSIONS[ctx.mission]) || SCENES[ctx.template] || {};
   if (scene.sign) promptEl.classList.add('signpost');
   if (scene.skin) buttons.forEach(({ b }) => b.classList.add('skin-' + scene.skin));
   if (scene.grid) grid.classList.add(scene.grid);
   if (scene.place) buttons.forEach(({ b }, i) => scene.place(b, i, buttons.length, ctx));
   if (scene.scroll) promptEl.classList.add('scroll');
+  if (scene.promptCls) promptEl.classList.add(scene.promptCls);
   root.replaceChildren(promptEl, grid);
   if (scene.setup) scene.setup(root, ctx);
 
@@ -560,7 +563,178 @@ function runnerExercise(root, ctx) {
   });
 }
 
+// ---------- penalties: read the coach's command, kick at the right spot. The keeper is Belagan. ----------
+const GOAL_POS = { TL: [18, 22], TR: [82, 22], C: [50, 50], BL: [18, 78], BR: [82, 78] };
+function penaltyOptions(item, ctx) {
+  const posList = ['TL', 'TR', 'C', 'BL', 'BR'];
+  const glyphs = seededShuffle(item.targets, ctx.seed + 11);
+  return posList.map((pos, i) => {
+    const [g, size] = glyphs[i].split(':');
+    const correct = item.answerPos ? pos === item.answerPos : glyphs[i] === item.answer;
+    return { key: pos, label: g, picture: true, cls: size ? 'size-' + size : '', correct };
+  });
+}
+const PITCH = {
+  skin: 'target', grid: 'goal', promptCls: 'coach',
+  place(b) { const [x, y] = GOAL_POS[b.dataset.key]; b.style.left = x + '%'; b.style.top = y + '%'; },
+  setup(root, ctx) {
+    const goal = root.querySelector('.goal');
+    const keeper = el('div', 'keeper');
+    keeper.innerHTML = wizardSvg('smug');
+    goal.append(keeper);
+    ctx.keeper = keeper;
+    ctx.goal = goal;
+  },
+  async launch(b, o, ctx) {
+    const k = ctx.keeper;
+    const [bx, by] = GOAL_POS[b.dataset.key];
+    // the keeper guesses: on a right answer always the wrong way
+    const away = Object.entries(GOAL_POS).filter(([p]) => p !== b.dataset.key);
+    const [, [kx, ky]] = o.correct ? away[ctx.seed % away.length] : [null, [bx, by]];
+    sfx.kick();
+    const from = { x: innerWidth / 2, y: innerHeight - 90 };
+    const ball = fly('⚽', from, centerOf(b), { spin: 900, arc: 60, duration: 560, cls: 'ball' });
+    setTimeout(() => { k.style.left = kx + '%'; k.style.top = ky + '%'; k.classList.add('dive'); }, 120);
+    return ball;
+  },
+  right(b, flyer, ctx) {
+    sfx.net(); flyer.then?.((e) => e.remove()); flyer.remove?.();
+    ctx.goal.classList.remove('shake'); void ctx.goal.offsetWidth; ctx.goal.classList.add('shake');
+    ctx.keeper.innerHTML = wizardSvg('angry');
+    confetti({ count: 50, x: innerWidth / 2, y: innerHeight * 0.4 });
+  },
+  wrong(b, flyer, ctx) {
+    sfx.boing(); flyer?.then?.((e) => e.remove()); flyer?.remove?.();
+    ctx.keeper.classList.add('caught');
+    setTimeout(() => { ctx.keeper.classList.remove('caught', 'dive'); ctx.keeper.style.left = '50%'; ctx.keeper.style.top = '86%'; }, 1100);
+  },
+};
+
+// ---------- do what it says: drag (or tap, then tap) each thing to its place ----------
+const PLACES_DO = { hat: '🎩', box: '📦', bucket: '🪣', chair: '🪑', tree: '🌳' };
+function commandExercise(root, ctx) {
+  const { audio, item } = ctx;
+  const res = { correctFirst: false, correctFinal: false, hintMax: 0, revealed: false, retries: 0 };
+  let wrong = 0, step = 0, finished = false, selected = null;
+  const todo = item.moves.map(([o, p]) => ({ o, p, done: false }));
+
+  const promptEl = el('div', 'prompt');
+  const t = el('div', 'target-text do-text', item.pointedText); t.lang = 'he';
+  promptEl.append(t);
+  const board = el('div', 'do-board');
+  const placesRow = el('div', 'do-places');
+  const placeEls = item.places.map((p) => {
+    const d = el('button', 'do-place');
+    d.type = 'button'; d.dataset.place = p;
+    if (p === 'head') { d.classList.add('head'); d.innerHTML = wizardSvg('smug'); }
+    else d.append(el('span', 'do-place-icon', PLACES_DO[p]));
+    d.append(el('span', 'do-in'));
+    d.addEventListener('click', () => { if (selected) drop(selected, d); });
+    placesRow.append(d);
+    return d;
+  });
+  const tray = el('div', 'do-tray');
+  const objEls = seededShuffle(item.objects, ctx.seed + 5).map((g) => {
+    const b = el('button', 'do-obj', g);
+    b.type = 'button'; b.dataset.obj = g;
+    b.addEventListener('pointerdown', (e) => startDrag(e, b));
+    tray.append(b);
+    return b;
+  });
+  board.append(placesRow, tray);
+  root.replaceChildren(promptEl, board);
+
+  function select(b) { objEls.forEach((x) => x.classList.toggle('sel', x === b)); selected = b; sfx.tap(); }
+  function startDrag(e, b) {
+    if (finished || b.disabled) return;
+    e.preventDefault();
+    const r = b.getBoundingClientRect();
+    const sx = e.clientX, sy = e.clientY;
+    let moved = false;
+    const ghost = b.cloneNode(true);
+    ghost.classList.add('ghost');
+    const move = (ev) => {
+      if (!moved && Math.hypot(ev.clientX - sx, ev.clientY - sy) < 8) return;
+      if (!moved) { moved = true; document.body.append(ghost); b.classList.add('lifted'); }
+      ghost.style.left = (ev.clientX - r.width / 2) + 'px'; ghost.style.top = (ev.clientY - r.height / 2) + 'px';
+    };
+    const up = (ev) => {
+      removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
+      if (!moved) { select(b); return; }
+      ghost.remove(); b.classList.remove('lifted');
+      const under = document.elementFromPoint(ev.clientX, ev.clientY)?.closest('.do-place');
+      if (under) drop(b, under);
+    };
+    addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up);
+  }
+  async function drop(b, placeEl) {
+    if (finished) return;
+    audio.stop();
+    selected = null; objEls.forEach((x) => x.classList.remove('sel'));
+    const obj = b.dataset.obj, place = placeEl.dataset.place;
+    const match = todo.find((m) => !m.done && m.o === obj && m.p === place);
+    const inOrder = !item.ordered || (match && todo.indexOf(match) === step);
+    if (match && inOrder) {
+      match.done = true; step++;
+      sfx.place();
+      await fly(obj, centerOf(b), centerOf(placeEl), { arc: 90, size: 48 }).then((e) => e.remove());
+      b.disabled = true; b.classList.add('used');
+      placeEl.querySelector('.do-in').textContent += obj;
+      placeEl.classList.add('got');
+      burst(placeEl, '✦', 6);
+      if (todo.every((m) => m.done)) return finish();
+      return;
+    }
+    ctx.onResult?.(false);
+    wrong++; res.retries++;
+    sfx.boing();
+    b.classList.add('wrong'); placeEl.classList.add('wrong');
+    setTimeout(() => { b.classList.remove('wrong'); placeEl.classList.remove('wrong'); }, 500);
+    const r = ctx.react ? ctx.react('wrong') : null;
+    if (r) await r.done; else await audio.guide('almost');
+    if (wrong >= 3) showNext(true);
+  }
+  function showNext(withPlace) {
+    const m = todo.find((x) => !x.done);
+    if (!m) return;
+    objEls.find((x) => x.dataset.obj === m.o)?.classList.add('glow');
+    if (withPlace) { res.revealed = true; placeEls.find((x) => x.dataset.place === m.p)?.classList.add('glow'); }
+  }
+  async function finish() {
+    finished = true;
+    res.correctFinal = true;
+    res.correctFirst = wrong === 0 && res.hintMax === 0 && !res.revealed;
+    sfx.correct();
+    ctx.setMood('happy');
+    ctx.onResult?.(res.correctFirst);
+    await say(ctx, 'right', 'correct');
+    await audio.play(item.audioAssetId);
+    ctx.done(res);
+  }
+  ctx.onHint(async () => {
+    if (finished) return;
+    res.hintMax = Math.min(3, res.hintMax + 1);
+    if (res.hintMax === 1) { await audio.guide('hint'); showNext(false); }
+    else if (res.hintMax === 2) { res.revealed = true; await audio.play(item.audioAssetId); }
+    else showNext(true);
+  });
+}
+
 export const TEMPLATES = {
+  penalty: {
+    promptIds: () => [],
+    render(root, ctx) {
+      choiceExercise(root, ctx, {
+        prompt: { text: ctx.item.pointedText, revealClip: ctx.item.audioAssetId },
+        options: penaltyOptions(ctx.item, ctx),
+        after: () => ctx.audio.play(ctx.item.audioAssetId),
+      });
+    },
+  },
+  command: {
+    promptIds: () => [],
+    render(root, ctx) { commandExercise(root, ctx); },
+  },
   runner: {
     promptIds: () => [],
     render(root, ctx) { runnerExercise(root, ctx); },

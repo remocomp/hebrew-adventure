@@ -50,7 +50,15 @@
   "W_BUILD_3",
   "R_SENTENCE_3",
   "W_ARRANGE_3",
-  "R_PASSAGE_3"
+  "R_PASSAGE_3",
+  "D_WORD_4",
+  "R_COMMAND_4",
+  "R_SENTENCE_4",
+  "W_ARRANGE_4",
+  "R_DO_4",
+  "R_PLAIN_SENT_4",
+  "R_PASSAGE_4",
+  "R_PLAIN_PASSAGE_4"
  ],
  "core": [
   "L_MEM",
@@ -551,6 +559,87 @@
    "label": "קריאת סיפור קצר והבנה",
    "prereqs": [
     "R_SENTENCE_3"
+   ],
+   "intro": null
+  },
+  {
+   "id": "D_WORD_4",
+   "domain": "D",
+   "stage": 4,
+   "label": "קריאת מילים בלי ניקוד",
+   "prereqs": [
+    "D_WORD_3"
+   ],
+   "intro": null
+  },
+  {
+   "id": "R_SENTENCE_4",
+   "domain": "R",
+   "stage": 4,
+   "label": "משפטים ארוכים והבנה",
+   "prereqs": [
+    "R_SENTENCE_3"
+   ],
+   "intro": null
+  },
+  {
+   "id": "W_ARRANGE_4",
+   "domain": "W",
+   "stage": 4,
+   "label": "בניית משפט ארוך (שלב 4)",
+   "prereqs": [
+    "W_ARRANGE_3"
+   ],
+   "intro": null
+  },
+  {
+   "id": "R_COMMAND_4",
+   "domain": "R",
+   "stage": 4,
+   "label": "פנדלים: קריאת פקודה וביצוע",
+   "prereqs": [
+    "R_SENTENCE_3"
+   ],
+   "intro": null
+  },
+  {
+   "id": "R_DO_4",
+   "domain": "R",
+   "stage": 4,
+   "label": "עשה מה שכתוב: קריאת הוראה וגרירה",
+   "prereqs": [
+    "R_SENTENCE_3"
+   ],
+   "intro": null
+  },
+  {
+   "id": "R_PLAIN_SENT_4",
+   "domain": "R",
+   "stage": 4,
+   "label": "משפטים בלי ניקוד",
+   "prereqs": [
+    "D_WORD_4"
+   ],
+   "intro": null
+  },
+  {
+   "id": "R_PASSAGE_4",
+   "domain": "R",
+   "stage": 4,
+   "label": "סיפורים ארוכים והבנה",
+   "prereqs": [
+    "R_PASSAGE_3"
+   ],
+   "intro": null
+  },
+  {
+   "id": "R_PLAIN_PASSAGE_4",
+   "domain": "R",
+   "stage": 4,
+   "label": "סיפור בלי ניקוד",
+   "prereqs": [
+    "R_PLAIN_SENT_4",
+    "R_PASSAGE_4"
    ],
    "intro": null
   }
