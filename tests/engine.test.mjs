@@ -173,3 +173,16 @@ test('review-only sessions after a finished stage hold only due reviews', () => 
   const none = planSession(newLearner(), curriculum, items, allAudio, T0, { reviewOnly: true, length: 5 });
   assert.equal(none.steps.length, 0, 'nothing due, no review session');
 });
+
+test('skipAhead marks earlier stages (and letters) as known, and the plan moves on', async () => {
+  const { readFileSync } = await import('node:fs');
+  const cur = JSON.parse(readFileSync(new URL('../content/skills.json', import.meta.url)));
+  const items = JSON.parse(readFileSync(new URL('../content/items.json', import.meta.url))).items;
+  const eng = await import('../app/engine.js');
+  const L = eng.newLearner();
+  const n = eng.skipAhead(L, cur, { toStage: 3, allLetters: true }, Date.now());
+  assert.ok(n > 30);
+  const plan = eng.planSession(L, cur, items, () => true, Date.now(), { fastTrack: true });
+  const stages = plan.objectives.map((id) => cur.skills.find((s) => s.id === id).stage);
+  assert.ok(stages.length && stages.every((x) => x === 3), JSON.stringify(plan.objectives));
+});

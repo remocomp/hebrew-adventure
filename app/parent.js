@@ -1,7 +1,7 @@
 // Adult-only screens: first setup, PIN gate, dashboard, backup. Children never need to read here.
 
 import { hashPin, exportBackup, importBackup, save } from './store.js';
-import { applyKnownSkills, skillState, metrics, domainSummary } from './engine.js';
+import { applyKnownSkills, skillState, metrics, domainSummary, skipAhead } from './engine.js';
 
 const DOMAIN = { L: 'אותיות', V: 'ניקוד ופענוח הברות', D: 'קריאת מילים', W: 'כתיבה ואיות', R: 'קריאת משפטים', O: 'אוצר מילים בעל פה' };
 const STATE_HE = { unassessed: 'לא נבדק', emerging: 'מתחיל', practicing: 'מתרגל', provisional: 'שולט (זמני)',
@@ -158,6 +158,26 @@ async function dashboard(app) {
   } else {
     stageCard.append(el('p', '', `${stg.mastered} מתוך ${stg.total} מיומנויות בשלב הזה נשלטות. כשכולן יישלטו, המשחק יינעל עד השלב הבא.`));
   }
+
+  // skip ahead
+  const skipCard = card(s, 'דילוג קדימה');
+  skipCard.append(el('p', 'muted small', 'אם החומר קל מדי: מה שתסמן ייחשב כידוע. זה יחזור רק בחזרות קצרות מדי פעם, והמשחק יתקדם לחומר הבא. אי אפשר לבטל.'));
+  const skipRow = el('div', 'choice-row');
+  const skipOpts = [
+    ['מכיר את כל האותיות', { allLetters: true }],
+    ['קפוץ לשלב 2', { toStage: 2 }],
+    ['קפוץ לשלב 3', { toStage: 3, allLetters: true }],
+  ];
+  for (const [label, opt] of skipOpts) {
+    const b = btn('ghost', label, () => {
+      if (!b.dataset.armed) { b.dataset.armed = '1'; b.textContent = label + ' · לחץ שוב לאישור'; return; }
+      skipAhead(st.learner, app.curriculum, opt, Date.now());
+      st.current = null; // the next session is planned from the new level
+      persist(); dashboard(app);
+    });
+    skipRow.append(b);
+  }
+  skipCard.append(skipRow);
 
   // play time per day
   const cap = st.settings.dailyCap ?? 3;

@@ -520,6 +520,9 @@ function sessionScreen(run, preview, { indices, mission }) {
     }
     const go = button('next-btn', '←', 'הבא', () => { app.audio.stop(); markIntroduced(learner, skill.id, Date.now()); advance(); });
     box.append(go);
+    if (app.state.profile.ageBand === '8-11') {
+      box.append(button('skip-btn', '⏭ כבר יודע', 'דלג', () => { app.audio.stop(); markIntroduced(learner, skill.id, Date.now()); advance(); }));
+    }
     stage.replaceChildren(box);
     replay = () => app.audio.sequence(clips);
     firstPlay(clips);
@@ -611,6 +614,7 @@ function bonusRound(stage, run, learner, getReplay, setReplay) {
   const target = objLetter || letters[(app.state.rewards.length) % letters.length];
   const others = app.items.filter((i) => i.kind === 'letter' && i.id !== target.id);
   const young = app.state.profile.ageBand === '5-7';
+  if (!young && (app.state.sessions || []).length % 3 !== 0) return Promise.resolve();
   return new Promise((resolve) => {
     const box = el('div', 'bonus');
     const score = el('div', 'bonus-score', '0');
@@ -619,15 +623,18 @@ function bonusRound(stage, run, learner, getReplay, setReplay) {
     timer.append(timerFill);
     const field = el('div', 'bonus-field');
     box.append(timer, score, field);
+    let finished = false, n = 0, spawned = 0, over = false;
+    const end = () => { if (finished) return; finished = true; over = true; app.audio.stop(); resolve(); };
+    box.append(button('skip-btn bonus-skip', '⏭', 'דלג', () => { sfx.tap(); field.replaceChildren(); end(); }));
     stage.replaceChildren(box);
     const clips = [instr, target.audioAssetId];
     setReplay(() => app.audio.sequence(clips));
     const opening = app.audio.has('X3') ? [app.audio.pick('X3'), ...clips] : clips;
-    let n = 0, spawned = 0, over = false;
     const total = young ? 14 : 18;
     const ms = 16000;
     timerFill.animate([{ width: '100%' }, { width: '0%' }], { duration: ms + 1500, fill: 'forwards' });
     app.audio.sequence(opening).then(() => {
+      if (finished) return;
       const spawn = setInterval(() => {
         if (over || spawned >= total) return clearInterval(spawn);
         const isTarget = spawned % 5 === 0 || spawned % 5 === 3;
@@ -648,14 +655,15 @@ function bonusRound(stage, run, learner, getReplay, setReplay) {
         field.append(b);
       }, young ? 900 : 750);
       setTimeout(() => {
+        if (finished) return;
         over = true;
         field.replaceChildren();
         const res = el('div', 'bonus-result');
         res.append(el('div', 'bonus-stars', '⭐'.repeat(Math.min(5, Math.max(1, Math.ceil(n / 2))))));
         box.append(res);
         if (n) { sfx.combo(); confetti({ count: 40 }); }
-        if (app.audio.has('X4')) app.audio.playSlot('X4').then(() => setTimeout(resolve, 300));
-        else setTimeout(resolve, 1600);
+        if (app.audio.has('X4')) app.audio.playSlot('X4').then(() => setTimeout(end, 300));
+        else setTimeout(end, 1600);
       }, ms);
     });
   });

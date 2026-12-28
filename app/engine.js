@@ -45,6 +45,13 @@ export function applyKnownSkills(learner, skillIds, now) {
   }
 }
 
+// Parent skips ahead: every skill before the chosen stage (or every letter) counts as known.
+export function skipAhead(learner, curriculum, { toStage = 0, allLetters = false }, now) {
+  const ids = curriculum.skills.filter((s) => s.stage < toStage || (allLetters && s.domain === 'L')).map((s) => s.id);
+  applyKnownSkills(learner, ids, now);
+  return ids.length;
+}
+
 export function markIntroduced(learner, skillId, now) {
   const s = sk(learner, skillId);
   if (!s.introduced) { s.introduced = true; s.introducedAt = now; }
@@ -196,7 +203,7 @@ export function planSession(learner, curriculum, items, audioOk, now, opts = {})
   let firstCount = 0;
   for (const id of curriculum.sequence) {
     if (opts.reviewOnly) break; // a review session after the stage is done: nothing new
-    if (objectives.length >= CONFIG.maxNewSkills) break;
+    if (objectives.length >= (opts.fastTrack ? 3 : CONFIG.maxNewSkills)) break;
     const s = skillById[id];
     if (MASTERED.has(state(id))) continue;
     if (learner.skills[id] && readyToAdvance(learner.skills[id])) continue;
@@ -208,7 +215,7 @@ export function planSession(learner, curriculum, items, audioOk, now, opts = {})
     const withAudio = candidates.filter((it) => audioOk(it.audioAssetId));
     if (!withAudio.length) { gaps.push({ skillId: id, reason: candidates.length ? 'audio' : 'content' }); continue; }
     // a second new skill: from another domain (a different kind of game), or when the first has little material
-    if (objectives.length && skillById[objectives[0]].domain === s.domain && firstCount >= 3) continue;
+    if (!opts.fastTrack && objectives.length && skillById[objectives[0]].domain === s.domain && firstCount >= 3) continue;
     if (!introduced(id)) {
       if (s.intro && !opts.noIntro && !(opts.fastTrack && s.intro === 'letter')) intros.push(id);
       else markIntroduced(learner, id, now);
