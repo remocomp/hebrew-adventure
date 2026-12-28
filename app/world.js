@@ -128,6 +128,7 @@ export const PLACES = {
   forest: { x: 74, y: 62, icon: '🔍' },
   lake: { x: 24, y: 72, icon: '🎣' },
   cave: { x: 56, y: 86, icon: '📖' },
+  track: { x: 20, y: 49, icon: '🏃' },
 };
 
 export function islandSvg(older) {

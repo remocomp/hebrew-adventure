@@ -474,3 +474,30 @@ body[data-age="8-11"] .session.mission-forest { background: linear-gradient(#a8c
 
 .skip-btn { background: rgba(255,255,255,.85); border-radius: 999px; padding: 10px 18px; font-size: 18px; font-weight: 700; box-shadow: 0 4px 0 rgba(0,0,0,.12); }
 .bonus-skip { position: absolute; top: 44px; inset-inline-start: 8px; z-index: 5; }
+
+/* runner: read the banner, run through the right gate */
+.runner { position: relative; width: 100%; max-width: 760px; height: min(64vh, 560px); border-radius: 24px; overflow: hidden;
+  background: linear-gradient(#9fd8f5 0 22%, #7cc46a 22% 100%); --road-speed: 1.2s; touch-action: manipulation; }
+.run-road { position: absolute; inset: 22% 0 0 0; }
+.run-road::before { content: ""; position: absolute; inset: 0; clip-path: polygon(42% 0, 58% 0, 100% 100%, 0 100%);
+  background: repeating-linear-gradient(180deg, #c9a46a 0 26px, #b8915a 26px 52px); background-size: 100% 52px;
+  animation: roadRun var(--road-speed) linear infinite; }
+@keyframes roadRun { to { background-position: 0 52px; } }
+.run-banner { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 4; background: #fff; border-radius: 18px;
+  padding: 2px 26px; font-family: var(--heb); font-size: clamp(40px, 9vw, 72px); line-height: 1.4; box-shadow: 0 6px 0 rgba(0,0,0,.15); white-space: nowrap; }
+.run-hud { position: absolute; top: 12px; inset-inline-start: 12px; z-index: 4; background: rgba(0,0,0,.35); color: #fff; border-radius: 999px; padding: 4px 12px; font-weight: 800; font-size: 18px; white-space: pre; }
+.run-gate { position: absolute; top: 4%; left: 50%; transform: translate(-50%, 0) scale(.35); width: 150px; height: 150px; border-radius: 22px 22px 8px 8px;
+  background: #fff; border: 8px solid #e05a47; display: grid; place-items: center; box-shadow: 0 8px 0 rgba(0,0,0,.2); padding: 0; z-index: 2; }
+.run-gate .run-pic { font-size: 78px; line-height: 1; }
+.run-gate.pass { border-color: var(--ok); background: #d8f0df; }
+.run-gate.hit { animation: shake .4s; background: #fde8e2; opacity: .35; }
+.run-gate.gone { opacity: 0; pointer-events: none; }
+.run-gate.glow { box-shadow: 0 0 0 10px var(--gold), 0 8px 0 rgba(0,0,0,.2); }
+.run-sodi { position: absolute; bottom: 4%; left: calc((var(--lane, 1) + .5) / var(--lanes, 3) * 100%); transform: translateX(-50%) scaleX(-1); font-size: 72px; z-index: 3;
+  transition: left .25s ease-out; animation: runBob .35s ease-in-out infinite alternate; }
+@keyframes runBob { to { transform: translateX(-50%) scaleX(-1) translateY(-8px); } }
+.run-sodi.dash { animation: dash .6s ease-in forwards; }
+@keyframes dash { to { transform: translateX(-50%) scaleX(-1) translateY(-220px) scale(.5); opacity: 0; } }
+.run-sodi.crash { animation: crashSpin .7s ease; }
+@keyframes crashSpin { 50% { transform: translateX(-50%) rotate(200deg) scale(.8); } }
+@media (max-width: 500px) { .run-gate { width: 112px; height: 112px; } .run-gate .run-pic { font-size: 58px; } }

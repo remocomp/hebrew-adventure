@@ -455,7 +455,116 @@ function mudFall(root) {
 
 // ---------- templates ----------
 
+
+// ---------- the runner: read the word on the banner, run through the gate with its picture ----------
+// One gate per exercise. Speed grows with the streak of first-try answers, so a fluent reader is fast.
+function runnerExercise(root, ctx) {
+  const { audio, item } = ctx;
+  const st = ctx.store;
+  const res = { correctFirst: false, correctFinal: false, hintMax: 0, revealed: false, retries: 0 };
+  const young = ctx.ageBand === '5-7';
+  const lanes = young ? 2 : 3;
+  const pool = ctx.items.filter((i) => i.kind === 'word' && i.picture).map((i) => i.picture);
+  const opts = pictureOptions(item, ctx, pool, lanes - 1);
+  const order = seededShuffle(opts, ctx.seed + 3);
+  st.runStreak = st.runStreak || 0;
+
+  const scene = el('div', 'runner');
+  const banner = el('div', 'run-banner', item.displayText || item.pointedText); banner.lang = 'he';
+  const hud = el('div', 'run-hud');
+  const road = el('div', 'run-road');
+  const sodi = el('div', 'run-sodi', '🏃');
+  sodi.style.setProperty('--lane', String((lanes - 1) / 2)); sodi.style.setProperty('--lanes', String(lanes));
+  scene.append(banner, hud, road, sodi);
+  root.replaceChildren(scene);
+  const drawHud = () => { hud.textContent = `🔥 ${st.runStreak}   🏆 ${st.runBest || 0}`; };
+  drawHud();
+
+  const gates = order.map((o, i) => {
+    const g = el('button', 'run-gate');
+    g.type = 'button';
+    g.style.setProperty('--lane', String(i)); g.style.setProperty('--lanes', String(lanes));
+    g.append(el('span', 'run-pic', o.label));
+    g.addEventListener('click', () => choose(o, g, i));
+    road.append(g);
+    return { o, g };
+  });
+  let wrong = 0, finished = false, timer = null, anim = [];
+  const speedMs = () => Math.max(young ? 5000 : 2600, (young ? 10000 : 7000) - st.runStreak * (young ? 300 : 450)) + wrong * 2000;
+  scene.style.setProperty('--road-speed', Math.max(0.25, 1.2 - st.runStreak * 0.07) + 's');
+
+  function startGates() {
+    if (finished) return;
+    const ms = speedMs();
+    anim.forEach((a) => a.cancel());
+    anim = gates.filter((x) => !x.g.disabled).map(({ g }, _, all) => { const off = (Number(g.style.getPropertyValue('--lane')) - (lanes - 1) / 2) * (lanes === 2 ? 34 : 31); return g.animate(
+      [{ transform: 'translate(-50%, 0) scale(.35)', top: '4%', left: `${50 + off * 0.3}%` }, { transform: 'translate(-50%, 0) scale(1.1)', top: '58%', left: `${50 + off}%` }],
+      { duration: ms, easing: 'cubic-bezier(.5,0,.9,.6)', fill: 'forwards' }); });
+    clearTimeout(timer);
+    timer = setTimeout(() => { if (!finished) crash(null); }, ms);
+  }
+  // the gate starts moving when the instruction has finished
+  (async () => { for (let i = 0; i < 80 && !audio.idle(); i++) await wait(100); startGates(); })();
+
+  function moveTo(i) { sodi.style.setProperty('--lane', String(i)); sodi.style.setProperty('--lanes', String(lanes)); sodi.classList.add('steer'); }
+  async function choose(o, g, i) {
+    if (finished || g.disabled || g.classList.contains('hit')) return;
+    clearTimeout(timer);
+    audio.stop();
+    moveTo(i);
+    if (o.correct) {
+      finished = true;
+      anim.forEach((a) => a.pause());
+      res.correctFinal = true;
+      res.correctFirst = wrong === 0 && res.hintMax === 0 && !res.revealed;
+      st.runStreak = res.correctFirst ? st.runStreak + 1 : 0;
+      const record = st.runStreak > (st.runBest || 0);
+      if (record) st.runBest = st.runStreak;
+      drawHud();
+      g.classList.add('pass'); sfx.dash(); burst(g, '⭐', 8);
+      gates.forEach((x) => (x.g.disabled = true));
+      ctx.onResult?.(res.correctFirst);
+      sodi.classList.add('dash');
+      await audio.play(item.audioAssetId);
+      if (record && st.runBest >= 5 && st.runBest % 5 === 0 && ctx.react) { const r = ctx.react('record'); if (r) await r.done; }
+      ctx.done(res);
+      return;
+    }
+    crash(g);
+  }
+  async function crash(g) {
+    anim.forEach((a) => a.pause());
+    ctx.onResult?.(false);
+    st.runStreak = 0; drawHud();
+    wrong++; res.retries++;
+    sfx.crash();
+    sodi.classList.remove('dash'); sodi.classList.add('crash');
+    if (g) { g.classList.add('hit'); g.disabled = true; }
+    const r = ctx.react ? ctx.react('wrong') : null;
+    if (r) await r.done; else await wait(900);
+    sodi.classList.remove('crash');
+    if (wrong === 2) { res.hintMax = Math.max(res.hintMax, 1); removeOne(); }
+    if (wrong >= 3) { res.revealed = true; gates.find((x) => x.o.correct).g.classList.add('glow'); }
+    startGates();
+  }
+  function removeOne() {
+    const left = gates.filter((x) => !x.o.correct && !x.g.disabled);
+    if (left.length) { const x = left[left.length - 1]; x.g.disabled = true; x.g.classList.add('gone'); return true; }
+    return false;
+  }
+  ctx.onHint(async () => {
+    if (finished) return;
+    res.hintMax = Math.min(3, res.hintMax + 1);
+    if (res.hintMax === 2) { res.revealed = true; await audio.play(item.audioAssetId); return; }
+    if (!removeOne()) { res.revealed = true; gates.find((x) => x.o.correct).g.classList.add('glow'); }
+  });
+}
+
 export const TEMPLATES = {
+  runner: {
+    promptIds: () => [],
+    render(root, ctx) { runnerExercise(root, ctx); },
+  },
   findLetter: {
     promptIds: (item) => [item.audioAssetId],
     render(root, ctx) { choiceExercise(root, ctx, { prompt: {}, options: letterOptions(ctx.item, ctx) }); },

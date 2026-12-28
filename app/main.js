@@ -62,7 +62,7 @@ const REACT = {
 const BOSS_EVERY = 4;
 
 // Each game lives in a place on the island.
-const MISSION_OF = { findLetter: 'lake', syllable: 'lake', readMatch: 'forest', builder: 'river', sentencePick: 'tower', arrange: 'station', story: 'cave' };
+const MISSION_OF = { runner: 'track', findLetter: 'lake', syllable: 'lake', readMatch: 'forest', builder: 'river', sentencePick: 'tower', arrange: 'station', story: 'cave' };
 // Reaction moments per place, first recorded one wins. R* are stage 1 lines that still fit the scene.
 const MISSION_REACT = {
   lake: { intro: ['M4'], wrong: ['M6'], right: ['M5', 'R3'] },
@@ -71,6 +71,7 @@ const MISSION_REACT = {
   tower: { intro: ['M13'], wrong: ['M15', 'R11'], right: ['M14', 'R12'] },
   station: { wrong: ['R14'], right: ['R13'] },
   cave: { intro: ['V2'], wrong: ['V4'], right: ['V3'] },
+  track: { intro: ['O11'], wrong: ['O13'], right: [], record: ['O12'] },
 };
 function missionOf(step) {
   if (step.type !== 'intro') return MISSION_OF[step.template] || 'lake';
@@ -214,6 +215,9 @@ function makePlan(learner, audioOk, extra = {}) {
     templateOk, ageBand: app.state.profile.ageBand, fastTrack: isFastTrack(learner), ...extra,
   });
   plan.intros = plan.intros.filter((id) => introAvailable(id, learner, audioOk));
+  // words the child has met run on the track: same reading, against the clock
+  const runnable = plan.steps.filter((st) => st.template === 'readMatch' && st.role !== 'probe' && learner.skills[st.skillId]?.introduced);
+  if (runnable.length >= 3 && templateOk('runner')) runnable.forEach((st) => (st.template = 'runner'));
   return plan;
 }
 
@@ -251,6 +255,7 @@ function ensureRun(preview) {
       if (locked && s.lastReviewDay === today) return null; // one short review a day while waiting for the next stage
       const plan = makePlan(s.learner, (id) => app.audio.ok(id), locked ? { reviewOnly: true, length: 5 } : {});
       if (!plan.steps.length) return null;
+      s.runStreak = 0;
       s.current = { id: 's' + Date.now(), plan, startedAt: Date.now(), first: s.sessions.length === 0, review: locked };
       if (locked) s.lastReviewDay = today;
     }
@@ -532,8 +537,10 @@ function sessionScreen(run, preview, { indices, mission }) {
     hint.disabled = false;
     const item = app.items.find((i) => i.id === step.itemId);
     const tpl = TEMPLATES[step.template];
-    const instr = app.audio.guideId(instructionKey(step.template));
-    const promptClips = [instr, ...tpl.promptIds(item)];
+    // the runner says what to do once, then the gates just keep coming
+    const instr = step.template === 'runner' && run.saidIntro?.runnerInstr ? null : app.audio.guideId(instructionKey(step.template));
+    if (step.template === 'runner') run.saidIntro = { ...run.saidIntro, runnerInstr: true };
+    const promptClips = [instr, ...tpl.promptIds(item)].filter(Boolean);
     replay = () => app.audio.sequence(promptClips);
     const introSlot = !run.boss && (mission ? firstSlot(MISSION_REACT[mission]?.intro) : REACT[step.template]?.intro);
     let firstClips = promptClips;
@@ -544,7 +551,7 @@ function sessionScreen(run, preview, { indices, mission }) {
     let done = false;
     tpl.render(box, {
       audio: app.audio, item, items: app.items, learner, template: step.template, theme,
-      ageBand: app.state.profile.ageBand, seed: stepSeed(run.id, indices[k], item.id), mission,
+      ageBand: app.state.profile.ageBand, seed: stepSeed(run.id, indices[k], item.id), mission, store: app.state,
       replay: () => replay(), setMood, onHint: (fn) => (hintFn = fn), launchPoint, onResult, react: react(step.template),
       done: (res) => {
         if (done) return; done = true;

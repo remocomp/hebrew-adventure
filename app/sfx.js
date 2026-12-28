@@ -69,5 +69,7 @@ export const sfx = {
   spit() { noise({ t: 0.18, vol: 0.18, freq: 2500 }); tone({ f: 600, f2: 200, t: 0.2, type: 'sawtooth', vol: 0.05 }); },
   splash() { noise({ t: 0.6, vol: 0.2, freq: 400 }); tone({ f: 90, f2: 50, t: 0.4, type: 'sine', vol: 0.2 }); },
   wave() { noise({ t: 0.9, vol: 0.16, freq: 350 }); },
+  crash() { noise({ t: 0.45, vol: 0.25, freq: 300 }); tone({ f: 160, f2: 40, t: 0.35, type: 'sawtooth', vol: 0.12 }); },
+  dash() { tone({ f: 400, f2: 1200, t: 0.18, type: 'triangle', vol: 0.14 }); noise({ t: 0.15, vol: 0.06, freq: 4000 }); },
   step() { tone({ f: 300, t: 0.05, type: 'triangle', vol: 0.08 }); },
 };
