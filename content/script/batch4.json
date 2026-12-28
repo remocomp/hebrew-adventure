@@ -1,0 +1,268 @@
+{
+ "batch": 4,
+ "version": 1,
+ "speaker": "male",
+ "files": [
+  {
+   "id": "T",
+   "title": "מילים חדשות",
+   "intro": "מילה אחת בכל שורה, בטבעיות. במשחק הן יופיעו בלי ניקוד, אבל אתה קורא מהניקוד.",
+   "lines": [
+    {
+     "id": "T1",
+     "text": "סֵפֶר",
+     "meaning": "book"
+    },
+    {
+     "id": "T2",
+     "text": "מְכוֹנִית",
+     "meaning": "car"
+    },
+    {
+     "id": "T3",
+     "text": "רַכֶּבֶת",
+     "meaning": "train"
+    },
+    {
+     "id": "T4",
+     "text": "נַעַל",
+     "meaning": "shoe"
+    },
+    {
+     "id": "T5",
+     "text": "שָׁעוֹן",
+     "meaning": "clock"
+    },
+    {
+     "id": "T6",
+     "text": "מַפְתֵּחַ",
+     "meaning": "key"
+    },
+    {
+     "id": "T7",
+     "text": "מִטְרִיָּה",
+     "meaning": "umbrella"
+    },
+    {
+     "id": "T8",
+     "text": "טֶלֶפוֹן",
+     "meaning": "phone"
+    },
+    {
+     "id": "T9",
+     "text": "אַרְיֵה",
+     "meaning": "lion"
+    },
+    {
+     "id": "T10",
+     "text": "נָחָשׁ",
+     "meaning": "snake"
+    },
+    {
+     "id": "T11",
+     "text": "עָנָן",
+     "meaning": "cloud"
+    },
+    {
+     "id": "T12",
+     "text": "גֶּשֶׁם",
+     "meaning": "rain"
+    },
+    {
+     "id": "T13",
+     "text": "לֵב",
+     "meaning": "heart"
+    },
+    {
+     "id": "T14",
+     "text": "מַתָּנָה",
+     "meaning": "gift"
+    },
+    {
+     "id": "T15",
+     "text": "בָּלוֹן",
+     "meaning": "balloon"
+    },
+    {
+     "id": "T16",
+     "text": "מַחְשֵׁב",
+     "meaning": "computer"
+    },
+    {
+     "id": "T17",
+     "text": "מִסְפָּרַיִם",
+     "meaning": "scissors"
+    },
+    {
+     "id": "T18",
+     "text": "אוֹפַנַּיִם",
+     "meaning": "bicycle"
+    },
+    {
+     "id": "T19",
+     "text": "תַּרְנְגוֹל",
+     "meaning": "rooster"
+    },
+    {
+     "id": "T20",
+     "text": "צְפַרְדֵּעַ",
+     "meaning": "frog"
+    },
+    {
+     "id": "T21",
+     "text": "יַנְשׁוּף",
+     "meaning": "owl"
+    },
+    {
+     "id": "T22",
+     "text": "תַּנִּין",
+     "meaning": "crocodile"
+    },
+    {
+     "id": "T23",
+     "text": "דִּינוֹזָאוּר",
+     "meaning": "dinosaur"
+    },
+    {
+     "id": "T24",
+     "text": "פִּינְגְּוִין",
+     "meaning": "penguin"
+    }
+   ]
+  },
+  {
+   "id": "L",
+   "title": "משפטים ארוכים",
+   "intro": "משפט שלם בקצב רגיל. מותר להצחיק. שש השורות האחרונות יופיעו במשחק בלי ניקוד.",
+   "lines": [
+    {
+     "id": "L1",
+     "text": "הַפִּיל יוֹשֵׁב עַל הַכִּסֵּא הַקָּטָן.",
+     "meaning": "The elephant sits on the little chair."
+    },
+    {
+     "id": "L2",
+     "text": "הַקּוֹף אוֹכֵל בָּנָנָה עַל הָעֵץ.",
+     "meaning": "The monkey eats a banana on the tree."
+    },
+    {
+     "id": "L3",
+     "text": "הַדָּג קָפַץ לְתוֹךְ הַכּוֹבַע שֶׁל הַקּוֹסֵם.",
+     "meaning": "The fish jumped into the wizard's hat."
+    },
+    {
+     "id": "L4",
+     "text": "הֶחָתוּל יָשֵׁן עַל הַמְּכוֹנִית שֶׁל אַבָּא.",
+     "meaning": "The cat sleeps on dad's car."
+    },
+    {
+     "id": "L5",
+     "text": "הָאַרְיֵה נוֹסֵעַ בָּאוֹטוֹבּוּס לְבֵית הַסֵּפֶר.",
+     "meaning": "The lion rides the bus to school."
+    },
+    {
+     "id": "L6",
+     "text": "הַכֶּלֶב מִתְחַבֵּא בְּתוֹךְ הַנַּעַל הַגְּדוֹלָה.",
+     "meaning": "The dog hides inside the big shoe."
+    },
+    {
+     "id": "L7",
+     "text": "הַצִּפּוֹר בָּנְתָה קֵן עַל הַשָּׁעוֹן.",
+     "meaning": "The bird built a nest on the clock."
+    },
+    {
+     "id": "L8",
+     "text": "הַנָּחָשׁ שָׁכַב עַל הָעוּגָה שֶׁל סַבְתָּא.",
+     "meaning": "The snake lay on grandma's cake."
+    },
+    {
+     "id": "L9",
+     "text": "הַשּׁוֹעֵר עוֹמֵד בַּשַּׁעַר וְלֹא זָז.",
+     "meaning": "The goalkeeper stands in the goal and doesn't move."
+    },
+    {
+     "id": "L10",
+     "text": "הַמִּתְעַמֶּלֶת עוֹשָׂה גַּלְגַּל עַל הַמִּזְרָן.",
+     "meaning": "The gymnast does a cartwheel on the mat."
+    },
+    {
+     "id": "L11",
+     "text": "הֶחָתוּל בַּבַּיִת.",
+     "meaning": "The cat is in the house."
+    },
+    {
+     "id": "L12",
+     "text": "הַכַּדּוּר עַל הַכִּסֵּא.",
+     "meaning": "The ball is on the chair."
+    },
+    {
+     "id": "L13",
+     "text": "הַפִּיל בַּמְּכוֹנִית.",
+     "meaning": "The elephant is in the car."
+    },
+    {
+     "id": "L14",
+     "text": "הַקּוֹף עַל הַפִּיל.",
+     "meaning": "The monkey is on the elephant."
+    },
+    {
+     "id": "L15",
+     "text": "הַכֶּלֶב בַּמָּטוֹס.",
+     "meaning": "The dog is in the plane."
+    },
+    {
+     "id": "L16",
+     "text": "הַצִּפּוֹר עַל הַכּוֹבַע.",
+     "meaning": "The bird is on the hat."
+    }
+   ]
+  },
+  {
+   "id": "Z",
+   "title": "סיפורים",
+   "intro": "כל סיפור בהקלטה אחת, בקצב של הקראה לילדים, עם הבעה. שני האחרונים יופיעו במשחק בלי ניקוד.",
+   "lines": [
+    {
+     "id": "Z1",
+     "text": "יוֹנִי וְהַחֲבֵרִים מְשַׂחֲקִים כַּדּוּרֶגֶל. הַכַּדּוּר עָף גָּבוֹהַּ, עַד הַגַּג. כֻּלָּם מִסְתַּכְּלִים לְמַעְלָה. פִּתְאוֹם חָתוּל קוֹפֵץ עַל הַכַּדּוּר. הַכַּדּוּר נוֹפֵל יָשָׁר לַשַּׁעַר. גּוֹל שֶׁל הֶחָתוּל!",
+     "meaning": "Yoni and friends play football. The ball flies up to the roof. A cat jumps on it, it falls into the goal. The cat's goal!"
+    },
+    {
+     "id": "Z2",
+     "text": "מָאיָה בְּאִימוּן הִתְעַמְּלוּת. הִיא עוֹשָׂה גַּלְגַּל, וְעוֹד גַּלְגַּל, וְעוֹד גַּלְגַּל. הַמְּאַמֶּנֶת אוֹמֶרֶת: עִצְרִי! אֲבָל מָאיָה לֹא שׁוֹמַעַת. הִיא מִתְגַּלְגֶּלֶת עַד הַמִּטְבָּח וְאוֹכֶלֶת עוּגִיָּה.",
+     "meaning": "Maya at gymnastics does cartwheel after cartwheel, rolls all the way to the kitchen and eats a cookie."
+    },
+    {
+     "id": "Z3",
+     "text": "הַקּוֹסֵם רָצָה לַהֲפוֹךְ צְפַרְדֵּעַ לְנָסִיךְ. הוּא אָמַר מִלָּה סוֹדִית. בּוּם! עָשָׁן בְּכָל הַחֶדֶר. כְּשֶׁהֶעָשָׁן נֶעְלַם, הַצְּפַרְדֵּעַ עֲדַיִן שָׁם. אֲבָל עַכְשָׁו יֵשׁ לָהּ כֶּתֶר.",
+     "meaning": "The wizard wanted to turn a frog into a prince. Boom, smoke. The frog is still a frog, but now with a crown."
+    },
+    {
+     "id": "Z4",
+     "text": "בַּלָּגָן גָּנַב אֶת כָּל הַגְּלִידָה בָּאִי. הוּא אָכַל וְאָכַל וְאָכַל. פִּתְאוֹם הַבֶּטֶן שֶׁלּוֹ עָשְׂתָה: בְּלוּבּ! בַּלָּגָן הָפַךְ לְכַדּוּר עָגֹל וְהִתְגַּלְגֵּל לַיָּם. סוֹדִי צָחַק כָּל כָּךְ שֶׁהוּא נָפַל מֵהָעֵץ.",
+     "meaning": "Belagan stole all the ice cream, ate and ate, turned into a round ball and rolled into the sea. Sodi laughed so hard he fell off the tree."
+    },
+    {
+     "id": "Z5",
+     "text": "לְסַבָּא יֵשׁ כֶּלֶב קָטָן וְעַצְלָן. כָּל בֹּקֶר סַבָּא אוֹמֵר: בּוֹא נֵצֵא לְטַיֵּל! וְהַכֶּלֶב מִתְחַבֵּא מִתַּחַת לַמִּטָּה. הַיּוֹם סַבָּא אָמַר: מִי רוֹצֶה נַקְנִיקִיָּה? הַכֶּלֶב רָץ מַהֵר יוֹתֵר מִמְּכוֹנִית.",
+     "meaning": "Grandpa's lazy dog hides under the bed every walk. Today grandpa offered a sausage and the dog ran faster than a car."
+    },
+    {
+     "id": "Z6",
+     "text": "דָּנִי בָּנָה חֲלָלִית מִקַּרְטוֹן. הוּא שָׂם בָּהּ כָּרִית, פָּנָס וְשָׁלוֹשׁ עוּגִיּוֹת. לַיָּרֵחַ! הוּא צָעַק. אִמָּא קָרְאָה: דָּנִי, אֲרוּחַת עֶרֶב! הַחֲלָלִית נָחֲתָה מַהֵר מְאוֹד בַּמִּטְבָּח.",
+     "meaning": "Dani built a cardboard spaceship, shouted 'to the moon!', and landed fast in the kitchen when mum called dinner."
+    },
+    {
+     "id": "Z7",
+     "text": "יֵשׁ לִי כֶּלֶב. הַכֶּלֶב אוֹהֵב כַּדּוּר. כָּל יוֹם אֲנַחְנוּ מְשַׂחֲקִים בַּגִּנָּה.",
+     "meaning": "I have a dog. The dog loves a ball. Every day we play in the garden."
+    },
+    {
+     "id": "Z8",
+     "text": "סַבְתָּא אָפְתָה עוּגָה גְּדוֹלָה. הַכֶּלֶב אָכַל חֲצִי עוּגָה. סַבְתָּא לֹא צוֹחֶקֶת.",
+     "meaning": "Grandma baked a big cake. The dog ate half of it. Grandma is not laughing."
+    }
+   ]
+  }
+ ]
+}
